@@ -6,6 +6,8 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 
 - Stands, breathes, blinks and flicks an ear
 - Goes for short strolls around wherever you put it
+- Sits down to look at you, and naps
+- Dangles its legs when you pick it up
 
 ## Run it
 
@@ -15,7 +17,7 @@ python3 -m venv .venv
 .venv/bin/python elephant.py
 ```
 
-Drag it to move it. Right click to close it.
+Drag it to move it. Right click for a menu with Close.
 
 ## The files
 
