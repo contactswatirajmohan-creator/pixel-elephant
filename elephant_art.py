@@ -8,9 +8,8 @@ COLOURS = {
     "p": "#e8b0b8",  # pink ears and cheek
     "e": "#262432",  # eye
     "W": "#ffffff",  # sparkle in the eye
-    "r": "#e27056",  # scarf
-    "R": "#b84e3e",  # scarf shadow
-    "c": "#f7eede",  # scarf fringe
+    "y": "#f6c844",  # scarf, bumblebee yellow
+    "b": "#262432",  # scarf, bumblebee black
 }
 
 # Standing still
@@ -35,12 +34,12 @@ STAND = [
     "....oggggogggppgggogggogggddooo.",
     "...oggggggoggggggogggggoggggoggo",
     "..oogggggggooggoooooooooggddoggo",
-    ".ogogggggggggoorrrrrrrrrogggoggo",
-    ".ogoggggggggggoooorRrrRooggggggo",
-    "..ooggggggggggorrrooooo.oggggggo",
-    "....ogggggggggorrroo.....oggggo.",
-    "....ogggggggggorrroo......oooo..",
-    "....oggggddddgocccoo............",
+    ".ogogggggggggooyybyybyybogggoggo",
+    ".ogoggggggggggooooyybyyooggggggo",
+    "..ooggggggggggoyyyooooo.oggggggo",
+    "....ogggggggggobbboo.....oggggo.",
+    "....ogggggggggoyyyoo......oooo..",
+    "....oggggddddgoyyyoo............",
     "....oggggddddggooodo............",
     "....oggggooooggggodo............",
     "....owgwgodoowgwgodo............",
@@ -72,12 +71,12 @@ BREATHE = [
     "...ogggggogggppgggogggogggddooo.",
     "..ooggggggoggggggogggggoggggoggo",
     ".ogogggggggooggoooooooooggddoggo",
-    ".ogogggggggggoorrrrrrrrrogggoggo",
-    "..ooggggggggggoooorRrrRooggggggo",
-    "....ogggggggggorrrooooo.oggggggo",
-    "....ogggggggggorrroo.....oggggo.",
-    "....oggggddddgorrroo......oooo..",
-    "....oggggddddgocccoo............",
+    ".ogogggggggggooyybyybyybogggoggo",
+    "..ooggggggggggooooyybyyooggggggo",
+    "....ogggggggggoyyyooooo.oggggggo",
+    "....ogggggggggobbboo.....oggggo.",
+    "....oggggddddgoyyyoo......oooo..",
+    "....oggggddddgoyyyoo............",
     "....oggggooooggooodo............",
     "....owgwgodoowgwgodo............",
     ".....oooooo..oooooo.............",
@@ -114,7 +113,7 @@ EAR[4:21] = [
     "....ogggggogggooggggggogggddooo.",
     "...ogggggggooogogggggggoggggoggo",
     "..oogggggggggggoooooooooggddoggo",
-    ".ogoggggggggggorrrrrrrrrogggoggo",
+    ".ogoggggggggggoyybyybyybogggoggo",
 ]
 
 FRAMES = {"stand": STAND, "breathe": BREATHE, "blink": BLINK, "ear": EAR}

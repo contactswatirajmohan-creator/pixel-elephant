@@ -8,7 +8,7 @@ from elephant_art import COLOURS, FRAMES
 from mac_desktop import send_to_desktop
 
 GRID = 32  # the drawing is 32 pixels wide and tall
-SCALE = 4  # each pixel is drawn 4 times bigger
+SCALE = 2  # each pixel is drawn 2 times bigger
 
 # How long each drawing stays up, in milliseconds (1000 = one second)
 HOLD = {"stand": 900, "breathe": 900, "blink": 150, "ear": 250}
