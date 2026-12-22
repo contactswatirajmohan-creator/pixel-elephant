@@ -4,7 +4,10 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
+from bubble import Bubble
+from deck import Deck
 from elephant_art import COLOURS, FRAMES
+from lines import BOOKS, FACTS, LINES
 from mac_desktop import send_to_desktop
 
 GRID = 32  # the drawing is 32 pixels wide and tall
@@ -58,6 +61,13 @@ WALK_HOLD = 140  # milliseconds between steps
 STRIDE = 3  # how far each step moves it across the screen
 PATCH = 150  # how far it will wander from where you put it
 
+# Talking
+MINUTE = 60 * 1000
+REMARK_GAP = (8, 12)  # minutes between remarks: at least, at most
+FIRST_FACT = 15  # minutes before the first fact
+FACT_GAP = 120  # minutes between facts
+BOOK_EVERY = 4  # every fourth fact is a book
+
 RIGHT = 1
 LEFT = -1
 
@@ -82,6 +92,24 @@ class Elephant(QWidget):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.next_picture)
         self.change_mood("standing")
+
+        # A joke book with one shuffled pile for each kind of moment
+        self.lines = {moment: Deck(lines) for moment, lines in LINES.items()}
+        self.facts = Deck(FACTS)
+        self.books = Deck(BOOKS)
+        self.facts_told = 0
+        self.last_words = None
+        self.bubble = Bubble()
+
+        self.remark_timer = QTimer(self)
+        self.remark_timer.setSingleShot(True)
+        self.remark_timer.timeout.connect(self.make_remark)
+        self.remark_timer.start(random.randint(*REMARK_GAP) * MINUTE)
+
+        self.fact_timer = QTimer(self)
+        self.fact_timer.setSingleShot(True)
+        self.fact_timer.timeout.connect(self.share_fact)
+        self.fact_timer.start(FIRST_FACT * MINUTE)
 
     # --- What it does next ---
 
@@ -148,6 +176,39 @@ class Elephant(QWidget):
         self.update()
         self.timer.start(WALK_HOLD)
 
+    # --- Talking ---
+
+    def say(self, text, look_up=None):
+        self.last_words = (text, look_up)
+        self.bubble.say(self, text, look_up)
+
+    def busy(self):
+        return self.mood in ("napping", "carried") or self.bubble.isVisible()
+
+    def make_remark(self):
+        if self.busy():
+            self.remark_timer.start(MINUTE)  # try again in a minute
+            return
+        moment = self.mood if self.mood in self.lines else "thinking"
+        self.say(self.lines[moment].draw())
+        self.remark_timer.start(random.randint(*REMARK_GAP) * MINUTE)
+
+    def share_fact(self):
+        if self.busy():
+            self.fact_timer.start(MINUTE)
+            return
+        self.tell_me_something()
+
+    def tell_me_something(self):
+        self.facts_told += 1
+        deck = self.books if self.facts_told % BOOK_EVERY == 0 else self.facts
+        card = deck.draw()
+        self.say(card["text"], card["look up"])
+        self.fact_timer.start(FACT_GAP * MINUTE)
+
+    def say_that_again(self):
+        self.say(*self.last_words)
+
     # --- How it looks ---
 
     def paintEvent(self, event):
@@ -165,7 +226,9 @@ class Elephant(QWidget):
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self.grab_point = event.position().toPoint()
+            moment = "woken up" if self.mood == "napping" else "picked up"
             self.change_mood("carried")
+            self.say(self.lines[moment].draw())
 
     def mouseMoveEvent(self, event):
         if self.grab_point is not None:
@@ -176,9 +239,19 @@ class Elephant(QWidget):
             self.grab_point = None
             self.home_x = self.x()  # wherever you put it is its new patch
             self.change_mood("standing")
+            if not self.bubble.isVisible():  # let it finish its last sentence
+                self.say(self.lines["put down"].draw())
+
+    def moveEvent(self, event):
+        if self.bubble.isVisible():
+            self.bubble.stay_near(self)
 
     def contextMenuEvent(self, event):
         menu = QMenu(self)
+        menu.addAction("Tell me something", self.tell_me_something)
+        if self.last_words:
+            menu.addAction("Say that again", self.say_that_again)
+        menu.addSeparator()
         menu.addAction("Close", QApplication.quit)
         menu.exec(event.globalPos())
 

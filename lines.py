@@ -1,0 +1,162 @@
+"""Everything the elephant says. Add, change or delete lines freely.
+
+Keep the quotes around each line and the comma after it.
+"""
+
+LINES = {
+    "picked up": [
+        "Oh, we're doing this now. No, go ahead. I wasn't standing there for a reason.",
+        "A little warning. A 'may I'. I was mid-thought.",
+        "You lift with your knees, I hope. I have a reputation for being heavy.",
+        "I had this spot exactly right. It took all morning.",
+        "Fine. But I'm not going to pretend I was asked.",
+        "Is this about the folder? I barely leaned on it.",
+    ],
+    "woken up": [
+        "I was resting my eyes. There's a difference, and you know it.",
+        "I was in the middle of a dream. There was soup. Now there's no soup.",
+        "Who wakes someone and then just looks at them?",
+        "That was a power nap. You've released the power.",
+    ],
+    "put down": [
+        "Here? You had the whole desktop, and you chose here?",
+        "It's fine. I'll make it nice. I always make it nice.",
+        "Who was here before me? It feels recently occupied.",
+        "Good light. I'll give you that. The light is good.",
+        "So this is where I live now. Nobody consulted the elephant.",
+    ],
+    "walking": [
+        "There's a folder in my walking lane. I'm not going to say whose.",
+        "This isn't pacing. Pacing is nervous. This is a constitutional.",
+        "I walk away from an argument, and then I think of the perfect reply. Every time.",
+        "I'm not going anywhere. I just like to look like I might.",
+    ],
+    "sitting": [
+        "I nodded at a magpie this morning. Nothing. Not even a blink. So that's how it is.",
+        "You're doing fine, by the way. I'm only saying it once.",
+        "If someone says 'no rush', how long is that? A day? I waited a day. There was a rush.",
+        "My family lent a ladder once. That's all I'm going to say about it.",
+        "Have you had any water? I'm asking for a friend. The friend is your head.",
+        "I like sitting with you. Don't make it a whole thing.",
+    ],
+    "thinking": [
+        "People say 'let's catch up soon'. Name one person who has ever been caught up.",
+        "I made a list of everything I need to do. Now I need to do the list.",
+        "Someone waved, and I waved back. They were waving at someone else. I've moved on. It was 2019.",
+        "You can start badly, you know. Nobody checks the first five minutes.",
+        "The magpies say they returned it. Returned it to whom? There's no paperwork.",
+    ],
+}
+
+# One of these arrives every couple of hours.
+# "look up" is the trail to follow if it catches your interest.
+FACTS = [
+    # --- Space ---
+    {
+        "text": "The night sky is dark, and that's a clue. If the universe were endless, ageless and still, every gap between stars would glow. Part of the answer is that it all had a beginning.",
+        "look up": "Olbers' paradox",
+        # scientificamerican.com/article/why-is-the-night-sky-dark-olbers
+    },
+    {
+        "text": "In 2004 a dead star 50,000 light years away had one bad day, and it disturbed the top of our atmosphere. And I'm told I overreact.",
+        "look up": "SGR 1806-20",
+        # cfa.harvard.edu/news/blast-affected-earth-halfway-across-milky-way
+    },
+    {
+        "text": "Something enormous is tugging at our galaxy, and our own Milky Way is blocking the view of it. We are standing in our own light.",
+        "look up": "Great Attractor",
+        # en.wikipedia.org/wiki/Great_Attractor
+    },
+    # --- Psychology ---
+    {
+        "text": "People picked a photo, were secretly handed the other one, and explained in detail why they'd chosen it. Only about a quarter noticed. So how sure are you about lunch?",
+        "look up": "Choice blindness",
+        # scientificamerican.com/article/when-free-choice-is-an-illusion
+    },
+    {
+        "text": "Interrupt someone halfway through a task and they tend to drift back to it. So the trick isn't finishing. It's starting badly, then being interrupted.",
+        "look up": "Ovsiankina effect",
+        # doi.org/10.1057/s41599-025-05000-w (a 2025 review of the studies)
+    },
+    # --- AI ---
+    {
+        "text": "In 1913 a mathematician worked through 20,000 letters of a Pushkin novel by hand, to see how each depends on the last. Language models grew from that idea. I can't get through a menu.",
+        "look up": "Markov chain",
+        # spectrum.ieee.org/andrey-markov-and-claude-shannon-built-the-first-language-generation-models
+    },
+    {
+        "text": "One of the first chatbots mostly turned your words into questions. Its maker's secretary, who had watched him build it, asked him to leave the room so they could talk.",
+        "look up": "ELIZA effect",
+        # spectrum.ieee.org/why-people-demanded-privacy-to-confide-in-the-worlds-first-chatbot
+    },
+    {
+        "text": "Chess turned out to be easy for machines. Folding a towel is the hard one. Everything you do without thinking took evolution the longest to work out.",
+        "look up": "Moravec's paradox",
+        # en.wikipedia.org/wiki/Moravec%27s_paradox
+    },
+    # --- Technology ---
+    {
+        "text": "A film star and a composer patented a way to stop torpedo signals being jammed, using a mechanism like a player piano roll. The navy said no. The idea came back years later.",
+        "look up": "Frequency-hopping spread spectrum",
+        # aps.org/publications/apsnews/201106/physicshistory.cfm
+    },
+    {
+        "text": "A 2,000-year-old shipwreck held a bronze machine with at least 30 gears that could predict eclipses. Then, for about a thousand years, nothing we know of comes close.",
+        "look up": "Antikythera mechanism",
+        # scientificamerican.com/article/decoding-an-ancient-computer
+    },
+    {
+        "text": "Steam engines got better at saving coal, and Britain burned more coal. Making something efficient can make us use more of it. Think about that next time you save time.",
+        "look up": "Jevons paradox",
+        # en.wikipedia.org/wiki/Jevons_paradox
+    },
+    # --- Environment ---
+    {
+        "text": "The Amazon is fertilised by the Sahara. Dust from a dried-up lake in Chad crosses an ocean and replaces the nutrients the rain washes away. No thank-you note, I assume.",
+        "look up": "Bodélé Depression",
+        # cmns.umd.edu/news-events/news/massive-amounts-saharan-dust-fertilize-amazon-rainforest
+    },
+    {
+        "text": "Forest elephants snack on the small trees, so the big, dense ones win and store more carbon. Without us, African rainforests might hold 6 to 9 percent less. I'm not bragging. It was peer reviewed.",
+        "look up": "African forest elephant",
+        # news.mongabay.com/2023/01/elephants-promote-jumbo-trees-boosting-the-carbon-stores-in-africas-forests
+    },
+    {
+        "text": "When a whale dies and sinks, its skeleton can feed a small city of creatures for decades. Some of them eat only bone. Everyone's got a niche.",
+        "look up": "Whale fall",
+        # oceanservice.noaa.gov/facts/whale-fall.html
+    },
+    {
+        "text": "There's a forest in Utah that is one tree. About 47,000 trunks, one plant. Imagine the group chat.",
+        "look up": "Pando (tree)",
+        # qanr.usu.edu/western-aspen-alliance/pando/sizing-up
+    },
+]
+
+# Every fourth fact is a book instead.
+BOOKS = [
+    {
+        "text": "You like Dostoevsky, so: White Nights. It's short. A lonely dreamer meets a stranger in the dark, and for four nights he's insufferable. I wept. Don't write that down.",
+        "look up": "White Nights (short story)",
+    },
+    {
+        "text": "The Posthumous Memoirs of Brás Cubas. The narrator is already dead, so he has nothing left to lose by being honest. It's the pettiest wise book I know.",
+        "look up": "The Posthumous Memoirs of Brás Cubas",
+    },
+    {
+        "text": "Chess Story, by Stefan Zweig. A prisoner has nothing but a stolen chess book, so he plays himself until his mind splits in two. You can read it in an evening. You'll think about it for longer.",
+        "look up": "The Royal Game",
+    },
+    {
+        "text": "Hunger, by Knut Hamsun. A starving writer with far too much pride walks around a city, arguing with himself. If you liked the man from underground, he has a cousin.",
+        "look up": "Hunger (Hamsun novel)",
+    },
+    {
+        "text": "The Master and Margarita. The devil visits Moscow with a very large cat, and the people are the scandalous ones. The cat is a menace. I respect the cat.",
+        "look up": "The Master and Margarita",
+    },
+    {
+        "text": "The Overcoat, by Gogol. A man saves up for one good coat. That's it, that's the story, and it will ruin your week. In a good way.",
+        "look up": "The Overcoat",
+    },
+]
