@@ -5,6 +5,7 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 ## What it does so far
 
 - Stands, breathes, blinks and flicks an ear
+- Goes for short strolls around wherever you put it
 
 ## Run it
 

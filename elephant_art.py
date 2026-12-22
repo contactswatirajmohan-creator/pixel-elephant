@@ -116,4 +116,34 @@ EAR[4:21] = [
     ".ogoggggggggggoyybyybyybogggoggo",
 ]
 
-FRAMES = {"stand": STAND, "breathe": BREATHE, "blink": BLINK, "ear": EAR}
+# Walking: like BREATHE, with the front leg reaching forward
+STEP_1 = BREATHE.copy()
+STEP_1[23:30] = [
+    "...oggggggggggoyyyooooo.oggggggo",
+    "...oggggggggggobbboo.....oggggo.",
+    "...ogggggddddgoyyyoo......oooo..",
+    "...oggggoddddgoyyyoo............",
+    "...oggggoooooooooogo............",
+    "...owgwgoodddoowgwgo............",
+    "....oooo..ooo.ooooo.............",
+]
+
+# Walking: like BREATHE, with the back leg catching up
+STEP_2 = BREATHE.copy()
+STEP_2[24:30] = [
+    "....ogggggggggobbboodo...oggggo.",
+    "....oooggddddgoyyyoddo....oooo..",
+    "....odoggddddgoyyyoddo..........",
+    "....odoggggogggooodddo..........",
+    "....odowgwgowgwgoodddo..........",
+    ".....oooooo.oooo..ooo...........",
+]
+
+FRAMES = {
+    "stand": STAND,
+    "breathe": BREATHE,
+    "blink": BLINK,
+    "ear": EAR,
+    "step 1": STEP_1,
+    "step 2": STEP_2,
+}
