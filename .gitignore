@@ -1,0 +1,11 @@
+# The private toolbox: too big, and rebuilt from requirements.txt
+.venv/
+__pycache__/
+
+# Swati's own data: goals, habits and history never leave the Mac
+data/
+*save*.json
+
+# Clutter
+*.log
+.DS_Store
