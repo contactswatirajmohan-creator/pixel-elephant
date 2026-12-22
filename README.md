@@ -9,6 +9,8 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Sits down to look at you, and naps
 - Dangles its legs when you pick it up
 - Talks in silent speech bubbles, and shares a fact or a book every two hours
+- Keeps a diary, so it remembers its spot, what it has told you, and how long you were gone
+- Can open by itself when you log in (right click to switch it on or off)
 
 ## Run it
 
@@ -26,6 +28,10 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `elephant_art.py`: the pictures, one letter per pixel
 - `lines.py`: everything it says, easy to edit
 - `bubble.py`: the speech bubble
+- `diary.py`: what it remembers, and the time away
+- `login.py`: opens it when you log in
 - `deck.py`: shuffles the lines so they don't repeat too soon
 - `square.py`: the first experiment
 - `mac_desktop.py`: keeps it on the desktop, behind other windows
+
+The diary is `data/diary.json`. It stays on your Mac and is never uploaded.

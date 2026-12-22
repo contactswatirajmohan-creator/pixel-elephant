@@ -1,14 +1,17 @@
 import random
+from datetime import timedelta
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QLockFile, QPoint, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
+import diary
+import login
 from bubble import Bubble
 from deck import Deck
 from elephant_art import COLOURS, FRAMES
-from lines import BOOKS, FACTS, LINES
-from mac_desktop import send_to_desktop
+from lines import AWAY, BOOKS, FACTS, FIRST_MEETING, LINES
+from mac_desktop import send_to_desktop, someone_is_here
 
 GRID = 32  # the drawing is 32 pixels wide and tall
 SCALE = 2  # each pixel is drawn 2 times bigger
@@ -68,6 +71,9 @@ FIRST_FACT = 15  # minutes before the first fact
 FACT_GAP = 120  # minutes between facts
 BOOK_EVERY = 4  # every fourth fact is a book
 
+# Remembering
+AWAY_AFTER = 10  # a gap longer than this many minutes means you were away
+
 RIGHT = 1
 LEFT = -1
 
@@ -95,9 +101,7 @@ class Elephant(QWidget):
 
         # A joke book with one shuffled pile for each kind of moment
         self.lines = {moment: Deck(lines) for moment, lines in LINES.items()}
-        self.facts = Deck(FACTS)
-        self.books = Deck(BOOKS)
-        self.facts_told = 0
+        self.away_lines = {length: Deck(lines) for length, lines in AWAY.items()}
         self.last_words = None
         self.bubble = Bubble()
 
@@ -109,7 +113,77 @@ class Elephant(QWidget):
         self.fact_timer = QTimer(self)
         self.fact_timer.setSingleShot(True)
         self.fact_timer.timeout.connect(self.share_fact)
-        self.fact_timer.start(FIRST_FACT * MINUTE)
+
+        self.remember()
+        self.diary_timer = QTimer(self)
+        self.diary_timer.timeout.connect(self.every_minute)
+        self.diary_timer.start(MINUTE)
+
+    # --- Remembering ---
+
+    def remember(self):
+        """Read the diary and pick up where we left off."""
+        notes = diary.read()
+        self.first_met = notes.get("first met") or diary.now().isoformat()
+        self.last_entry = notes.get("last entry")
+        self.facts = Deck(FACTS, diary.list_in(notes, "facts told"))
+        self.books = Deck(BOOKS, diary.list_in(notes, "books told"))
+        told = notes.get("times told")
+        self.times_told = told if isinstance(told, int) else 0
+
+        spot = diary.list_in(notes, "spot")
+        if on_a_screen(spot):
+            self.move(*spot)
+            self.home_x = self.x()
+
+        # Keep facts at a steady pace, even if you close and open it often
+        wait = diary.minutes_until(notes.get("next fact"))
+        self.plan_fact(min(max(FIRST_FACT, wait), FACT_GAP))
+
+    def write_diary(self):
+        self.last_entry = diary.now().isoformat()
+        diary.write(
+            {
+                "first met": self.first_met,
+                "last entry": self.last_entry,
+                "spot": [self.x(), self.y()],
+                "facts told": self.facts.names_seen(),
+                "books told": self.books.names_seen(),
+                "times told": self.times_told,
+                "next fact": self.next_fact,
+            }
+        )
+
+    def every_minute(self):
+        if not someone_is_here():
+            return  # no entries while you're away, so the gap shows how long
+        away = diary.minutes_since(self.last_entry)
+        self.write_diary()
+        if away is not None and away >= AWAY_AFTER:
+            self.welcome_back(away)
+
+    def greet(self):
+        """Say hello after opening."""
+        away = diary.minutes_since(self.last_entry)
+        self.write_diary()
+        if away is None:
+            self.say(FIRST_MEETING)
+        elif away >= 2:
+            self.welcome_back(away)
+
+    def welcome_back(self, minutes):
+        if minutes < 60:
+            length = "minutes"
+        elif minutes < 24 * 60:
+            length = "hours"
+        elif minutes < 7 * 24 * 60:
+            length = "days"
+        else:
+            length = "weeks"
+        time = diary.in_words(minutes)
+        line = self.away_lines[length].draw()
+        self.change_mood("standing")
+        self.say(line.format(time=time, Time=time[0].upper() + time[1:]))
 
     # --- What it does next ---
 
@@ -200,11 +274,16 @@ class Elephant(QWidget):
         self.tell_me_something()
 
     def tell_me_something(self):
-        self.facts_told += 1
-        deck = self.books if self.facts_told % BOOK_EVERY == 0 else self.facts
+        self.times_told += 1
+        deck = self.books if self.times_told % BOOK_EVERY == 0 else self.facts
         card = deck.draw()
         self.say(card["text"], card["look up"])
-        self.fact_timer.start(FACT_GAP * MINUTE)
+        self.plan_fact(FACT_GAP)
+        self.write_diary()
+
+    def plan_fact(self, minutes):
+        self.next_fact = (diary.now() + timedelta(minutes=minutes)).isoformat()
+        self.fact_timer.start(int(minutes * MINUTE))
 
     def say_that_again(self):
         self.say(*self.last_words)
@@ -239,6 +318,7 @@ class Elephant(QWidget):
             self.grab_point = None
             self.home_x = self.x()  # wherever you put it is its new patch
             self.change_mood("standing")
+            self.write_diary()
             if not self.bubble.isVisible():  # let it finish its last sentence
                 self.say(self.lines["put down"].draw())
 
@@ -252,13 +332,40 @@ class Elephant(QWidget):
         if self.last_words:
             menu.addAction("Say that again", self.say_that_again)
         menu.addSeparator()
+        at_login = menu.addAction("Open when I log in")
+        at_login.setCheckable(True)
+        at_login.setChecked(login.is_on())
+        at_login.toggled.connect(login.switch)
         menu.addAction("Close", QApplication.quit)
         menu.exec(event.globalPos())
 
 
-if __name__ == "__main__":
+def on_a_screen(spot):
+    """Is this spot still visible? A second monitor may have gone."""
+    if len(spot) != 2 or not all(isinstance(number, int) for number in spot):
+        return False
+    middle = QPoint(*spot) + QPoint(GRID * SCALE // 2, GRID * SCALE // 2)
+    return QApplication.screenAt(middle) is not None
+
+
+def main():
     app = QApplication([])
+
+    # Only one elephant at a time
+    diary.FOLDER.mkdir(exist_ok=True)
+    lock = QLockFile(str(diary.FOLDER / "elephant.lock"))
+    lock.setStaleLockTime(0)
+    if not lock.tryLock(100):
+        print("The elephant is already on your desktop.")
+        return
+
     elephant = Elephant()
+    app.aboutToQuit.connect(elephant.write_diary)
     elephant.show()
     send_to_desktop(elephant)
+    QTimer.singleShot(3000, elephant.greet)
     app.exec()
+
+
+if __name__ == "__main__":
+    main()

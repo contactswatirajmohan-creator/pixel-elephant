@@ -48,6 +48,35 @@ LINES = {
     ],
 }
 
+# The very first time you meet
+FIRST_MEETING = "Hello. I'm the elephant. I live here now. We don't have to make it weird."
+
+# When you come back. {time} becomes "nine hours", and {Time} becomes "An hour".
+AWAY = {
+    "minutes": [
+        "That was quick. Did you forget something, or did you miss me? Don't answer.",
+        "{Time}. I'd only just got used to the quiet.",
+        "Back already? I was about to take up a hobby.",
+    ],
+    "hours": [
+        "{Time}. I reorganised the desktop in my head. It's much better in there.",
+        "{Time}. I ate a cloud. It was fine. It needed salt.",
+        "You were gone {time}. I wasn't counting. The clock was counting. I was near the clock.",
+        "{Time}. A magpie came by. We both pretended to be busy. Exhausting.",
+        "Oh, you're back. I found the good corner while you were out. I'll show you when I'm ready.",
+    ],
+    "days": [
+        "{Time}. I assumed you'd joined a band. How's the band?",
+        "{Time}. I started a diary. You come up. Mostly fairly.",
+        "{Time}. A perfectly normal amount of time. I've said that to myself more than once.",
+    ],
+    "weeks": [
+        "No, no, sit. I only planned a whole dinner.",
+        "{Time}. I told the magpies you were travelling. Very glamorous. Play along.",
+        "{Time}. I practised being casual about this. How am I doing?",
+    ],
+}
+
 # One of these arrives every couple of hours.
 # "look up" is the trail to follow if it catches your interest.
 FACTS = [
