@@ -311,7 +311,7 @@ class MapWindow(QWidget):
             self.add_words("Or start with something you told me about:")
         for idea in ideas:
             shorter = QFontMetrics(FONT, self).elidedText(
-                idea, Qt.TextElideMode.ElideRight, LEFT - 40
+                idea, Qt.TextElideMode.ElideRight, LEFT - 70
             )
             button = QPushButton(f"+ {shorter}")
             button.clicked.connect(lambda _, name=idea: self.add_goal(name))
