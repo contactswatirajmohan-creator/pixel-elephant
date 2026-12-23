@@ -211,8 +211,6 @@ COMPANY = {
     ],
 }
 
-# Every few remarks, it says something about you instead.
-# A line is only used if you gave that answer.
 # The words at the top of your map
 MAP = {
     "opens": [
@@ -266,6 +264,8 @@ STEP_DONE = [
     "Done. Somewhere, some fog has just had very bad news.",
 ]
 
+# Every few remarks, it says something about you instead.
+# A line is only used if you gave that answer.
 ABOUT_YOU = [
     "{you}. No, nothing. I was just checking it still works.",
     "I told the wallpaper about you, {you}. Only good things. It didn't ask.",
