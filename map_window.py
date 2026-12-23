@@ -40,6 +40,8 @@ LEFT = 372  # how wide the goals side is
 BELOW = 304  # how tall everything under the land is
 FONT = QFont("Menlo", 12)
 STORY_FONT = QFont("Menlo", 11)
+TITLE_FONT = QFont("Menlo")
+TITLE_FONT.setPixelSize(13)  # the size that STYLE uses for labels
 TODAY = 62  # how wide the "today" button on a step is
 REMOVE = 22
 TYPING = 18  # milliseconds between letters when a new page appears
@@ -824,7 +826,7 @@ class MapWindow(QWidget):
     def show_goal(self, goal):
         self.field = None
         self.show_way_round()
-        self.add_words(goal["name"])
+        self.add_title(goal["name"])
         for step in goal["steps"]:
             row = Step(step)
             row.ticked.connect(self.tick_step)
@@ -850,6 +852,13 @@ class MapWindow(QWidget):
         line.addWidget(take_off)
         line.addStretch()
         self.rows.addWidget(buttons)
+
+    def add_title(self, name):
+        """One line, however long the name is. Hover over it to read it all."""
+        letters = QFontMetrics(TITLE_FONT, self)
+        short = letters.elidedText(name, Qt.TextElideMode.ElideRight, LEFT - 8)
+        self.add_words(short)
+        self.rows.itemAt(self.rows.count() - 1).widget().setToolTip(name)
 
     def add_words(self, text):
         label = QLabel(text)
