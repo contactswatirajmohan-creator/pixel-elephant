@@ -14,6 +14,7 @@ import copies
 import diary
 import doorbell
 import goals
+import gossip
 import habits
 import letters
 import life
@@ -52,6 +53,7 @@ from lines import (
     FOUND_PAGE,
     GIFT_WAITING,
     GOODBYE,
+    GOSSIP_IS_HERE,
     HE_HAS_NEWS,
     HEAR_ABOUT_IT,
     HOME_AGAIN,
@@ -64,6 +66,7 @@ from lines import (
     NEW_BUTTONS,
     NEW_CALENDAR,
     NEW_LETTERS,
+    NEW_LOOK_BACK,
     NEW_LUCK,
     NEW_MAP,
     NEW_SHOPS,
@@ -260,6 +263,8 @@ class Elephant(QWidget):
         self.habit_list.picked_day.connect(self.show_day)
         self.habit_list.picked.connect(self.tick_habit)
         self.habit_list.asked_for_habits.connect(self.meet)
+        self.habit_list.asked_to_edit.connect(self.edit_habits)
+        self.habit_list.asked_to_look_back.connect(self.look_back)
         self.habit_list.closed.connect(self.finish_list)
 
         self.map = None  # made when you first open it
@@ -275,6 +280,7 @@ class Elephant(QWidget):
 
         self.news_window = None  # made when you first open it
         self.news_lines = Deck(NEWS_IS_HERE)
+        self.gossip_lines = Deck(GOSSIP_IS_HERE)
         self.paper_round = news.PaperRound()
         self.paper_round.came_back.connect(self.refresh_news)
         self.habit_list.asked_for_news.connect(self.open_news)
@@ -545,22 +551,32 @@ class Elephant(QWidget):
         if self.list_day != habits.today():
             self.open_list()  # a new day has just started, so show it first
             return
-        all_habits = self.answers.get("habits") or []
-        ticked = habits.tick(habit, all_habits)
-        if ticked:
-            story.for_habit(habit)
-            done = habits.done_on(self.list_day)
-            self.earn(lambda: coins.pay_for_habits(self.list_day, len(done)))
-        if not ticked:
-            words = self.untick_lines.draw()
-        elif set(all_habits) <= set(habits.done_on(self.list_day)):
-            words = self.all_done_lines.draw()
-            self.start_hopping()
-        else:
-            words = self.line_for(habit)
+        words = self.mark_habit(habit)
         self.show_today(words)
         self.habit_list.stay_beside(self)
         self.refresh_map()
+
+    def tick_habit_on_map(self, habit):
+        words = self.mark_habit(habit)
+        self.refresh_map()
+        self.map.words.setText(words)
+        self.refresh_list()
+
+    def mark_habit(self, habit):
+        """Tick it for today, or untick it. Returns what he says about it."""
+        day = habits.today()
+        all_habits = self.answers.get("habits") or []
+        ticked = habits.tick(habit, all_habits)
+        done = habits.done_on(day)
+        if ticked:
+            story.for_habit(habit)
+            self.earn(lambda: coins.pay_for_habits(day, len(done)))
+        if not ticked:
+            return self.untick_lines.draw()
+        if set(all_habits) <= set(done):
+            self.start_hopping()
+            return self.all_done_lines.draw()
+        return self.line_for(habit)
 
     def tick_step(self, tag):
         """You finished a step from your map, on today's list."""
@@ -682,12 +698,21 @@ class Elephant(QWidget):
         if self.map is None:
             self.map = map_window.MapWindow()
             self.map.changed.connect(self.notice_changes)
+            self.map.ticked_habit.connect(self.tick_habit_on_map)
             self.map.asked_for_list.connect(self.open_list)
             self.map.asked_for_news.connect(self.open_news)
         self.map.appear(take_keyboard, view)
         known = "weeks,luck,buttons,big goals,letters,calendar,shops,books"
-        known = known.split(",")
+        known = [*known.split(","), "looking back"]
         map_window.remember(**{f"knows about {thing}": True for thing in known})
+
+    def edit_habits(self):
+        self.open_map(view="habits")
+
+    def look_back(self, take_keyboard=True):
+        """This month, week by week."""
+        self.open_map(take_keyboard)
+        self.map.look_at_month(months.this_month())
 
     def open_plan(self):
         self.open_map(view="week")
@@ -725,6 +750,9 @@ class Elephant(QWidget):
         elif not map_window.knows_about_books():
             self.open_books(take_keyboard=False)
             self.map.words.setText(NEW_BOOKS)
+        elif not map_window.knows_about_looking_back():
+            self.look_back(take_keyboard=False)
+            self.map.words.setText(NEW_LOOK_BACK)
         elif was_open_at:  # you were using it, so carry on where you were
             self.open_map(take_keyboard=False, view=was_open_at)
 
@@ -803,7 +831,11 @@ class Elephant(QWidget):
                 self.paper_round.go()
         elif not news.was_announced() and self.can_visit():
             news.mark_as_announced()
-            self.visit(self.news_lines.draw(), (READ_NEWS, self.open_news))
+            subject = gossip.juiciest(news.todays())
+            words = self.news_lines.draw()
+            if subject:
+                words = self.gossip_lines.draw().format(subject=subject)
+            self.visit(words, (READ_NEWS, self.open_news))
 
     def open_news(self):
         if self.habit_list.isVisible():

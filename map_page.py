@@ -1,15 +1,18 @@
 """The page on the right of the map, for the story and everything else he tells you."""
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QRect, Qt, QTimer
 from PySide6.QtGui import QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 from habit_list import HOVER
-from map_rows import FONT
+from glass import draw_glass
+from map_rows import BAR_WIDTH, FONT, SMALL, draw_bar, elided
 from pixels import INK, LINK, draw_elephant, draw_thing, wrap_for
 
 STORY_FONT = QFont("Menlo", 11)
 PICTURE = 96  # how much room a picture gets
+BAR = 22  # how tall one line of a chart is
+NAMES = 176  # and how much room the names in it get
 TYPING = 18  # milliseconds between letters when a new page appears
 
 CHAPTERS = {1: "CHAPTER ONE", 2: "CHAPTER TWO", 3: "CHAPTER THREE"}
@@ -33,6 +36,7 @@ KINDS = {
     "finished": "HE'S READ IT",
     "given": "YOU GAVE ME THIS",
     "gift": "A GIFT FOR YOU",
+    "look back": "LOOKING BACK",
 }
 
 
@@ -68,7 +72,7 @@ class Page(QWidget):
     def words_box(self, page=None):
         """Where the words go. A picture sits to the right of them."""
         page = page or self.page or {}
-        has_picture = "picture" in page or "wearing" in page
+        has_picture = any(part in page for part in ("picture", "wearing", "glass"))
         room = PICTURE + 12 if has_picture else 0
         return self.rect().adjusted(14, 48, -14 - room, -6)
 
@@ -81,7 +85,25 @@ class Page(QWidget):
         elif "picture" in self.page:
             rows = self.page["picture"]
             draw_thing(painter, rows, PICTURE // len(rows))
+        elif "glass" in self.page:
+            draw_glass(painter, 4, 0, self.page["glass"], 6)
         painter.restore()
+
+    def draw_bars(self, painter):
+        """A small chart: a name, a bar, and the numbers."""
+        box = self.words_box()
+        middle = Qt.AlignmentFlag.AlignVCenter
+        for place, (name, done, total, words) in enumerate(self.page["bars"]):
+            top = box.y() + place * BAR
+            painter.setFont(SMALL)
+            painter.setPen(INK)
+            name = elided(self, SMALL, name, NAMES - 8)
+            painter.drawText(QRect(box.x(), top, NAMES, BAR), middle, name)
+            left = box.x() + NAMES
+            draw_bar(painter, left, top + 6, done, total)
+            painter.setPen(LINK)
+            left += BAR_WIDTH + 8
+            painter.drawText(QRect(left, top, box.right() - left, BAR), middle, words)
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -99,12 +121,20 @@ class Page(QWidget):
         painter.drawText(14, 38, self.page["title"])
 
         self.draw_picture(painter)
+        if "bars" in self.page:
+            self.draw_bars(painter)
+            return
         painter.setFont(STORY_FONT)
         box = self.words_box()
         text = self.page["text"]
         wrap = wrap_for(text, QFontMetrics(STORY_FONT, self), box.width())
         # The hidden letters keep their place, so words never jump to a new line
         painter.drawText(box, wrap, hide_after(text, self.shown))
+
+
+def bars_that_fit(page):
+    """How many lines of a chart there's room for."""
+    return max(1, page.words_box({}).height() // BAR)
 
 
 def cut_into_pages(text, letters, box):

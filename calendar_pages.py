@@ -7,11 +7,13 @@ from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QPushButton, QWidget
 import about_you
 import goals
 import habits
+import look_back
 import months
 import week
+from glass import draw_glass
 from habit_list import HOVER, TICKED, draw_box
 from map_rows import FONT, LEFT, SMALL, Entry, elided
-from pixels import INK, LINK, PIXEL
+from pixels import INK, LINK, PAPER, PIXEL
 
 ACROSS = 4  # months in each row of the calendar
 MONTH_WIDTH = LEFT // ACROSS
@@ -24,13 +26,14 @@ DAY_FONT = QFont("Menlo", 9)
 
 
 class Calendar(QWidget):
-    """Twelve months, starting with this one. A square for every goal in them."""
+    """Twelve months. A square for every goal in them, and a glass for the habits."""
 
     picked = Signal(str)
 
-    def __init__(self, squares):
+    def __init__(self, squares, glasses):
         super().__init__()
         self.squares = squares  # for each month, whether each of its goals is done
+        self.glasses = glasses  # and how full of habits it is
         self.over = None
         self.setMouseTracking(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -39,6 +42,7 @@ class Calendar(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         for place, (month, done) in enumerate(self.squares.items()):
+            is_now = month == months.this_month()
             x = place % ACROSS * MONTH_WIDTH
             y = place // ACROSS * MONTH_HEIGHT
             box = QRect(x, y, MONTH_WIDTH - 6, MONTH_HEIGHT - 6)
@@ -50,8 +54,10 @@ class Calendar(QWidget):
             painter.drawText(x + 8, y + 20, months.short_name(month))
             painter.setFont(SMALL)
             painter.setPen(LINK if month != self.over else INK)
-            below = "now" if place == 0 else month[:4]
+            below = "now" if is_now else month[:4]
             painter.drawText(x + 8, y + 35, below)
+            if self.glasses.get(month) is not None:
+                draw_glass(painter, box.right() - 34, y + 6, self.glasses[month], 2)
             for number, is_done in enumerate(done):
                 left = x + 8 + number * (DOT + 6)
                 painter.fillRect(left, y + 46, DOT, DOT, INK)
@@ -78,10 +84,16 @@ class Calendar(QWidget):
 
 
 class HabitWeek(QWidget):
-    """A habit, and a square for every day this week that you did it."""
+    """A habit, and a square for every day of a week that you did it."""
 
-    def __init__(self, habit, days):
+    ticked = Signal(str)
+
+    def __init__(self, habit, days, today=None):
         super().__init__()
+        self.today = today  # which square is today, if you can tick it here
+        self.hovering = False
+        if today is not None:
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.habit = habit
         self.days = days  # True, False, or None for a day that hasn't come yet
         self.setToolTip(habit)
@@ -89,6 +101,8 @@ class HabitWeek(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
+        if self.hovering and self.today is not None:
+            painter.fillRect(self.rect(), HOVER)
         start = self.width() - len(self.days) * (DAY + 4)
         painter.setFont(FONT)
         painter.setPen(INK)
@@ -99,7 +113,10 @@ class HabitWeek(QWidget):
         painter.setFont(DAY_FONT)
         for number, is_done in enumerate(self.days):
             box = QRect(start + number * (DAY + 4), 8, DAY, DAY)
-            if is_done:
+            if number == self.today and not is_done:  # a box, asking to be ticked
+                painter.fillRect(box, INK)
+                painter.fillRect(box.adjusted(PIXEL, PIXEL, -PIXEL, -PIXEL), PAPER)
+            elif is_done:
                 painter.fillRect(box, INK)
                 painter.fillRect(box.adjusted(PIXEL, PIXEL, -PIXEL, -PIXEL), TICKED)
             elif is_done is not None:
@@ -107,6 +124,18 @@ class HabitWeek(QWidget):
             if not is_done:
                 painter.setPen(LINK)
                 painter.drawText(box, Qt.AlignmentFlag.AlignCenter, LETTERS[number])
+
+    def enterEvent(self, event):
+        self.hovering = True
+        self.update()
+
+    def leaveEvent(self, event):
+        self.hovering = False
+        self.update()
+
+    def mousePressEvent(self, event):
+        if self.today is not None:
+            self.ticked.emit(self.habit)
 
 
 def tick_icon(is_ticked):
@@ -119,17 +148,34 @@ class CalendarPages:
     # --- The calendar ---
 
     def show_calendar(self):
-        self.add_words("Pick a month, and write down what you want from it.")
-        squares = {month: goals.squares(month) for month in months.next_twelve()}
-        calendar = Calendar(squares)
+        first = months.after(months.this_month(), -11 if self.calendar_back else 0)
+        shown = [months.after(first, by) for by in range(months.HOW_MANY)]
+        if self.calendar_back:
+            self.add_words("The months behind you. Click one to look back at it.")
+        else:
+            self.add_words("Click this month to look back, or a later one to plan it.")
+        squares = {month: goals.squares(month) for month in shown}
+        glasses = {
+            month: look_back.month_part(month)
+            for month in shown
+            if month <= months.this_month()
+        }
+        calendar = Calendar(squares, glasses)
         calendar.picked.connect(self.open_month)
         self.rows.addWidget(calendar)
-        self.add_buttons(("< This month", lambda: self.look_at("goals")))
+        other = "Months ahead >" if self.calendar_back else "Earlier months"
+        self.add_buttons(
+            ("< This month", lambda: self.look_at("goals")),
+            (other, self.turn_calendar),
+        )
+
+    def turn_calendar(self):
+        self.calendar_back = not self.calendar_back
+        self.refresh()
 
     def open_month(self, month):
         self.month_open = month
-        is_now = month == months.this_month()
-        self.look_at("goals" if is_now and not goals.waiting_for(month) else "month")
+        self.look_at("month" if month > months.this_month() else "look back")
 
     def show_month(self):
         month = self.month_open
@@ -326,15 +372,14 @@ class CalendarPages:
 
     def habit_rows(self):
         """General habits, beside the week's goals. They don't belong to anything."""
-        rows = [self.heading("Every day (tick them on Today's list)")]
-        week_so_far = habits.this_week(week.monday())
+        rows = [self.heading("Habits (click one to tick it for today)")]
+        days = look_back.week_from(week.monday())
         for habit in about_you.read().get("habits") or []:
-            days = [None if done is None else habit in done for done in week_so_far]
-            rows.append(HabitWeek(habit, days))
+            rows.append(self.habit_row(habit, days))
         return rows if len(rows) > 1 else []
 
     def show_habits(self):
-        self.add_words("General habits, for any day. They don't need a goal.")
+        self.add_words("Click a habit to change its words. The x puts it away.")
         mine = about_you.read().get("habits") or []
         rows = []
         self.habit_names = list(mine)
@@ -343,7 +388,7 @@ class CalendarPages:
         self.add_scroll(rows, 186)
         if len(mine) < habits.MOST:
             self.add_field("Add a habit", self.add_habit)
-        self.add_buttons(("Done", lambda: self.look_at("week")), yellow=True)
+        self.add_buttons(("Done", lambda: self.open_week(week.monday())), yellow=True)
 
     def habit_field(self, place, habit):
         field = QLineEdit(habit)

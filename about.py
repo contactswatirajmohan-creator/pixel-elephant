@@ -4,9 +4,11 @@
 IN_ONE_LINE = {
     "big": "Big goals: what you want from life. Too big for a month. That's the point.",
     "goals": "This month: up to four pieces of your big goals, made of small steps.",
-    "calendar": "Calendar: goals for later. Each one waits until its month comes.",
+    "calendar": "Calendar: look back at this month, or plan a later one.",
+    "look back": "Looking back: a glass for each day. A full day gets a slice of lemon.",
+    "one week": "One week: every habit, every day. Click a habit to tick it for today.",
     "month": "Calendar: goals for later. Each one waits until its month comes.",
-    "habits": "Habits: general things, for any day. They don't belong to a goal.",
+    "habits": "Habits: things for any day. Up to eight. Old ticks stay if you rename one.",
     "week": "This week: the few steps that matter now. Finish them all, and I travel.",
     "luck": "Luck: small brave things, and the good things that came later.",
     "letters": "Letters: one from me every day. One from you, whenever you like.",
@@ -51,6 +53,17 @@ SECTIONS = [
         "the wrong reasons.\n\n"
         "To change a goal, use \"Edit\" and then \"What for?\". To change a step, use "
         "\"Edit\" on This week.",
+    ),
+    (
+        "Is the glass half full?",
+        "Every day is a glass. Tick a habit, and it fills up a bit. Tick them all, and "
+        "it gets a slice of lemon.\n\n"
+        "THIS WEEK shows seven glasses, and which habits you did on which day. You "
+        "can tick today's habits there too.\n\n"
+        "THIS MONTH, then \"Calendar\", then this month: every week in a row, with "
+        "what you finished for your goals. Click a week to open it.\n\n"
+        "A dot is a day that hasn't come yet, or one from before we met.\n\n"
+        "To change your habits, open today's list and click \"Edit my habits\".",
     ),
     (
         "The calendar",
@@ -166,7 +179,9 @@ SECTIONS = [
         "The news",
         "Ten headlines from the BBC, once a day, each with a line about it. Then it "
         "stops. There's no more to scroll. That's my favourite thing about it.\n\n"
-        "Click a headline to read the whole story in your browser.",
+        "The slanted line on top is me, passing it on. The headline and the words under "
+        "it are the BBC's own. If something looks sad, I don't joke about it.\n\n"
+        "Click one to read the whole story in your browser.",
     ),
     (
         "Sit with me",

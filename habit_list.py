@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QLineEdit, QVBoxLayout, QWidget
 
 from company import LENGTHS
 from dares import COLOURS
+from glass import WIDE, draw_glass
 from mac_desktop import bring_to_front, invite_typing
 from meeting import STYLE
 from pixels import INK, LINK, PIXEL, draw_door, draw_paper, wrap_for
@@ -37,7 +38,7 @@ TICK = [
 ]
 BOX = 11 * PIXEL
 MIDDLE = Qt.AlignmentFlag.AlignVCenter
-SQUARE = 14 * PIXEL  # one day in the week
+SQUARE = WIDE * PIXEL  # one day in the week
 
 
 def draw_box(painter, x, y, ticked):
@@ -156,7 +157,7 @@ class BraveThing(QWidget):
 
 
 class Week(QWidget):
-    """Seven squares, one for each day. The more you ticked, the fuller it is."""
+    """Seven glasses, one for each day. The more you ticked, the fuller it is."""
 
     day_clicked = Signal(str)
 
@@ -182,14 +183,8 @@ class Week(QWidget):
             box = QRect(place * self.step, 4, self.step, 18)
             painter.drawText(box, Qt.AlignmentFlag.AlignCenter, letter)
 
-            painter.fillRect(x, 26, SQUARE, SQUARE, INK)
-            room = SQUARE - 2 * PIXEL
-            painter.fillRect(x + PIXEL, 26 + PIXEL, room, room, QColor("#ffffff"))
-            if day["done"]:
-                part = len(day["done"]) / day["total"]
-                full = max(1, round(part * room / PIXEL)) * PIXEL
-                bottom = 26 + PIXEL + room
-                painter.fillRect(x + PIXEL, bottom - full, room, full, TICKED)
+            part = len(day["done"]) / day["total"] if day["done"] else 0
+            draw_glass(painter, x, 24, part, PIXEL)
 
     def mousePressEvent(self, event):
         place = int(event.position().x()) // self.step
@@ -220,6 +215,8 @@ class Words(QWidget):
 class HabitList(QWidget):
     picked = Signal(str)  # you clicked a habit
     asked_for_habits = Signal()  # you have none yet, and want to choose some
+    asked_to_edit = Signal()  # to add, change or put away habits
+    asked_to_look_back = Signal()
     asked_for_week = Signal()
     asked_for_map = Signal()
     asked_for_plan = Signal()
@@ -288,6 +285,8 @@ class HabitList(QWidget):
             self.add_link(links["door"], self.asked_for_door.emit)
         if not habits:
             self.add_link("Choose some habits >", self.asked_for_habits.emit)
+        else:
+            self.add_link("Edit my habits >", self.asked_to_edit.emit)
         self.add_link("Your map >", self.asked_for_map.emit)
         self.add_link("Habits this week >", self.asked_for_week.emit)
         self.add_link("Today's news >", self.asked_for_news.emit)
@@ -308,6 +307,8 @@ class HabitList(QWidget):
             if day["day"] == chosen:
                 for habit in day["done"]:
                     self.rows.addWidget(Row(habit, ticked=True, can_click=False))
+        self.add_link("Every week so far >", self.asked_to_look_back.emit)
+        self.add_link("Edit my habits >", self.asked_to_edit.emit)
         self.add_link("< Today", self.asked_for_today.emit)
         self.finish()
 

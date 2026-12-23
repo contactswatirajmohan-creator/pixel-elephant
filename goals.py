@@ -273,6 +273,8 @@ def squares(month):
     goals = waiting_for(month)
     if month == months.this_month():
         goals = on_the_map() + goals
+    elif month < months.this_month():
+        goals = [goal for goal in read() if (goal.get("done") or "")[:7] == month]
     return [bool(goal.get("done")) for goal in goals][:MOST_GOALS]
 
 

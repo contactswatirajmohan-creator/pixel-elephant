@@ -18,7 +18,8 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Offers one small brave thing a day. Do it, and a door opens in the sky on your map
 - Keeps a luck log: good things that happened, next to the doors you'd opened before them
 - Has a life of his own, with a new episode most days
-- Fetches ten world headlines from BBC News once a day, and then stops
+- Fetches ten world headlines from BBC News once a day, passes them on like gossip, and then stops
+- Shows every day as a glass that fills up, so you can look back at a week or a month
 - Tells you a mystery, one page at a time, as you finish steps and tick habits
 - Sits with you while you work, with its own tiny paperwork
 - Can open by itself when you log in (right click to switch it on or off)
@@ -53,6 +54,9 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `map_window.py`: the map window
 - `goal_pages.py`: its goal pages: big goals, this month, and putting things away
 - `calendar_pages.py`: the calendar, what belongs to what, and the page for habits
+- `look_back.py`: adds up a week or a month
+- `look_pages.py`: the pages for looking back
+- `glass.py`: draws a glass that fills up
 - `months.py`: small sums with months
 - `coins.py`: the rules for coins, buying and gifts
 - `shop_things.py`: what the shops sell, and his gifts (spoilers, and add your own!)
@@ -80,6 +84,7 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `dares.py`: the brave things, and what's behind each door
 - `life.py`: his own life, one episode at a time (spoilers!)
 - `news.py`: fetches ten headlines a day, and checks them
+- `gossip.py`: how he passes the news on, and which stories he never jokes about
 - `news_window.py`: the page of headlines
 - `company.py`: the rules for "Sit with me"
 - `safe_file.py`: saves files without losing the old one

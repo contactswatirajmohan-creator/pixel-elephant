@@ -194,7 +194,7 @@ WEEK = {
     ],
     "1 to 2 days": [
         "It's started. Everything good looks a bit empty at the beginning. Look at the moon.",
-        "A few squares. I've seen whole careers built on less.",
+        "A few sips. I've seen whole careers built on less.",
     ],
     "3 to 5 days": [
         "That's a proper week. It has a shape. I'm a big fan of shapes.",
@@ -337,6 +337,14 @@ MAP = {
     "idea this week": [
         "In your week. Future you is going to be a bit annoyed, and then glad.",
     ],
+    "look back": [
+        "One glass for each day. I poured them myself. Click a week to see inside it.",
+        "Your month, in lemonade. Some glasses are empty. I washed those ones.",
+    ],
+    "one week": [
+        "Seven days, up close. I'm not judging. I'm only admiring the glassware.",
+        "Here's how that one went. I remember it well. I was napping for most of it.",
+    ],
     "about": [
         "You want to know how I work. Nobody's ever asked to see the manual.",
     ],
@@ -476,13 +484,21 @@ NEWS_IS_HERE = [
     "Ten headlines, folded neatly. You're allowed to read just one.",
     "Your news is here. Read one properly and you're ahead of everyone I know.",
 ]
-READ_NEWS = "Read the news >"
+# When one of the headlines is safe to gossip about
+GOSSIP_IS_HERE = [
+    "Psst. I've heard ten things today. One's about {subject}. I've said too much.",
+    "I'm not one to gossip. It's about {subject}. Sit down.",
+    "You didn't hear it from me. You did. It's about {subject}. Come and look.",
+    "I've been holding this in since breakfast. There's one about {subject}.",
+    "Don't tell anyone I told you. It's in all the papers. It's about {subject}.",
+]
+READ_NEWS = "Go on, tell me >"
 NEWS = {
     "here": [
-        "Pick one and read it properly. That's the whole assignment.",
+        "Here's everything I heard. The headlines are the BBC's. The whispering is mine.",
         "Ten. Not eleven. When you get to the end, you're done.",
         "You don't have to carry all of it. You only have to know about it.",
-        "I read them all. I have follow-up questions. I'll wait.",
+        "I shouldn't be telling you any of this. Pull up a chair. Start anywhere.",
     ],
     "fetching": ["I've gone to get it. Stand there. Look casual."],
     "nothing": [
@@ -511,6 +527,7 @@ SEE_GIFT = "A present for you >"
 NEW_CALENDAR = "There's a calendar now. January's empty. It's looking at you."
 MONTH_CAME = "It's {month}. The goals you left waiting for it have arrived."
 SEE_MONTH = "See this month >"
+NEW_LOOK_BACK = "Your days are glasses now. Tick a habit, and I pour. Click any week."
 NEW_LETTERS = "I've written you a letter. There's a page for them now. It's got a flap."
 NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into months."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."

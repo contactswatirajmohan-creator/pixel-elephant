@@ -6,6 +6,7 @@ from PySide6.QtCore import QRect, Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+import gossip
 import habits
 import news
 from deck import Deck
@@ -18,22 +19,33 @@ from pixels import INK, LINK, draw_paper, wrap_for
 MARGIN = 18
 COLUMN = 380  # how wide each of the two columns is
 BETWEEN = 16
+LENGTHS = (news.LONGEST, 130, 80, 40)  # letters in a summary, longest first
 NUMBER = 28  # room for the number beside each headline
 HEADLINE = QFont("Menlo", 12, QFont.Weight.Bold)
 SUMMARY = QFont("Menlo", 11)
+OPENER = QFont("Menlo", 11)
+OPENER.setItalic(True)  # his words lean over, and the BBC's stand up straight
+
+
+def glued(words):
+    """Keep these words together on one line."""
+    return words.replace(" ", "\N{NO-BREAK SPACE}")
 
 
 class Story(QWidget):
-    """One headline, with the BBC's own summary under it. Click to read it all."""
+    """His opener, then the BBC's own headline and summary. Click to read it all."""
 
-    def __init__(self, number, story):
+    def __init__(self, number, story, opener, ending):
         super().__init__()
         self.number = number
-        self.story = story
+        self.story = {**story, "opener": opener}
+        self.story["summary"] = f"{story['summary']} {glued(ending)}".strip()
         self.hovering = False
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         room = QRect(NUMBER, 8, COLUMN - NUMBER - 8, 1000)
+        self.opener_wrap, self.opener_box = self.measure(OPENER, "opener", room)
+        room.moveTop(self.opener_box.bottom() + 3)
         self.headline_wrap, self.headline_box = self.measure(HEADLINE, "headline", room)
         room.moveTop(self.headline_box.bottom() + 4)
         self.summary_wrap, self.summary_box = self.measure(SUMMARY, "summary", room)
@@ -54,6 +66,9 @@ class Story(QWidget):
         painter.setPen(LINK)
         spot = QRect(0, self.headline_box.y(), NUMBER - 6, 20)
         painter.drawText(spot, Qt.AlignmentFlag.AlignRight, str(self.number))
+        painter.setFont(OPENER)
+        painter.drawText(self.opener_box, self.opener_wrap, self.story["opener"])
+        painter.setFont(HEADLINE)
         painter.setPen(LINK if self.hovering else INK)
         painter.drawText(self.headline_box, self.headline_wrap, self.story["headline"])
         painter.setFont(SUMMARY)
@@ -144,18 +159,30 @@ class NewsWindow(QWidget):
         asked.emit()
 
     def fill(self, is_fetching=False):
-        """Put today's stories on the page, five in each column."""
+        """Put today's stories on the page. Trim the summaries if it gets too tall."""
+        room = self.screen().availableGeometry().height()
+        for longest in LENGTHS:
+            self.put_stories(is_fetching, longest)
+            if self.height() <= room:
+                return
+
+    def put_stories(self, is_fetching, longest):
+        """Five in each column."""
         for column in self.columns:
             while column.count():
                 old = column.takeAt(0).widget()
                 if old is not None:
                     old.hide()
                     old.deleteLater()
-        stories = news.todays()
+        stories = [
+            {**story, "summary": news.shorten(story["summary"], longest)}
+            for story in news.todays()
+        ]
         half = (len(stories) + 1) // 2
+        told = gossip.tell(stories, habits.today())
         for number, story in enumerate(stories, start=1):
             column = self.columns[0] if number <= half else self.columns[1]
-            row = Story(number, story)
+            row = Story(number, story, *told[number - 1])
             column.addWidget(row)
             row.show()
         for column in self.columns:
@@ -168,6 +195,8 @@ class NewsWindow(QWidget):
         self.page.setVisible(bool(stories))
         self.credit.setVisible(bool(stories))
         self.again.setVisible(when == "nothing")
+        self.page.layout().activate()  # the page first, because the window goes by it
+        self.layout().invalidate()
         self.layout().activate()
         self.setFixedHeight(self.layout().totalHeightForWidth(self.width()))
         self.update()

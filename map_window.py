@@ -25,6 +25,7 @@ import habits
 import his_letters
 import letters
 import life
+import look_back
 import luck
 import months
 import safe_file
@@ -38,6 +39,7 @@ from land import Land
 from letter_pages import LetterPages
 from lines import HOW_LUCK_WORKS, LUCK_ENDING, MAP, NO_DOORS_BEFORE
 from mac_desktop import app_in_use, give_back_focus, invite_typing, show_quietly
+from look_pages import LookPages, WeekGlasses
 from map_page import Page
 from map_rows import (
     LEFT,
@@ -87,6 +89,8 @@ INSIDE = {
     "link goal": "goals",
     "calendar": "goals",
     "month": "goals",
+    "look back": "goals",
+    "one week": "week",
     "waiting goal": "goals",
     "planning": "week",
     "link step": "week",
@@ -104,10 +108,12 @@ NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
 # These have their own page on the right, instead of the story
 LETTER_PAGES = ("letters", "write", "question")
 SHOP_PAGES = ("shops", "presents", "why", "talk")
+LOOK_PAGES = ("look back", "one week")
 OWN_PAGES = (
     *("shelf", "luck", "him", "ideas", "break down", "about"),
     *LETTER_PAGES,
     *SHOP_PAGES,
+    *LOOK_PAGES,
 )
 
 
@@ -162,6 +168,10 @@ def knows_about_books():
     return bool(safe_file.read(FILE).get("knows about books"))
 
 
+def knows_about_looking_back():
+    return bool(safe_file.read(FILE).get("knows about looking back"))
+
+
 def knows_about_calendar():
     return bool(safe_file.read(FILE).get("knows about calendar"))
 
@@ -174,9 +184,12 @@ def knows_about_weeks():
     return bool(safe_file.read(FILE).get("knows about weeks"))
 
 
-class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
+class MapWindow(
+    GoalPages, CalendarPages, LookPages, LetterPages, ShopPages, QWidget
+):
     closed = Signal()
     changed = Signal()  # so that today's list can show the same thing
+    ticked_habit = Signal(str)
     asked_for_list = Signal()
     asked_for_news = Signal()
 
@@ -201,6 +214,9 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
         self.coin_timer.setSingleShot(True)
         self.coin_timer.timeout.connect(self.stop_counting)
         self.month_open = months.this_month()  # in the calendar
+        self.calendar_back = False  # is it showing the months behind you?
+        self.week_open = week.monday()  # the one you're looking back at
+        self.look_total = 0  # how many pages there are about it
         self.waiting_open = None  # which goal in the calendar
         self.linking = None  # the goal or step that he's asking about
         self.after_linking = "goals"  # and where to go when you've answered
@@ -429,6 +445,8 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
             self.show_page(self.book_page(self.book), slowly=False)
         elif self.view == "about":
             self.read_about(self.section)
+        elif self.view in LOOK_PAGES:
+            self.read_look(self.reading)
         elif self.view == "break down":
             title = "Three questions"
             page = {"kind": "help", "title": title, "text": breakdown.QUESTIONS}
@@ -481,6 +499,8 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
             "habits": self.show_habits,
             "calendar": self.show_calendar,
             "month": self.show_month,
+            "look back": self.show_look_back,
+            "one week": self.show_one_week,
             "waiting goal": self.show_waiting_goal,
             "week": self.show_week,
             "planning": self.show_planning,
@@ -600,6 +620,8 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
             return self.present + 1, len(self.presents())
         if self.view in ("question", "why", "talk"):
             return 0, 0
+        if self.view in LOOK_PAGES:
+            return self.reading + 1, self.look_total
         if self.view in LETTER_PAGES:
             return self.part + 1, len(self.parts)
         if self.view == "break down":
@@ -633,6 +655,8 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
             self.read_about(self.section + by)
         elif self.view == "write":
             self.read_prompt(self.prompt + by)
+        elif self.view in LOOK_PAGES:
+            self.read_look(self.reading + by)
         elif self.view in LETTER_PAGES:
             self.read_letter(self.letter, self.part + by)
         else:
@@ -790,18 +814,21 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
         steps = week.plan()
         done = sum(1 for step in steps if step.get("done"))
         self.add_total(week.in_words(), done, len(steps))
-        rows = []
+        glasses = WeekGlasses(look_back.week_from(week.monday()), can_click=True)
+        glasses.picked.connect(lambda: self.open_week(week.monday()))
+        self.rows.addWidget(glasses)
+        rows = [self.heading("Steps for your goals")]
         for step in steps:
             row = Step(step, LEFT - 12)
             row.ticked.connect(self.tick_step)
             row.planned.connect(self.plan_step)
             row.removed.connect(self.pick_for_week)  # out of the week, not gone
             rows.append(row)
-        self.add_scroll(rows + self.habit_rows(), 216)
+        self.add_scroll(rows + self.habit_rows(), 166)
         self.add_buttons(
             ("Change my week", lambda: self.look_at("planning")),
-            ("Edit", lambda: self.look_at("sorting")),
-            ("Habits", lambda: self.look_at("habits")),
+            ("Edit steps", lambda: self.look_at("sorting")),
+            ("My habits >", lambda: self.open_week(week.monday())),
         )
 
     def show_planning(self):
@@ -824,7 +851,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
         self.add_scroll(rows, 200)
         self.add_field("Or something else this week", self.add_to_week)
         count = len(week.plan())
-        buttons = [("Habits", lambda: self.look_at("habits"))]
+        buttons = [("My habits >", lambda: self.open_week(week.monday()))]
         if count:
             buttons.insert(0, (f"That's my week ({count})", self.finish_planning))
         self.add_buttons(*buttons, yellow=bool(count))
