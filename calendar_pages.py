@@ -9,9 +9,9 @@ import goals
 import habits
 import months
 import week
-from habit_list import TICKED, draw_box
+from habit_list import HOVER, TICKED, draw_box
 from map_rows import FONT, LEFT, SMALL, Entry, elided
-from pixels import HOVER, INK, LINK, PIXEL
+from pixels import INK, LINK, PIXEL
 
 ACROSS = 4  # months in each row of the calendar
 MONTH_WIDTH = LEFT // ACROSS

@@ -54,7 +54,6 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `goal_pages.py`: its goal pages: big goals, this month, and putting things away
 - `calendar_pages.py`: the calendar, what belongs to what, and the page for habits
 - `months.py`: small sums with months
-- `colours.py`: the colours of the paper (add your own!)
 - `map_rows.py`: the rows on its left side, and the progress bars
 - `map_page.py`: the page on its right side
 - `breakdown.py`: ideas for breaking a big goal down, easy to edit

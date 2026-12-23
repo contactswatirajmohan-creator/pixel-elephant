@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
 import about
 import adventure
 import breakdown
-import colours
 import dares
 import diary
 import goals
@@ -191,6 +190,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setStyleSheet(STYLE)
 
         self.month = QLabel()
         self.words = QLabel()
@@ -251,18 +251,13 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
         below.addWidget(self.side)
         below.addLayout(right, 1)
         self.explains = QLabel()
-        self.wear_colours()
-        colour_button = QPushButton("Colour")
-        colour_button.setObjectName("foot")
-        colour_button.setFixedHeight(FOOT)
-        colour_button.clicked.connect(self.next_colour)
+        self.explains.setStyleSheet("font-size: 11px; color: #a06a00;")
         about_button = QPushButton("About")
         about_button.setObjectName("foot")
         about_button.setFixedHeight(FOOT)
         about_button.clicked.connect(lambda: self.look_at("about"))
         foot = QHBoxLayout()
         foot.addWidget(self.explains, 1)
-        foot.addWidget(colour_button)
         foot.addWidget(about_button)
 
         everything = QVBoxLayout(self)
@@ -283,20 +278,6 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
         button.setFixedHeight(BAR)
         button.clicked.connect(lambda: action())
         return button
-
-    # --- The colour of the paper ---
-
-    def wear_colours(self):
-        self.setStyleSheet(colours.dress(STYLE))
-        small = colours.dress("font-size: 11px; color: #a06a00;")
-        self.explains.setStyleSheet(small)
-
-    def next_colour(self):
-        name = colours.next_one()
-        self.wear_colours()
-        self.refresh()
-        self.update()
-        self.words.setText(f"{name}. Click again for the next one.")
 
     # --- Opening ---
 
@@ -812,8 +793,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
     def heading(self, words):
         label = QLabel(words)
         label.setTextFormat(Qt.TextFormat.PlainText)
-        style = "color: #a06a00; padding: 4px 2px 0 2px;"
-        label.setStyleSheet(colours.dress(style))
+        label.setStyleSheet("color: #a06a00; padding: 4px 2px 0 2px;")
         label.setFixedSize(LEFT - 12, 24)
         return label
 

@@ -6,14 +6,14 @@ from PySide6.QtCore import QRect, Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-import colours
 import habits
 import news
 from deck import Deck
+from habit_list import HOVER
 from lines import NEWS
 from mac_desktop import app_in_use, give_back_focus, invite_typing
 from meeting import STYLE
-from pixels import HOVER, INK, LINK, draw_paper, wrap_for
+from pixels import INK, LINK, draw_paper, wrap_for
 
 MARGIN = 18
 COLUMN = 380  # how wide each of the two columns is
@@ -85,6 +85,7 @@ class NewsWindow(QWidget):
         self.setWindowTitle("Today's news")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setStyleSheet(STYLE)
 
         self.title = QLabel()
         self.words = QLabel()
@@ -119,6 +120,7 @@ class NewsWindow(QWidget):
         self.again.setObjectName("next")  # the yellow one
         self.again.clicked.connect(self.asked_again)
         self.credit = QPushButton(f"World news from {news.SOURCE} >")
+        self.credit.setStyleSheet("color: #a06a00;")
         self.credit.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(news.HOME)))
 
         everything = QVBoxLayout(self)
@@ -131,9 +133,6 @@ class NewsWindow(QWidget):
         self.setFixedWidth(2 * COLUMN + BETWEEN + 2 * MARGIN)
 
     def appear(self, is_fetching):
-        self.setStyleSheet(colours.dress(STYLE))
-        small = colours.dress("color: #a06a00;")
-        self.credit.setStyleSheet(small)
         self.fill(is_fetching)
         self.show()
         self.to_the_middle()

@@ -12,7 +12,6 @@ from PySide6.QtWidgets import (
 )
 
 import about_you
-import colours
 from lines import MEETING
 from mac_desktop import invite_typing
 from pixels import draw_elephant, draw_paper
@@ -97,7 +96,7 @@ class Meeting(QWidget):
         self.setWindowTitle("Meet your elephant")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.setStyleSheet(colours.dress(STYLE))
+        self.setStyleSheet(STYLE)
         self.setFixedWidth(WIDTH)
 
         self.words = QLabel()

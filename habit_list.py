@@ -6,12 +6,11 @@ from PySide6.QtCore import QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QLineEdit, QVBoxLayout, QWidget
 
-import colours
 from company import LENGTHS
 from dares import COLOURS
 from mac_desktop import bring_to_front, invite_typing
 from meeting import STYLE
-from pixels import HOVER, INK, LINK, PIXEL, draw_door, draw_paper, wrap_for
+from pixels import INK, LINK, PIXEL, draw_door, draw_paper, wrap_for
 from scrolling import scroll
 
 WIDTH = 270
@@ -22,6 +21,7 @@ GAP = 8  # between the list and the elephant
 STAYS_OPEN = 60_000  # closes itself after a minute without you (1000 is one second)
 
 TICKED = QColor("#f6c844")
+HOVER = QColor("#f6ecd0")
 FONT = QFont("Menlo", 12)
 SMALL = QFont("Menlo", 10)
 
@@ -313,7 +313,7 @@ class HabitList(QWidget):
         self.clear()
         self.rows.addWidget(Words(words))
         field = QLineEdit()
-        field.setStyleSheet(colours.dress(STYLE))
+        field.setStyleSheet(STYLE)
         field.setPlaceholderText("Such as: the hard email")
         field.setMaxLength(60)
         field.setFixedSize(WIDTH - 2 * MARGIN, 34)

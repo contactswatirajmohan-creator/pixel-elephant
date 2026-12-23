@@ -6,8 +6,8 @@ from PySide6.QtWidgets import QWidget
 
 import goals
 import week
-from habit_list import BOX, TICKED, draw_box
-from pixels import HOVER, INK, LINK, PIXEL, draw_door, draw_thing
+from habit_list import BOX, HOVER, TICKED, draw_box
+from pixels import INK, LINK, PIXEL, draw_door, draw_thing
 from souvenirs import SOUVENIRS
 from things_art import STAR
 

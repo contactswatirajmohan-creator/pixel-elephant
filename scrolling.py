@@ -3,8 +3,6 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
 
-import colours
-
 BAR_STYLE = """
 QScrollBar:vertical { background: #f6ecd0; width: 8px; }
 QScrollBar::handle:vertical { background: #a06a00; min-height: 24px; }
@@ -26,7 +24,7 @@ def scroll(rows, width, height, start_at, when_moved):
         column.addWidget(row)
     column.addStretch()
     area = QScrollArea()
-    area.setStyleSheet(colours.dress(STYLE))
+    area.setStyleSheet(STYLE)
     area.setWidget(inside)
     area.setWidgetResizable(True)
     area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)

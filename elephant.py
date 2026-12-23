@@ -9,7 +9,6 @@ from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 import about_you
 import adventure
-import colours
 import copies
 import diary
 import doorbell
@@ -222,7 +221,6 @@ class Elephant(QWidget):
         self.remarks_made = 0
         self.meeting = None  # the window where you introduce yourselves
         copies.make()  # before anything has a chance to change
-        colours.wear()
         self.answers = about_you.read()
         self.last_words = None
         self.bubble = Bubble()

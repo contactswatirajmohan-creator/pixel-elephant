@@ -4,8 +4,9 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
+from habit_list import HOVER
 from map_rows import FONT
-from pixels import HOVER, INK, LINK, wrap_for
+from pixels import INK, LINK, wrap_for
 
 STORY_FONT = QFont("Menlo", 11)
 TYPING = 18  # milliseconds between letters when a new page appears
