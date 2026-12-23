@@ -4,6 +4,7 @@ from PySide6.QtCore import QTimer
 
 import coins
 import diary
+import goals
 import habits
 import shop_art
 from book_pages import BookPages
@@ -12,6 +13,8 @@ from pixels import draw_thing
 from shop_things import SHOPS, THANKS, THINGS, looks_of, part_of
 from your_book_pages import BOOK_PAGES
 
+# The only pages where the picture has the names of your goals on it
+GOAL_VIEWS = ("goals", "goal", "step ideas", "edit goal", "link goal")
 SHORT_NOTE = 160  # letters
 LIST = 158  # how tall the list in a shop is
 ROW = 29  # and one line in it
@@ -55,11 +58,30 @@ class ShopPages(BookPages):
         is_days = self.tabs["day"].isChecked()
         if is_days:
             self.show_days()
+        self.is_on_moon = self.is_on_moon and self.tabs["big"].isChecked()
+        if self.is_on_moon:
+            self.show_sky()
+        self.sky.setVisible(self.is_on_moon)
+        self.land.shows_names = self.view in GOAL_VIEWS
         self.days.setVisible(is_days)
         self.street.setVisible(is_street)
         self.world.setVisible(is_world)
         self.house.setVisible(is_home)
-        self.land.setVisible(not (is_street or is_world or is_home or is_days))
+        others = (is_street, is_world, is_home, is_days, self.is_on_moon)
+        self.land.setVisible(not any(others))
+        self.land.update()
+
+    def click_moon(self):
+        self.is_on_moon = True
+        self.look_at("big")
+        self.say("on the moon")
+
+    def show_sky(self):
+        signs = []
+        for goal in goals.big_goals():
+            done, total = goals.count(goals.pieces_of(goal["id"]))
+            signs.append((goal["id"], goal["name"], done / total if total else 0))
+        self.sky.show_signs(signs, None if self.view == "big" else self.chosen_big)
 
     def go_to_shop(self, shop):
         if shop == "home":  # go in, unless there's a present on the step

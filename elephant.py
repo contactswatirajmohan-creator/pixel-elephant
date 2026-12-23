@@ -1386,7 +1386,6 @@ class Elephant(QWidget):
         known = {
             "you": self.answers.get("your name"),
             "me": self.answers.get("my name"),
-            "goal": pick_one(self.answers.get("goals")),
             "less": pick_one(self.answers.get("less of")),
         }
         for _ in ABOUT_YOU:

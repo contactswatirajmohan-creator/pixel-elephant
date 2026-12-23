@@ -88,6 +88,8 @@ class HousePages:
 
     def go_to_thing(self, thing):
         """You clicked it. If it's his bed, he gets in."""
+        if self.view != "home" and thing[1] != "yours":
+            self.look_at("home")  # you were on the page about your books
         if thing == BED and not self.house.is_bedtime:
             self.send_to_bed()
         else:

@@ -101,7 +101,7 @@ SECTIONS = [
         "Finish a step, and I walk there. The fog lifts behind me and it doesn't come "
         "back. Reach the goal, and there's a flag.\n\n"
         "Doors in the sky are brave things that you did this month. And the Moon "
-        "turns a little with each clue. I've stopped mentioning it.",
+        "turns a little with each clue. Please don't click it.",
     ),
     (
         "Habits",

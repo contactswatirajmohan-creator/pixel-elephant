@@ -60,6 +60,7 @@ from pixels import draw_paper
 from planner_pages import PlannerPages
 from progress_pages import ProgressPages
 from scrolling import scroll
+from secret_sky import Sky
 from shop_pages import ShopPages, coin_icon
 from shop_things import SHOPS
 from street import Street
@@ -285,6 +286,7 @@ class MapWindow(
         self.bought = None  # the thing he's asking about
         self.book = None  # and the book you're talking about
         self.your_book = None  # which of your own books is open
+        self.is_on_moon = False  # shh
         self.new_book = None  # one that isn't on the shelf yet
         self.book_question = 0
         self.present = 0  # which present you are looking at
@@ -381,6 +383,10 @@ class MapWindow(
 
         self.land = Land()
         self.land.picked_goal.connect(self.choose)
+        self.land.picked_moon.connect(self.click_moon)
+        self.sky = Sky()
+        self.sky.picked_star.connect(self.open_big)
+        self.sky.hide()
         self.street = Street()
         self.street.picked_shop.connect(self.go_to_shop)
         self.street.hide()
@@ -445,6 +451,7 @@ class MapWindow(
         everything.addLayout(top)
         everything.addLayout(bar)
         everything.addWidget(self.land)
+        everything.addWidget(self.sky)
         everything.addWidget(self.street)
         everything.addWidget(self.world)
         everything.addWidget(self.days)
@@ -727,8 +734,7 @@ class MapWindow(
         self.view = view
         self.start_reading()
         self.refresh()
-        if self.view in OWN_PAGES or self.view == "planning":
-            self.greet()
+        self.greet()
         if self.view in OWN_PAGES:
             self.show_own_page()
         elif had_own_page and has_news():
@@ -905,8 +911,6 @@ class MapWindow(
         self.idea = min(number, len(ideas) - 1)
         idea = ideas[self.idea]
         text = f"{idea['dare']}.\n\n{dares.WHY[idea['kind']]}"
-        if idea["goals"]:
-            text += "\n\nIt goes with:\n" + "\n".join(idea["goals"])
         title = dares.NAMES[idea["kind"]]
         self.show_page({"kind": "idea", "title": title, "text": text}, slowly=False)
 

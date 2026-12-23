@@ -2,12 +2,14 @@
 
 import math
 import random
+from datetime import date
 
 from PySide6.QtCore import QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QWidget
 
 import dares
+import habits
 from pixels import draw_door, draw_elephant
 
 ZOOM = 3  # each pixel of the land is drawn 3 times bigger
@@ -46,12 +48,15 @@ FIRST_DOOR = 46
 DOORS_ACROSS = 13
 DOOR_ROWS = [3, 18]
 
+MOON = QRect(234, 4, 25, 25)  # where to click
+
 # A chessboard of numbers. It turns smooth fog into chunky pixels.
 SPECKLE = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
 class Land(QWidget):
     picked_goal = Signal(str)
+    picked_moon = Signal()
     stride = STRIDE
     stands_at = GROUND + 3  # where his feet are
 
@@ -59,6 +64,8 @@ class Land(QWidget):
         super().__init__()
         self.setFixedSize(ACROSS * ZOOM, DOWN * ZOOM + LABELS)
         self.goals = []
+        self.shows_names = True  # your goals have names on one page only
+        self.setMouseTracking(True)
         self.chosen = None
         self.clues = 0
         self.doors = []  # the kind of each door you opened this month
@@ -159,10 +166,24 @@ class Land(QWidget):
     def hideEvent(self, event):
         self.timer.stop()
 
+    def is_on_moon(self, event):
+        x, y = event.position().x() / ZOOM, event.position().y() / ZOOM
+        return MOON.contains(int(x), int(y))
+
+    def mouseMoveEvent(self, event):
+        """The only hint that there's something there: the mouse turns into a hand."""
+        if type(self) is Land and self.is_on_moon(event):
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+        else:
+            self.unsetCursor()
+        event.ignore()  # so that you can still drag the window from here
+
     def mousePressEvent(self, event):
         x = event.position().x() / ZOOM
         number = int(x - START) // self.stretch
-        if x >= START and number < len(self.goals):
+        if self.is_on_moon(event):
+            self.picked_moon.emit()
+        elif self.shows_names and x >= START and number < len(self.goals):
             self.picked_goal.emit(self.goals[number]["id"])
         else:
             event.ignore()  # not a goal, so you can drag the window from here
@@ -316,6 +337,13 @@ class Land(QWidget):
         top = DOWN * ZOOM
         painter.fillRect(0, top, self.width(), LABELS, DARK)
         painter.setFont(FONT)
+        if not self.shows_names:
+            today = date.fromisoformat(habits.today())
+            painter.setPen(CREAM)
+            strip = QRect(0, top, self.width(), LABELS)
+            words = f"{today:%A} {today.day} {today:%B}"
+            painter.drawText(strip, Qt.AlignmentFlag.AlignCenter, words)
+            return
         letters = QFontMetrics(FONT, self)
         for number, goal in enumerate(self.goals):
             wide = self.stretch * ZOOM

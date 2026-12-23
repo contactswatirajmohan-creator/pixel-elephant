@@ -295,6 +295,11 @@ MAP = {
         "The big ones. You don't do these. You do pieces of them.",
         "All the way up here, everything looks possible. It's the air.",
     ],
+    "on the moon": [
+        "I said not to click it. Well, you're here now. Sit. Look at that.",
+        "You found it. Nobody finds it. This is where I come to think about you.",
+        "Quiet, isn't it? They're yours. I only come up to polish them.",
+    ],
     "no big goals": [
         "Tell me something you want. Say it like nobody's going to check.",
     ],
@@ -709,8 +714,6 @@ ABOUT_YOU = [
     "I told the wallpaper about you, {you}. Only good things. It didn't ask.",
     "You look like you're thinking, {you}. Don't let me stop you. I just wanted to be included.",
     "{me}. I say it to myself sometimes. It holds up.",
-    "You said \"{goal}\". I wrote it down in pen.",
-    "\"{goal}\" is still on the wall. It looks good there. It'd look better with a small start.",
     "I'm not saying anything about \"{less}\". I'm just standing here. Near it. Silently.",
     "\"{less}\" called. I said you were out.",
     "Quick question about \"{less}\". No question, actually. I just wanted to say it out loud.",
