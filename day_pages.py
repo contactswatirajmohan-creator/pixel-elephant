@@ -12,9 +12,10 @@ import luck
 import timeline
 import world
 from calendar_pages import tick_icon
-from look_pages import WeekSky, in_words
+from look_pages import WeekSky
 from map_page import STORY_FONT, cut_into_pages
 from map_rows import Entry, star_icon
+from sky_facts import fact_for, in_words
 from world_places import PLACES
 
 
@@ -151,6 +152,8 @@ class DayPages:
         total = sum(minutes for _, minutes, _ in sittings)
         if total:
             text += f" We sat together for {how_long(total)}."
+        if part is not None:
+            text += "\n\n" + fact_for(part, day)
         known = [(at, words) for at, words in things if at]
         others = [words for at, words in things if not at]
         if known:

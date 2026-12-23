@@ -59,7 +59,8 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `calendar_pages.py`: the calendar, what belongs to what, and the page for habits
 - `look_back.py`: adds up a week or a month
 - `look_pages.py`: the pages for looking back
-- `sky.py`: draws the star, the planets and the black hole
+- `sky.py`: draws the stars, the planets and the black hole
+- `sky_facts.py`: what each one is called, and true facts about it
 - `day_pages.py`: the page for one single day
 - `timeline.py`: notes the time you did things, and how long you sat together
 - `world.py`: the rules for lanterns, places and postcards (change `NEEDS` to change how many)

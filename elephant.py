@@ -616,10 +616,14 @@ class Elephant(QWidget):
             if not goals.is_loose(tag):
                 map_window.remember(**{"going to": tag})
             self.start_hopping()
-            self.fireworks.go_off(self, 1 if moment == "step done" else BIG_SHOW)
+            self.light_fireworks(moment)
         self.show_today(words)
         self.habit_list.stay_beside(self)
         self.refresh_map()
+
+    def light_fireworks(self, moment):
+        """One for a step, and a big show when it finished something bigger."""
+        self.fireworks.go_off(self, 1 if moment == "step done" else BIG_SHOW)
 
     def ask_for_task(self):
         self.habit_list.show_adding(ASK_FOR_TASK, goals.for_today())
@@ -745,6 +749,7 @@ class Elephant(QWidget):
         if self.map is None:
             self.map = map_window.MapWindow()
             self.map.changed.connect(self.notice_changes)
+            self.map.finished.connect(self.light_fireworks)
             self.map.ticked_habit.connect(self.tick_habit_on_map)
             self.map.asked_for_list.connect(self.open_list)
             self.map.asked_for_news.connect(self.open_news)

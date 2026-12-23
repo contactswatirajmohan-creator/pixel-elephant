@@ -16,6 +16,7 @@ from habit_list import HOVER
 from map_page import NOTHING, STORY_FONT, bars_that_fit, cut_into_pages
 from map_rows import FONT, LEFT, SMALL
 from pixels import INK, LINK
+from sky_facts import fact_for, in_words, legend_pages
 
 SCALE = 2
 PICTURE = sky.WIDE * SCALE  # how wide one day's picture is
@@ -24,26 +25,6 @@ COLUMN = 33  # how wide each day is
 END = START + 7 * COLUMN
 ROW = 35
 MIDDLE = Qt.AlignmentFlag.AlignCenter
-
-# How far it grew, in his words. Each one is for this much, or more. They go with
-# the pictures in sky.py, so change them together.
-HOW_FAR = [
-    (1, "A black hole. Nothing got away from you. My hat's gone."),
-    (0.8, "Rings AND a moon. Something's starting to pull."),
-    (0.6, "It's got rings. That's when you know it's serious."),
-    (0.45, "It's a planet! It's got weather and everything."),
-    (0.25, "It's a big star now. I've put my sunglasses on."),
-    (0.001, "It's a small star. I can see it from here."),
-    (0, "It isn't lit yet. I've got the matches ready."),
-]
-
-
-def in_words(part):
-    return next(words for least, words in HOW_FAR if part >= least)
-
-
-LEGEND = {"kind": "look back", "title": "What the pictures mean", "text": ""}
-
 
 def draw_day(painter, x, y, part):
     """A star or a planet for a day that counts, and a dot for one that doesn't."""
@@ -290,6 +271,7 @@ class LookPages:
         if total:
             so_far = " so far" if sunday >= habits.today() else ""
             text = f"{in_words(done / total)} {done} of {total} ticks{so_far}."
+            text += "\n\n" + fact_for(done / total, monday)
         else:
             text = "We didn't know each other yet, or it hasn't happened."
         things = look_back.finished(monday, sunday)
@@ -309,10 +291,26 @@ class LookPages:
 
     def show_legend(self):
         """What each picture means. Click it again to go back to reading."""
-        if self.page.page.get("legend"):
-            self.read_look(self.reading)
+        if self.legend is None:
+            self.read_legend(0)
         else:
-            self.page.turn_to({**LEGEND, "legend": True})
+            self.read_look(self.reading)
+
+    def read_legend(self, number):
+        pages = legend_pages()
+        self.legend = max(0, min(number, len(pages) - 1))
+        self.show_page(pages[self.legend], slowly=False)
+
+    def leaf_look(self, by):
+        if self.legend is None:
+            self.read_look(self.reading + by)
+        else:
+            self.read_legend(self.legend + by)
+
+    def place_in_look(self):
+        if self.legend is None:
+            return self.reading + 1, self.look_total
+        return self.legend + 1, len(legend_pages())
 
     def look_pages(self):
         if self.view == "one day":
@@ -320,6 +318,7 @@ class LookPages:
         return self.week_pages() if self.view == "one week" else self.month_pages()
 
     def read_look(self, number):
+        self.legend = None
         pages = self.look_pages()
         self.reading = max(0, min(number, len(pages) - 1))
         self.look_total = len(pages)

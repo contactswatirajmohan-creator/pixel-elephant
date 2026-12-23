@@ -58,8 +58,8 @@ SECTIONS = [
     ),
     (
         "Stars, planets, black holes",
-        "Every day starts as a small star. Tick your habits, and it grows: a big star, "
-        "a planet, a planet with rings. Tick them all, and it's a black hole.\n\n"
+        "Every day starts as a baby star. Tick your habits, and it grows. Tick them "
+        "all, and it's a black hole. \"Legend\" has their real names.\n\n"
         "Click any of them to see that day: what you did, and at what time. I only "
         "know what you tick. I never look at your screen.\n\n"
         "THIS MONTH, then \"Calendar\", then this month: every week in a row, with "

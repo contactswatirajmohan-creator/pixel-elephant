@@ -1,7 +1,8 @@
 """Draws how a day grew: a star, then a planet, and a black hole when it's all done.
 
 The more habits you ticked, the further it gets. A week and a month use it as well.
-Real space doesn't work in this order. This is his space.
+Real space doesn't work in this order. This is his space. What each one really is,
+and its name, are in sky_facts.py.
 """
 
 from pixels import draw_rows
@@ -9,7 +10,8 @@ from pixels import draw_rows
 WIDE = 14  # chunky pixels across
 TALL = 16  # and down
 
-# k is the outline, y is starlight and w is the brightest part
+# k is the outline, y is starlight and w is the brightest part. A small star is
+# cooler than a big one, so it's red: e is red, and o is orange.
 NOT_LIT = [
     *[""] * 6,
     "......uu......",
@@ -20,10 +22,10 @@ NOT_LIT = [
 SMALL_STAR = [
     *[""] * 5,
     "......kk......",
-    ".....kyyk.....",
-    "....kywwyk....",
-    "....kywwyk....",
-    ".....kyyk.....",
+    ".....keek.....",
+    "....keooek....",
+    "....keooek....",
+    ".....keek.....",
     "......kk......",
 ]
 BIG_STAR = [
@@ -102,17 +104,6 @@ STAGES = [
     (0.6, RINGED),
     (0.45, PLANET),
     (0.25, BIG_STAR),
-]
-# What each picture means, for the legend. None is a day that doesn't count.
-LEGEND = [
-    (None, "Not here yet, or before we met"),
-    (0, "No ticks. It can wait."),
-    (0.1, "Under a quarter of your habits"),
-    (0.25, "A quarter or more"),
-    (0.45, "About half"),
-    (0.6, "Most of them"),
-    (0.8, "Nearly all"),
-    (1, "Every single one"),
 ]
 COLOURS = {
     "k": "#2b2640",

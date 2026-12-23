@@ -205,6 +205,7 @@ class MapWindow(
     QWidget,
 ):
     closed = Signal()
+    finished = Signal(str)  # a step got its tick, and what that finished
     changed = Signal()  # so that today's list can show the same thing
     ticked_habit = Signal(str)
     asked_for_list = Signal()
@@ -238,6 +239,7 @@ class MapWindow(
         self.world_place = 0  # where you're looking in his world
         self.world_card = None  # or which postcard, by its day
         self.look_total = 0  # how many pages there are about it
+        self.legend = None  # which page of the legend, when it's open
         self.waiting_open = None  # which goal in the calendar
         self.linking = None  # the goal or step that he's asking about
         self.after_linking = "goals"  # and where to go when you've answered
@@ -653,7 +655,7 @@ class MapWindow(
         if self.view == "world":
             return self.place_in_world()
         if self.view in LOOK_PAGES:
-            return self.reading + 1, self.look_total
+            return self.place_in_look()
         if self.view in LETTER_PAGES:
             return self.part + 1, len(self.parts)
         if self.view == "break down":
@@ -688,7 +690,7 @@ class MapWindow(
         elif self.view == "write":
             self.read_prompt(self.prompt + by)
         elif self.view in LOOK_PAGES:
-            self.read_look(self.reading + by)
+            self.leaf_look(by)
         elif self.view == "world":
             self.leaf_world(by)
         elif self.view in LETTER_PAGES:
@@ -1043,6 +1045,7 @@ class MapWindow(
             self.refresh()
         else:
             self.reward(tag, found_page, moment)
+            self.finished.emit(moment)
         self.changed.emit()
 
     def tick_goal(self, tag):

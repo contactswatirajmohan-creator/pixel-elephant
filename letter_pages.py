@@ -186,6 +186,7 @@ class LetterPages:
             self.say("letter sealed")
 
     def read_prompt(self, number):
+        number = max(0, min(number, len(his_letters.PROMPTS) - 1))
         self.prompt = number
         text = (
             f"{his_letters.PROMPTS[number]}\n\n\n\nYou don't have to answer. It's here "

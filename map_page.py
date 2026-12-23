@@ -7,7 +7,8 @@ from PySide6.QtWidgets import QWidget
 from habit_list import HOVER
 from map_rows import BAR_WIDTH, FONT, SMALL, draw_bar, elided
 from pixels import INK, LINK, draw_elephant, draw_thing, wrap_for
-from sky import LEGEND, draw_sky
+from sky import draw_sky
+import sky_facts
 
 STORY_FONT = QFont("Menlo", 11)
 NOTHING = QColor("#d8c9a0")  # the dot for a day that doesn't count
@@ -40,6 +41,7 @@ KINDS = {
     "look back": "LOOKING BACK",
     "world": "HIS WORLD",
     "card": "A POSTCARD",
+    "real space": "REAL SPACE",
 }
 
 
@@ -113,17 +115,20 @@ class Page(QWidget):
         box = self.words_box()
         painter.setFont(STORY_FONT)
         painter.setPen(INK)
-        half = len(LEGEND) // 2  # two columns, and you read down each one
+        cells = [(None, *sky_facts.NO_DAY)]
+        cells += [(kind["least"], kind["name"], kind["means"]) for kind in sky_facts.KINDS]
+        half = len(cells) // 2  # two columns, and you read down each one
         wide, tall = box.width() // 2, box.height() // half
         middle = Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap
-        for place, (part, words) in enumerate(LEGEND):
+        for place, (part, name, means) in enumerate(cells):
             left = box.x() + place // half * wide
             top = box.y() + place % half * tall
             if part is None:
                 painter.fillRect(left + 12, top + tall // 2 - 2, 4, 4, NOTHING)
             else:
                 draw_sky(painter, left, top + (tall - 32) // 2, part, 2)
-            painter.drawText(QRect(left + 40, top, wide - 48, tall), middle, words)
+            spot = QRect(left + 40, top, wide - 44, tall)
+            painter.drawText(spot, middle, f"{name.upper()}\n{means}")
 
     def paintEvent(self, event):
         painter = QPainter(self)
