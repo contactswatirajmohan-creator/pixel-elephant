@@ -117,6 +117,8 @@ class ParkPages:
         self.in_park = None
         self.ground.go_to("out")
         self.show_side()
+        if not self.ground.is_walking():  # he hadn't come in yet
+            self.has_left_park()
 
     def has_left_park(self):
         if self.view == "park" and self.ground.chosen == "out":
