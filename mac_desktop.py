@@ -36,6 +36,11 @@ def invite_typing(widget):
     mac_window(widget).makeKeyAndOrderFront_(None)
 
 
+def show_quietly(widget):
+    """On top of your ordinary windows once, without interrupting your typing."""
+    mac_window(widget).orderFrontRegardless()
+
+
 def app_in_use():
     """The app whose menus are at the top of the screen. That is never the elephant."""
     return AppKit.NSWorkspace.sharedWorkspace().menuBarOwningApplication()

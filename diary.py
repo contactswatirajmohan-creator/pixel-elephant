@@ -21,6 +21,10 @@ def now():
     return datetime.now().astimezone().replace(microsecond=0)
 
 
+def exact_now():
+    return datetime.now().astimezone()
+
+
 def minutes_since(written):
     """How many minutes ago was this? None if we can't tell."""
     try:

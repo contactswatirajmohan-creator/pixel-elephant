@@ -9,9 +9,12 @@ from PySide6.QtWidgets import QApplication, QMenu, QWidget
 import about_you
 import diary
 import doorbell
+import goals
 import habits
 import login
+import map_window
 import safe_file
+import story
 from bubble import Bubble
 from company import Sitting
 from deck import Deck
@@ -26,8 +29,11 @@ from lines import (
     FACTS,
     FIRST_MEETING,
     FOUND,
+    FOUND_PAGE,
     LINES,
     LIST_OPENS,
+    NEW_MAP,
+    STEP_DONE,
     TICKED,
     UNTICKED,
     WEEK,
@@ -172,6 +178,11 @@ class Elephant(QWidget):
         self.habit_list.picked.connect(self.tick_habit)
         self.habit_list.asked_for_habits.connect(self.meet)
         self.habit_list.closed.connect(self.finish_list)
+
+        self.map = None  # made when you first open it
+        self.step_lines = Deck(STEP_DONE)
+        self.habit_list.asked_for_map.connect(self.open_map)
+        self.habit_list.picked_step.connect(self.tick_step)
 
         self.company_lines = {when: Deck(lines) for when, lines in COMPANY.items()}
         self.habit_list.asked_for_company.connect(self.ask_about_work)
@@ -328,6 +339,7 @@ class Elephant(QWidget):
         self.meeting.deleteLater()
         self.meeting = None
         self.answers = about_you.read()
+        QTimer.singleShot(1000, self.show_new_map)
 
     # --- Your habits ---
 
@@ -347,28 +359,56 @@ class Elephant(QWidget):
         else:
             when = "all"
         words = self.list_lines[when].draw()
-        together = self.sitting is not None
-        self.habit_list.show_today(words, all_habits, done, together)
+        self.show_today(words)
         self.step_forward()
         self.habit_list.open_beside(self)
         self.change_mood("sitting")
+
+    def show_today(self, words, found=""):
+        """Fill in the list: steps from your map first, then your habits."""
+        self.habit_list.show_today(
+            words,
+            self.answers.get("habits") or [],
+            habits.done_on(self.list_day),
+            steps=goals.for_today(),
+            found=found,
+            has_company=self.sitting is not None,
+        )
 
     def tick_habit(self, habit):
         if self.list_day != habits.today():
             self.open_list()  # a new day has just started, so show it first
             return
         all_habits = self.answers.get("habits") or []
-        if not habits.tick(habit, all_habits):
+        found = ""
+        ticked = habits.tick(habit, all_habits)
+        if ticked and story.for_habit(habit):
+            found = FOUND_PAGE
+        if not ticked:
             words = self.untick_lines.draw()
         elif set(all_habits) <= set(habits.done_on(self.list_day)):
             words = self.all_done_lines.draw()
             self.start_hopping()
         else:
             words = self.line_for(habit)
-        done = habits.done_on(self.list_day)
-        together = self.sitting is not None
-        self.habit_list.show_today(words, all_habits, done, together)
+        self.show_today(words, found)
         self.habit_list.stay_beside(self)
+        self.refresh_map()
+
+    def tick_step(self, tag):
+        """You finished a step from your map, on today's list."""
+        found = ""
+        if goals.tick(tag):
+            words = self.step_lines.draw()
+            map_window.remember(**{"going to": tag})
+            if story.for_step(tag):
+                found = FOUND_PAGE
+            self.start_hopping()
+        else:
+            words = self.untick_lines.draw()
+        self.show_today(words, found)
+        self.habit_list.stay_beside(self)
+        self.refresh_map()
 
     def line_for(self, habit):
         for word, deck in self.tick_lines.items():
@@ -427,6 +467,31 @@ class Elephant(QWidget):
     def stop_hopping(self):
         self.hops_left = []
         self.hop()
+
+    # --- Your map ---
+
+    def open_map(self, take_keyboard=True):
+        if self.habit_list.isVisible():
+            self.habit_list.close()
+        story.begin()
+        if self.map is None:
+            self.map = map_window.MapWindow()
+            self.map.changed.connect(self.refresh_list)
+        self.map.appear(self.answers.get("goals") or [], take_keyboard)
+
+    def show_new_map(self):
+        """The very first time, the map opens by itself so you can't miss it."""
+        if about_you.have_met() and self.meeting is None and story.begin():
+            self.open_map(take_keyboard=False)
+            self.map.words.setText(NEW_MAP)
+
+    def refresh_map(self):
+        if self.map is not None and self.map.isVisible():
+            self.map.appear(self.answers.get("goals") or [], take_keyboard=False)
+
+    def refresh_list(self):
+        if self.habit_list.isVisible():
+            self.open_list()
 
     # --- Sitting with you ---
 
@@ -553,6 +618,7 @@ class Elephant(QWidget):
             self.mood in ("napping", "carried")
             or self.bubble.isVisible()
             or self.meeting is not None
+            or (self.map is not None and self.map.isVisible())
             or self.habit_list.isVisible()
             or self.sitting is not None
         )
@@ -683,7 +749,8 @@ class Elephant(QWidget):
 
     def contextMenuEvent(self, event):
         menu = QMenu(self)
-        menu.addAction("Today's habits", self.open_list)
+        menu.addAction("Your map", self.open_map)
+        menu.addAction("Today's list", self.open_list)
         menu.addAction("Tell me something", self.tell_me_something)
         if self.last_words:
             menu.addAction("Say that again", self.say_that_again)
@@ -744,6 +811,7 @@ def main():
         QTimer.singleShot(3000, elephant.greet)
     if not about_you.have_met():
         QTimer.singleShot(4000, elephant.meet)
+    QTimer.singleShot(5000, elephant.show_new_map)
     app.exec()
 
 

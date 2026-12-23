@@ -12,6 +12,8 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Keeps a diary, so it remembers its spot, what it has told you, and how long you were gone
 - Introduces itself, and asks your name, goals and habits
 - Double click for your habits: tick them off, look back at your week, and it reacts
+- Has a map of your month: goals are places, steps are stones on the road, and the fog lifts as you go
+- Tells you a mystery, one page at a time, as you finish steps and tick habits
 - Sits with you while you work, with its own tiny paperwork
 - Can open by itself when you log in (right click to switch it on or off)
 - Hops in front of your windows when you click "Find my elephant" in the Dock
@@ -39,6 +41,10 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `about_you.py`: keeps your answers
 - `habits.py`: the rules for ticking off habits
 - `habit_list.py`: how the habit list looks
+- `goals.py`: the rules for goals and steps
+- `map_window.py`: the map window
+- `land.py`: draws the land, the places and the fog
+- `story.py`: the rules and the pages of the story (spoilers!)
 - `company.py`: the rules for "Sit with me"
 - `safe_file.py`: saves files without losing the old one
 - `pixels.py`: draws the elephant and the paper
@@ -49,4 +55,4 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `square.py`: the first experiment
 - `mac_desktop.py`: keeps it on the desktop, behind other windows
 
-The diary, your answers and your ticks are in the `data` folder. They stay on your Mac and are never uploaded.
+The diary, your answers, your ticks and your goals are in the `data` folder. They stay on your Mac and are never uploaded.

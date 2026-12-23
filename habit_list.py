@@ -34,6 +34,19 @@ BOX = 11 * PIXEL
 SQUARE = 14 * PIXEL  # one day in the week
 
 
+def draw_box(painter, x, y, ticked):
+    """A square to tick, with or without its tick."""
+    painter.fillRect(x, y, BOX, BOX, INK)
+    inside = TICKED if ticked else QColor("#ffffff")
+    painter.fillRect(x + PIXEL, y + PIXEL, BOX - 2 * PIXEL, BOX - 2 * PIXEL, inside)
+    if ticked:
+        for down, line in enumerate(TICK, start=2):
+            for across, letter in enumerate(line, start=2):
+                if letter == "x":
+                    spot = (x + across * PIXEL, y + down * PIXEL)
+                    painter.fillRect(*spot, PIXEL, PIXEL, INK)
+
+
 class Row(QWidget):
     """One line of the list. Click anywhere on it."""
 
@@ -67,23 +80,7 @@ class Row(QWidget):
         if self.ticked is None:
             return
 
-        top = (self.height() - BOX) // 2
-        painter.fillRect(4, top, BOX, BOX, INK)
-        inside = TICKED if self.ticked else QColor("#ffffff")
-        painter.fillRect(
-            4 + PIXEL, top + PIXEL, BOX - 2 * PIXEL, BOX - 2 * PIXEL, inside
-        )
-        if self.ticked:
-            for y, line in enumerate(TICK):
-                for x, letter in enumerate(line):
-                    if letter == "x":
-                        painter.fillRect(
-                            4 + (x + 2) * PIXEL,
-                            top + (y + 2) * PIXEL,
-                            PIXEL,
-                            PIXEL,
-                            INK,
-                        )
+        draw_box(painter, 4, (self.height() - BOX) // 2, self.ticked)
 
     def enterEvent(self, event):
         self.hovering = self.can_click
@@ -164,6 +161,8 @@ class HabitList(QWidget):
     picked = Signal(str)  # you clicked a habit
     asked_for_habits = Signal()  # you have none yet, and want to choose some
     asked_for_week = Signal()
+    asked_for_map = Signal()
+    picked_step = Signal(str)  # you clicked a step from your map
     asked_for_today = Signal()
     picked_day = Signal(str)
     asked_for_company = Signal()
@@ -184,15 +183,22 @@ class HabitList(QWidget):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.close_if_forgotten)
 
-    def show_today(self, words, habits, done, has_company=False):
+    def show_today(self, words, habits, done, steps=(), found="", has_company=False):
         self.clear()
         self.rows.addWidget(Words(words))
+        if found:
+            self.add_link(found, self.asked_for_map.emit)
+        for step in steps:
+            row = Row(step["name"], ticked=bool(step.get("done")))
+            row.clicked.connect(lambda _, tag=step["id"]: self.picked_step.emit(tag))
+            self.rows.addWidget(row)
         for habit in habits:
             row = Row(habit, ticked=habit in done)
             row.clicked.connect(self.picked)
             self.rows.addWidget(row)
         if not habits:
             self.add_link("Choose some habits >", self.asked_for_habits.emit)
+        self.add_link("Your map >", self.asked_for_map.emit)
         self.add_link("This week >", self.asked_for_week.emit)
         if has_company:
             self.add_link("Stop sitting with me", self.stop_company.emit)

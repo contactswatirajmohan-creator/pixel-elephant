@@ -213,6 +213,59 @@ COMPANY = {
 
 # Every few remarks, it says something about you instead.
 # A line is only used if you gave that answer.
+# The words at the top of your map
+MAP = {
+    "opens": [
+        "Here's where we are. Some of it is fog. That's not a criticism.",
+        "The map. I've walked it. My feet have opinions.",
+        "Pick a road. Any road. I've brought snacks for all of them.",
+    ],
+    "no goals": [
+        "A map with nowhere to go. That's just a drawing of weather.",
+        "Tell me where we're going. I've already got my scarf on.",
+    ],
+    "new goal": [
+        "It's on the map now. That makes it a place. We can walk to a place.",
+        "Good one. Now make the first step small. Embarrassingly small.",
+    ],
+    "new step": [
+        "One more stone in the road. I tested it. It holds.",
+        "That's a step. I like a step. You know where you are with a step.",
+        "Noted. If it takes more than an afternoon, it might be two steps.",
+    ],
+    "step done": [
+        "You did it. Look at the fog go. It knows when it's beaten.",
+        "That's a real thing, done by a real person. I saw it. I'm a witness.",
+        "One step. The road's shorter now. That's just maths.",
+        "Done! They can't take a day off you when you did that in it.",
+    ],
+    "goal done": [
+        "We're here. We're actually here. Don't talk to me, I've got fog in my eye.",
+        "You said you would, and then you did. Do you know how rare that is?",
+    ],
+    "planned": [
+        "On today's list. It'll be next to your habits. They'll be nice to it.",
+    ],
+    "not today": [
+        "Not today, then. It'll still be here. It's a stone. It's very patient.",
+    ],
+    "undone": [
+        "Not done yet? Fine. The story stays where it is. No refunds, no returns.",
+    ],
+    "removed": [
+        "Off the map. Letting go of something is also a decision.",
+    ],
+}
+
+# The first time the map opens by itself, and when something new turns up
+NEW_MAP = "I've made you a map. It's mostly fog. The fog is honest."
+FOUND_PAGE = "Wait. I found something. See it on the map >"
+STEP_DONE = [
+    "A step! On the actual road! Come and see where we are.",
+    "You did the thing. Not a thing. The thing.",
+    "Done. Somewhere, some fog has just had very bad news.",
+]
+
 ABOUT_YOU = [
     "{you}. No, nothing. I was just checking it still works.",
     "I told the wallpaper about you, {you}. Only good things. It didn't ask.",
