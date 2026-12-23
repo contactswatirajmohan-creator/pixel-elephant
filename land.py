@@ -57,6 +57,7 @@ SPECKLE = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 class Land(QWidget):
     picked_goal = Signal(str)
     picked_moon = Signal()
+    arrived = Signal()  # he has walked to where he was going
     stride = STRIDE
     stands_at = GROUND + 3  # where his feet are
 
@@ -150,10 +151,15 @@ class Land(QWidget):
             bit[1] += bit[3]
             bit[3] += 3  # gravity: every moment, it falls a little faster
         self.confetti = [bit for bit in self.confetti if bit[1] < DOWN * ZOOM]
-        busy = self.is_walking() or self.confetti
-        self.timer.setInterval(TICK if busy else SLOW_TICK)
+        if left and not self.is_walking():
+            self.arrived.emit()
+        self.timer.setInterval(TICK if self.is_busy() else SLOW_TICK)
         if self.can_be_seen():
             self.update()
+
+    def is_busy(self):
+        """Is something moving fast? Then draw more pictures."""
+        return bool(self.is_walking() or self.confetti)
 
     def can_be_seen(self):
         """There is no point in drawing a map that is behind other windows."""

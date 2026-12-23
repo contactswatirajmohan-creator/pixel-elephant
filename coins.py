@@ -29,6 +29,7 @@ WEEK_GOAL = 5  # one of the goals you picked for the week
 WEEK = 10  # extra, for finishing all of them
 GOAL = 25  # a whole goal for the month
 BRAVE_THING = 3
+TALK = 1  # a friend in the park has told you something, once a day for each
 WELCOME = 10  # so that your purse is never empty the first time
 
 GIFT_DAY = 6  # Sunday, because Monday is 0
@@ -118,6 +119,10 @@ def pay_for_habits(day):
         return  # that day was paid by the old rule, one coin each
     for tag, coins in for_habits(day).items():
         pay(tag, coins)
+
+
+def pay_for_talk(friend):
+    pay(f"park {habits.today()} {friend}", TALK)
 
 
 def pay_for_step(tag, was_for_week):

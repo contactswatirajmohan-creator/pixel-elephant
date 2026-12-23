@@ -83,6 +83,7 @@ from lines import (
     NEW_SHOPS,
     NEW_TASK,
     NEW_WEEK,
+    NEW_PARK,
     NEW_WORLD,
     NEW_YEAR,
     NEWS_IS_HERE,
@@ -868,7 +869,7 @@ class Elephant(QWidget):
             self.map.asked_for_old_news.connect(self.open_old_news)
         self.map.appear(take_keyboard, view)
         known = "weeks,luck,buttons,big goals,letters,calendar,shops,"
-        known += "looking back,his world,his house,progress,the year"
+        known += "looking back,his world,his house,progress,the year,the park"
         known = known.split(",")
         map_window.remember(**{f"knows about {thing}": True for thing in known})
 
@@ -933,6 +934,9 @@ class Elephant(QWidget):
         elif not map_window.knows_about_the_year():
             self.open_map(take_keyboard=False, view="life")
             self.map.words.setText(NEW_YEAR)
+        elif not map_window.knows_about_the_park():
+            self.open_map(take_keyboard=False, view="park")
+            self.map.words.setText(NEW_PARK)
         elif not map_window.knows_about_progress():
             self.open_map(take_keyboard=False, view="progress")
             self.map.words.setText(NEW_PROGRESS)

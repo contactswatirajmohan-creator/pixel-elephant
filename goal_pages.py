@@ -12,7 +12,7 @@ import goals
 import habits
 import months
 import week
-from map_rows import LEFT, Entry, Progress, Step
+from map_rows import LEFT, SMALL, Entry, Progress, Step, elided
 
 
 def this_month():
@@ -72,7 +72,8 @@ class GoalPages:
         self.add_title(goal["name"])
         now = [piece["id"] for piece in goals.on_the_map()]
         lives = ", ".join(life["name"] for life in goals.lives_of(goal))
-        rows = [self.heading(f"for: {lives}")] if lives else []
+        lives = elided(self, SMALL, f"for: {lives}", LEFT - 30) if lives else ""
+        rows = [self.heading(lives)] if lives else []
         pieces = goals.pieces_of(goal["id"])
         for piece in pieces:
             is_now = piece["id"] in now

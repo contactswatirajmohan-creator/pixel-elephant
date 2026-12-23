@@ -57,6 +57,8 @@ from map_rows import (
     star_icon,
 )
 from meeting import STYLE
+from park_map import Park
+from park_pages import ParkPages
 from pixels import draw_paper
 from planner_pages import PlannerPages
 from progress_pages import ProgressPages
@@ -91,15 +93,17 @@ GROUPS = {
     },
     "Home": {
         "home": "Inside",
-        "books": "Your books",
+        "books": "Books",
         "presents": "Gifts",
         "shops": "Shops",
+        "park": "Park",
     },
 }
 OPENS = {"Goals": "goals"}  # the others open on their first page
 TABS = {view: words for pages in GROUPS.values() for view, words in pages.items()}
 # Pages with no button of their own, and the button that lights up for them
 INSIDE = {
+    "outside": "shops",
     "life": "home",
     "edit life": "home",
     "one big": "big",
@@ -130,6 +134,9 @@ INSIDE = {
 }
 # What the top left corner calls the pages that have no button
 NAMES = {
+    "books": "Your books",
+    "park": "The park",
+    "outside": "Outside",
     "life": "What you want from life",
     "edit life": "Change the note",
     "one big": "One goal",
@@ -177,6 +184,8 @@ OWN_PAGES = (
     *LIFE_PAGES,
     *LOOK_PAGES,
     "world",
+    "park",
+    "outside",
 )
 
 
@@ -217,6 +226,10 @@ def knows_about_buttons():
 
 def knows_about_the_year():
     return bool(safe_file.read(FILE).get("knows about the year"))
+
+
+def knows_about_the_park():
+    return bool(safe_file.read(FILE).get("knows about the park"))
 
 
 def knows_about_big_goals():
@@ -268,6 +281,7 @@ class MapWindow(
     ShopPages,
     WorldPages,
     LifePages,
+    ParkPages,
     HousePages,
     PlannerPages,
     ProgressPages,
@@ -300,6 +314,10 @@ class MapWindow(
         self.your_book = None  # which of your own books is open
         self.life_open = None  # and which line of the note on his wall
         self.is_on_moon = False  # shh
+        self.bound_for = None  # where he's walking to in the street: home, or the park
+        self.in_park = None  # who he's with in the park, or what he's playing on
+        self.park_page = 0  # which page of what that friend has said
+        self.chat = ""
         self.new_book = None  # one that isn't on the shelf yet
         self.book_question = 0
         self.present = 0  # which present you are looking at
@@ -402,7 +420,13 @@ class MapWindow(
         self.sky.hide()
         self.street = Street()
         self.street.picked_shop.connect(self.go_to_shop)
+        self.street.arrived.connect(self.has_arrived)
+        self.street.went_in.connect(self.is_inside)
         self.street.hide()
+        self.ground = Park()
+        self.ground.picked.connect(self.go_to_friend)
+        self.ground.arrived.connect(self.has_left_park)
+        self.ground.hide()
         self.world = World()
         self.world.picked_place.connect(self.read_place)
         self.world.hide()
@@ -466,6 +490,7 @@ class MapWindow(
         everything.addWidget(self.land)
         everything.addWidget(self.sky)
         everything.addWidget(self.street)
+        everything.addWidget(self.ground)
         everything.addWidget(self.world)
         everything.addWidget(self.days)
         everything.addWidget(self.house)
@@ -591,6 +616,10 @@ class MapWindow(
             self.read_about(self.section)
         elif self.view in LIFE_PAGES:
             self.read_note()
+        elif self.view == "park":
+            self.open_park()
+        elif self.view == "outside":
+            self.read_outside()
         elif self.view in LOOK_PAGES:
             self.read_look(self.reading)
         elif self.view == "world":
@@ -656,6 +685,8 @@ class MapWindow(
             "link goal": self.show_link_goal,
             "link big": self.show_link_big,
             "life": self.show_life,
+            "park": self.show_park,
+            "outside": self.show_outside,
             "edit life": self.show_edit_life,
             "link step": self.show_link_step,
             "sorting": self.show_sorting,
@@ -752,6 +783,8 @@ class MapWindow(
         self.chosen_big = big or self.chosen_big
         had_own_page = self.view in OWN_PAGES
         self.view = view
+        if view in SHOP_PAGES:
+            self.bound_for = None  # you've changed your mind about where he's going
         self.start_reading()
         self.refresh()
         self.greet()
@@ -785,8 +818,10 @@ class MapWindow(
             return self.item + 1, len(self.for_sale())
         if self.view == "presents":
             return self.present + 1, len(self.presents())
-        if self.view in ("question", "why", "talk", *LIFE_PAGES):
+        if self.view in ("question", "why", "talk", "outside", *LIFE_PAGES):
             return 0, 0
+        if self.view == "park":
+            return self.place_in_park()
         if self.view == "world":
             return self.place_in_world()
         if self.view in LOOK_PAGES:
@@ -832,6 +867,8 @@ class MapWindow(
             self.leaf_look(by)
         elif self.view == "world":
             self.leaf_world(by)
+        elif self.view == "park":
+            self.read_park(self.park_page + by)
         elif self.view in LETTER_PAGES:
             self.read_letter(self.letter, self.part + by)
         else:
@@ -990,7 +1027,7 @@ class MapWindow(
         skies = WeekSky(look_back.week_from(week.monday()))
         skies.picked.connect(self.open_day)
         self.rows.addWidget(skies)
-        rows = [self.heading("Goals for this week. Click \"day?\" to give one a day")]
+        rows = [self.heading("Goals for this week. \"day?\" gives one a day")]
         others = [
             step
             for day in range(7)

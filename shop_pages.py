@@ -12,6 +12,7 @@ from book_pages import BookPages
 from house_map import NOTE
 from life_pages import LIFE_PAGES
 from map_rows import Entry
+from park_pages import STREET_VIEWS
 from pixels import draw_thing
 from shop_things import SHOPS, THANKS, THINGS, looks_of, part_of
 from your_book_pages import BOOK_PAGES
@@ -45,7 +46,10 @@ class ShopPages(BookPages):
         is_world = self.view == "world"
         if is_world:
             self.show_where_he_is()
-        is_street = self.view in ("shops", "presents", "why")
+        is_street = self.view in STREET_VIEWS
+        is_park = self.view == "park"
+        if is_park:
+            self.ground.show_park()
         is_books = self.view in BOOK_PAGES
         is_note = self.view in LIFE_PAGES
         self.is_on_moon = self.is_on_moon and is_note
@@ -57,11 +61,14 @@ class ShopPages(BookPages):
             self.house.show_house(yours if is_books else thing)
         if is_street:
             at = self.shop if self.view == "shops" else "home"
-            if self.street.isHidden():
-                self.street.put_him_at(at)
+            if self.street.isHidden():  # if he's walking home, it's from the park
+                self.street.put_him_at("park" if self.bound_for else at)
+            at = self.bound_for or at
             self.street.show_street(at)
             if self.street.going_to != self.street.spot_of(at):
                 self.street.walk_to(at)
+        else:
+            self.bound_for = None
         is_days = self.tabs["day"].isChecked()
         if is_days:
             self.show_days()
@@ -72,8 +79,9 @@ class ShopPages(BookPages):
         self.days.setVisible(is_days)
         self.street.setVisible(is_street)
         self.world.setVisible(is_world)
+        self.ground.setVisible(is_park)
         self.house.setVisible(is_home)
-        others = (is_street, is_world, is_home, is_days, self.is_on_moon)
+        others = (is_street, is_park, is_world, is_home, is_days, self.is_on_moon)
         self.land.setVisible(not any(others))
         self.land.update()
 
@@ -92,9 +100,10 @@ class ShopPages(BookPages):
         self.sky.show_signs(signs, self.life_open)
 
     def go_to_shop(self, shop):
-        if shop == "home":  # go in, unless there's a present on the step
-            self.look_at("presents" if coins.has_gift() else "home")
+        if shop == "home":
+            self.walk_home()
             return
+        self.bound_for = None
         self.shop = shop
         self.item = 0
         if self.view == "shops":
@@ -249,7 +258,8 @@ class ShopPages(BookPages):
             first = []
         self.add_buttons(
             *first,
-            ("Go inside", lambda: self.look_at("home")),
+            ("Go inside", self.walk_home),
+            ("The park >", self.to_park),
             yellow=True,
         )
         for number, (who, what, note) in enumerate(self.presents()):

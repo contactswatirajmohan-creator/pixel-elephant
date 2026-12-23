@@ -510,6 +510,24 @@ MAP = {
         "We're here. We're actually here. Don't talk to me, I've got fog in my eye.",
         "You said you would, and then you did. Do you know how rare that is?",
     ],
+    "outside": [
+        "Which way? I've dressed for both.",
+        "Smell that? That's outside. They've had it for ages.",
+    ],
+    "park": [
+        "Act normal. Is Pronto here? Don't look. Did you look?",
+        "The park! Everyone I know, and grass.",
+        "I'm only here for the swing. And the bench. And whoever's on the bench.",
+    ],
+    "learned something": [
+        "I knew that. I didn't. I do now.",
+        "I'm going to say that at a party. I need to go to a party.",
+        "That's gone straight in. Something else fell out. It's fine.",
+        "Write that down. I can't, I've got feet.",
+    ],
+    "everybody talked": [
+        "That's everybody. Five facts! My head's a different shape. Feel it.",
+    ],
     "home": [
         "Come in, come in. Shoes off. All of them.",
         "This is where I keep everything you've given me. And the toaster.",
@@ -622,6 +640,7 @@ NEW_LOOK_BACK = "Your days have pictures now. Tick habits, and they grow into so
 NEW_LETTERS = "I've written you a letter. There's a page for them now. It's got a flap."
 NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into months."
 NEW_YEAR = "I've put what you want from life on my wall, where I can see it from bed."
+NEW_PARK = "There's a park! With my friends in it. Click one. Not Pronto first. Fine. Pronto."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
 ON_THE_MOVE = "Can't stop, I'm walking. Ask me again when I've stood still for a bit."
 NEW_LUCK = "Two new pages: Luck, and Him. I'm Him. Start wherever you like."

@@ -13,7 +13,7 @@ from map_rows import Entry
 from shop_pages import KEPT
 from shop_things import THINGS, looks_of, part_of
 
-LIST = 232  # how tall the list is
+LIST = 196  # how tall the list is
 ROW = 29  # and each line in it
 HEADING = 24
 
@@ -83,6 +83,7 @@ class HousePages:
             self.add_buttons((words, lambda: self.change_clothes(name)), yellow=True)
         elif kind == "from you" and house.is_book(name):
             self.add_book_buttons(name)
+        self.add_buttons(("Go outside", self.go_outside), ("The park >", self.to_park))
 
     def open_home(self):
         """Start with whatever he brought back from his last trip, if it's new."""

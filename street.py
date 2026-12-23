@@ -17,6 +17,7 @@ from land import (
     LABELS,
     ROAD,
     ROAD_EDGE,
+    TICK,
     YELLOW,
     ZOOM,
     Land,
@@ -32,6 +33,8 @@ WALL = 48  # and without the gap
 SKY = ["#2b2a4f", "#3a3464", "#524478", "#72568a", "#98698f", "#c08890", "#e0ab92"]
 BULBS = ["#f6c844", "#e8b0b8", "#9fd3c7", "#fdf8ec"]
 PLANT_SPOTS = [0, 13, 38, 50]  # beside his front door
+CORNER = -34  # round this corner is the park
+DOORWAY = 7  # how many pictures it takes to go in
 
 # For each shop: the wall, its shady side, the two colours of the awning
 LOOKS = {
@@ -46,12 +49,14 @@ class Street(Land):
     """Like the land, but with shops on it. Click a shop to walk there."""
 
     picked_shop = Signal(str)
+    went_in = Signal()
     stride = 4  # the street is long, and you are waiting
 
     def __init__(self):
         super().__init__()
         self.shop = "treats"
         self.has_gift = False
+        self.going_in = 0  # how far through the door he is
 
     def show_street(self, shop):
         """Draw it again: there may be a new plant, or a present on the step."""
@@ -63,9 +68,49 @@ class Street(Land):
 
     def spot_of(self, shop):
         names = list(SHOPS)
+        if shop == "park":
+            return CORNER
         if shop not in names:
             return 18  # his own front door
         return HOME + names.index(shop) * SHOP + 8
+
+    def walk_to(self, shop):
+        self.going_in = 0
+        super().walk_to(shop)
+
+    def go_in(self):
+        """The door opens, he goes in, and the door shuts."""
+        if not self.going_in:
+            self.going_in = 1
+            self.timer.start(TICK)
+
+    def next_picture(self):
+        if self.going_in:
+            self.going_in += 1
+        super().next_picture()
+        if self.going_in > DOORWAY:
+            self.going_in = 0
+            self.went_in.emit()
+
+    def is_busy(self):
+        return super().is_busy() or bool(self.going_in)
+
+    def hideEvent(self, event):
+        self.going_in = 0
+        super().hideEvent(event)
+
+    def draw_him(self, painter):
+        """In the doorway there's less of him in every picture."""
+        if not self.going_in:
+            super().draw_him(painter)
+            return
+        blocks(painter, "#3e3c4e", (24, GROUND - 27, 14, 27), (26, GROUND - 29, 10, 2))
+        blocks(painter, "#f6d98a", (25, GROUND - 26, 12, 26), (27, GROUND - 28, 8, 2))
+        painter.save()
+        painter.setOpacity(max(0, 1 - self.going_in / DOORWAY))
+        painter.translate(0, -self.going_in // 2)
+        super().draw_him(painter)
+        painter.restore()
 
     def mousePressEvent(self, event):
         x = event.position().x() / ZOOM

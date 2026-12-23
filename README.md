@@ -90,6 +90,10 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `your_book_pages.py`: your shelf, and the page where you write your notes
 - `bedtime.py`: the quilt, the nightcap, and when he gets up
 - `life_pages.py`: what you want from life, on the note on his wall
+- `park.py`: the rules for the park: one new fact a day from each friend
+- `park_friends.py`: who they are, what they talk about, and all their facts
+- `park_art.py`, `park_map.py`: what they look like, and the park itself
+- `park_pages.py`: the pages for the park, and for the street outside his door
 - `secret_sky.py`: something behind the Moon
 - `tales.py`: the stories he tells you in return (spoilers!)
 - `house.py`: what's in his house
