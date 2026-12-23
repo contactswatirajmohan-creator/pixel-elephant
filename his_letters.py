@@ -382,15 +382,16 @@ ASK_FITS = (
     "question\" on the left."
 )
 HELP_NEW = (
-    "All three are real. I don't make up headlines. I wouldn't know where to stop.\n\n"
+    "All three are real headlines, from the BBC.\n\n"
     "Not sure? Have a look at the News page first. That isn't cheating. That's the "
     "whole idea."
 )
 HELP_FITS = "I read about this one today:\n\n{summary}\n\nWhich headline goes with it?"
 QUESTION_NEW = "Two of these are old news. Which one came out {day}?"
 QUESTION_FITS = "Which of these was he telling you about?"
-RIGHT = "That's the one. You read the news. I'm not surprised. I'm a bit surprised."
-WRONG = "Not that one. It's the yellow one. Have a look. I'll be here."
+# No jokes in these two, because the headline under them may be a sad one
+RIGHT = "That's the one. You read the news."
+WRONG = "Not that one. It was the yellow one."
 
 SIGNED = "Yours,\nPookie pie"
 

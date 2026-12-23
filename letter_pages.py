@@ -238,6 +238,5 @@ class LetterPages:
         )
 
     def answer_question(self, number):
-        if letters.answer(self.letter[1], number):
-            self.land.celebrate()
+        letters.answer(self.letter[1], number)  # no fireworks: it may be sad news
         self.read_question()
