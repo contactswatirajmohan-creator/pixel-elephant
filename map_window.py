@@ -210,6 +210,7 @@ class MapWindow(
     finished = Signal(str)  # a step got its tick, and what that finished
     changed = Signal()  # so that today's list can show the same thing
     ticked_habit = Signal(str)
+    ticked_late = Signal(str)  # one that you did yesterday
     asked_for_list = Signal()
     asked_for_news = Signal()
 

@@ -606,7 +606,18 @@ NEW_TASK = [
     "Good. Written down, it can't creep up on you.",
     "Got it. Finish today's list, and there are fireworks. Actual ones.",
 ]
-ASK_FOR_TASK = "What needs doing today? Small counts. Small is my favourite size."
+ASK_FOR_TASK = (
+    "What needs doing today? Small counts. If it has a time, put it at the end, like "
+    "\"call the bank 3pm\", and I'll tell you when it's time."
+)
+SEE_LIST = "Today's list >"
+TIME_FOR_TASK = [
+    "It's time: \"{task}\". I'm only passing it on.",
+    "You wrote \"{task}\", and the clock has caught up with you. No rush. Some rush.",
+    "Psst. \"{task}\". That's now. I'll hold your tea.",
+    "\"{task}\". It's now o'clock.",
+    "A message from this morning's you: \"{task}\". They seemed very sure.",
+]
 NOT_TODAY = "Not today, then. It's still in your week, or in your odds and ends."
 STEP_DONE = [
     "A step! On the actual road! Come and see where we are.",

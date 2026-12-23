@@ -80,6 +80,8 @@ class DayPages:
             row = Entry(name, side, is_chosen=False, draw_icon=tick_icon(is_done))
             if day == habits.today() and name in mine:
                 row.picked.connect(lambda name=name: self.tick_for_today(name))
+            elif day == habits.yesterday():
+                row.picked.connect(lambda name=name: self.tick_late(name))
             else:
                 row.stay_still()
             rows.append(row)
@@ -97,6 +99,13 @@ class DayPages:
                     row.stay_still()
                 rows.append(row)
         return rows
+
+    def tick_late(self, habit):
+        """You did it yesterday, and only remembered now."""
+        if self.day_open == habits.yesterday():  # it may have turned 3 AM
+            self.ticked_late.emit(habit)
+        else:
+            self.appear(take_keyboard=False)
 
     def steps_of_day(self, day, times):
         return [
@@ -168,6 +177,10 @@ class DayPages:
                 "Nothing yet. The day's still warm."
                 if is_today
                 else "Nothing written down. Some days are like that. It's allowed."
+            )
+        if day == habits.yesterday() and part is not None and part < 1:
+            text += (
+                "\n\nDid you do one and forget to say? Tick it now. It still counts."
             )
         title = f"{date.fromisoformat(day):%A}, {diary.in_full(day)}"
         page = {**self.words_page(title, text), "sky": (part or 0, day)}

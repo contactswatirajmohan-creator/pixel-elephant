@@ -16,6 +16,10 @@ def today():
     return (diary.now() - timedelta(hours=DAY_ENDS)).date().isoformat()
 
 
+def yesterday():
+    return (date.fromisoformat(today()) - timedelta(days=1)).isoformat()
+
+
 def done_on(day):
     """The habits you ticked on this day."""
     return safe_file.list_in(page_for(safe_file.read(FILE), day), "done")
@@ -26,19 +30,25 @@ def page_for(book, day):
     return page if isinstance(page, dict) else {}
 
 
-def tick(habit, all_habits):
-    """Tick a habit for today, or untick it. Returns True if it is now ticked."""
+def tick(habit, all_habits, day=None):
+    """Tick a habit, or untick it. Returns True if it is now ticked.
+
+    It's for today, unless you say another day. A late tick has no time next to it,
+    because nobody knows when you did it.
+    """
+    day = day or today()
     book = safe_file.read(FILE)
-    done = safe_file.list_in(page_for(book, today()), "done")
+    done = safe_file.list_in(page_for(book, day), "done")
     if habit in done:
         done.remove(habit)
-        timeline.take_out("habit", habit, today())
+        timeline.take_out("habit", habit, day)
     else:
         done.append(habit)
-        timeline.add(today(), "habit", habit)
+        if day == today():
+            timeline.add(day, "habit", habit)
 
     # Keep the day's full list too, so old days stay true if you change habits
-    book[today()] = {"habits": list(all_habits), "done": done}
+    book[day] = {"habits": list(all_habits), "done": done}
     safe_file.write(FILE, book)
     return habit in done
 

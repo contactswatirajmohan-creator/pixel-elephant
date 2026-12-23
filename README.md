@@ -21,6 +21,8 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Fetches ten world headlines from BBC News once a day, and then stops
 - Shows every day as a picture that evolves as you tick. Each month has its own story: computers,
   elephants, flight, light, a star that turns into a black hole, and seven more
+- Speaks up once when a task has a time, such as "call the bank 3pm"
+- Lets you tick yesterday's habits late, because everybody forgets
 - Lets you look back at any day, week or month, with the time you did things
 - Sets off fireworks when you finish today's tasks, and sends you a postcard
 - Has a world with eight places. Good habits and finished days earn the lanterns that open them
@@ -63,6 +65,7 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `month_sets.py`: every month has its own pictures, and this picks the right ones
 - `month_art.py`: the colours that they share, and how they're cut out
 - `set_computers.py` and the other `set_` files: the pictures, real names and true facts
+- `clock_words.py`: finds the time in a task's own words
 - `day_pages.py`: the page for one single day
 - `timeline.py`: notes the time you did things, and how long you sat together
 - `world.py`: the rules for lanterns, places and postcards (change `NEEDS` to change how many)

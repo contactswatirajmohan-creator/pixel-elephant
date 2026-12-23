@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 import about_you
 import adventure
+import clock_words
 import coins
 import copies
 import diary
@@ -18,6 +19,7 @@ import habits
 import letters
 import life
 import login
+import look_back
 import luck
 import map_window
 import months
@@ -89,12 +91,14 @@ from lines import (
     SEE_GIFT,
     SEE_HIM,
     SEE_LETTER,
+    SEE_LIST,
     SEE_MONTH,
     SEE_PLACE,
     SEE_SHELF,
     SIGN_SAYS,
     STEP_DONE,
     TELL_ME,
+    TIME_FOR_TASK,
     TICKED,
     UNTICKED,
     WEEK,
@@ -305,6 +309,8 @@ class Elephant(QWidget):
         self.paper_round.came_back.connect(self.refresh_news)
         self.habit_list.asked_for_news.connect(self.open_news)
 
+        self.times_said = set()  # the tasks that he has already spoken up about
+        self.time_lines = Deck(TIME_FOR_TASK)
         self.last_visit = None  # when he last stepped forward to show you something
         self.last_small_talk = None
         self.door_lines = Deck(DOOR_OPENED)
@@ -411,6 +417,7 @@ class Elephant(QWidget):
         if away is not None and away >= AWAY_AFTER and not self.is_occupied():
             self.welcome_back(away)
         else:
+            self.think_about_the_time()
             self.think_about_month()
             self.think_about_adventure()
             self.think_about_news()
@@ -588,15 +595,23 @@ class Elephant(QWidget):
         self.map.words.setText(words)
         self.refresh_list()
 
-    def mark_habit(self, habit):
-        """Tick it for today, or untick it. Returns what he says about it."""
-        day = habits.today()
-        all_habits = self.answers.get("habits") or []
-        ticked = habits.tick(habit, all_habits)
+    def tick_habit_late(self, habit):
+        """One from yesterday, on yesterday's own page. It pays just the same."""
+        day = habits.yesterday()
+        words = self.mark_habit(habit, day, look_back.habits_on(day))
+        self.refresh_map()
+        self.map.words.setText(words)
+        self.refresh_list()
+
+    def mark_habit(self, habit, day=None, all_habits=None):
+        """Tick it, or untick it. Returns what he says about it."""
+        day = day or habits.today()
+        all_habits = all_habits or self.answers.get("habits") or []
+        ticked = habits.tick(habit, all_habits, day)
         done = habits.done_on(day)
         if ticked:
-            story.for_habit(habit)
-            world.after_habit()
+            story.for_habit(habit, day)
+            world.after_habit(day)
             self.earn(lambda: coins.pay_for_habits(day, len(done)))
         if not ticked:
             return self.untick_lines.draw()
@@ -751,6 +766,7 @@ class Elephant(QWidget):
             self.map.changed.connect(self.notice_changes)
             self.map.finished.connect(self.light_fireworks)
             self.map.ticked_habit.connect(self.tick_habit_on_map)
+            self.map.ticked_late.connect(self.tick_habit_late)
             self.map.asked_for_list.connect(self.open_list)
             self.map.asked_for_news.connect(self.open_news)
         self.map.appear(take_keyboard, view)
@@ -914,6 +930,21 @@ class Elephant(QWidget):
             self.news_window.to_the_middle()
             if news.todays():
                 news.mark_as_announced()
+
+    # --- A task with a time ---
+
+    def think_about_the_time(self):
+        """If a task on today's list has a time, he says so. Once, and then never."""
+        for step in goals.for_today():
+            told = (habits.today(), step["id"], step["name"])
+            is_time = clock_words.is_time_for(step["name"])
+            if step.get("done") or told in self.times_said or not is_time:
+                continue
+            if not self.busy():
+                self.times_said.add(told)
+                words = self.time_lines.draw().format(task=step["name"])
+                self.visit(words, (SEE_LIST, self.open_list))
+            return
 
     # --- Coming to show you something ---
 

@@ -42,6 +42,8 @@ SECTIONS = [
         "STEPS: what each piece is made of. Up to six.\n"
         "THIS WEEK: the steps you pick. Up to seven.\n"
         "TODAY: the ones you put on today's list.\n\n"
+        "If something has a time, write it at the end: \"call the bank 3pm\". I'll "
+        "tell you when it's time, once.\n\n"
         "Change your mind whenever you like. \"Edit\" changes the words. \"Put away\" "
         "keeps a thing safe, and you can put it back.",
     ),
@@ -65,7 +67,7 @@ SECTIONS = [
         "THIS MONTH, then \"Calendar\", then this month: every week in a row, with "
         "what you finished for your goals. Click its date to open it.\n\n"
         "A dot is a day that hasn't come yet, or one from before we met.\n\n"
-        "To change your habits, open today's list and click \"Edit my habits\".",
+        "Forgot to tick something yesterday? Open yesterday, and tick it there.",
     ),
     (
         "The calendar",

@@ -5,7 +5,6 @@ a step, ticking habits or reaching a goal. A page you have found stays found.
 """
 
 import diary
-import habits
 import safe_file
 
 FILE = diary.FOLDER / "story.json"
@@ -41,9 +40,9 @@ def for_goal(tag):
     return pay(tag, "letter")
 
 
-def for_habit(habit):
+def for_habit(habit, day):
     """Every third tick turns up a clue."""
-    tag = f"{habits.today()} {habit}"
+    tag = f"{day} {habit}"
     notes = read()
     if tag in notes["paid"]:
         return False

@@ -13,6 +13,7 @@ import habits
 import months
 import safe_file
 import timeline
+from clock_words import in_order
 
 FILE = diary.FOLDER / "goals.json"
 MOST_GOALS = 4  # more than this in a month is a wish list
@@ -157,8 +158,8 @@ def change(tag, what, how):
 def for_today():
     """Steps on today's list. An unfinished one stays until you do it."""
     today = habits.today()
-    steps = live_steps()
-    return [s for s in steps if s.get("today") and s.get("done") in (None, today)]
+    steps = [step for step in live_steps() if step.get("today")]
+    return in_order([step for step in steps if step.get("done") in (None, today)])
 
 
 def rename(tag, name):

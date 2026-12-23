@@ -84,10 +84,10 @@ def lanterns():
     return sum(read()["lit"].values())
 
 
-def after_habit():
-    """You ticked a habit. Was that most of them?"""
-    if is_strong(habits.today()):
-        light(f"habits {habits.today()}", FOR_HABITS)
+def after_habit(day):
+    """You ticked a habit for this day. Was that most of them?"""
+    if is_strong(day):
+        light(f"habits {day}", FOR_HABITS)
 
 
 def after_task(tag):
