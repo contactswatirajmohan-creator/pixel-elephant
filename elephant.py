@@ -7,6 +7,7 @@ from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 import about_you
+import adventure
 import diary
 import doorbell
 import goals
@@ -15,6 +16,7 @@ import login
 import map_window
 import safe_file
 import story
+import things_art
 import week
 from bubble import Bubble
 from company import Sitting
@@ -29,15 +31,20 @@ from lines import (
     COMPANY,
     DAY,
     FACTS,
+    FIRST_GOODBYE,
     FIRST_MEETING,
     FOUND,
     FOUND_PAGE,
+    GOODBYE,
+    HOME_AGAIN,
     LINES,
     LIST_OPENS,
     NEW_MAP,
     NEW_WEEK,
     PICK_TODAY,
     PLAN_WEEK,
+    SEE_SHELF,
+    SIGN_SAYS,
     STEP_DONE,
     TICKED,
     UNTICKED,
@@ -53,7 +60,7 @@ from mac_desktop import (
     someone_is_here,
 )
 from meeting import Meeting
-from pixels import draw_elephant
+from pixels import draw_elephant, draw_thing
 
 GRID = 32  # the drawing is 32 pixels wide and tall
 SCALE = 2  # each pixel is drawn 2 times bigger
@@ -73,6 +80,7 @@ HOLD = {
     "carried 2": 200,
     "work 1": 2200,
     "work 2": 1600,
+    "sign": 60_000,
 }
 
 # The main picture for each mood
@@ -82,6 +90,7 @@ MAIN_PICTURE = {
     "napping": "nap 1",
     "carried": "carried 1",
     "working": "work 1",
+    "away": "sign",
 }
 
 # The little movements in each mood. A bigger number means more often.
@@ -91,6 +100,7 @@ FIDGETS = {
     "napping": {"nap 2": 1},
     "carried": {"carried 2": 1},
     "working": {"work 2": 1},
+    "away": {"sign": 1},
 }
 
 # How many fidgets before it changes mood: at least, at most
@@ -130,6 +140,11 @@ HOPS = [4, 8, 10, 8, 4, 0] * 3
 # "Sit with me"
 LAST_WORD = 20_000  # how long its bubble stays when time is up, so you don't miss it
 
+# Adventures
+WAVE = 9_000  # how long he says goodbye for, before he walks off
+HURRY = 6  # how far each step takes him on his way out, and back
+HURRY_HOLD = 80  # milliseconds between those steps
+
 RIGHT = 1
 LEFT = -1
 
@@ -151,6 +166,9 @@ class Elephant(QWidget):
         self.hops_left = []
         self.in_front = False
         self.sitting = None  # the stretch of work you are doing together
+        self.away = False  # on an adventure, with a sign in his place
+        self.has_bag = False
+        self.trip = None  # while he walks off or back: where to, and what's next
         self.setFixedSize(GRID * SCALE, GRID * SCALE)
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -189,6 +207,10 @@ class Elephant(QWidget):
         self.step_lines = {"step done": Deck(STEP_DONE), "week done": Deck(WEEK_DONE)}
         self.week_questions = Deck(ASK_ABOUT_WEEK)
         self.habit_list.asked_for_plan.connect(self.open_plan)
+        self.habit_list.asked_for_shelf.connect(self.open_shelf)
+        self.goodbyes = Deck(GOODBYE)
+        self.sign_lines = Deck(SIGN_SAYS)
+        self.home_lines = Deck(HOME_AGAIN)
         self.habit_list.asked_for_map.connect(self.open_map)
         self.habit_list.picked_step.connect(self.tick_step)
 
@@ -219,6 +241,8 @@ class Elephant(QWidget):
         self.visit_timer.timeout.connect(self.go_back)
 
         self.remember()
+        if adventure.is_away():
+            self.put_up_sign()
         self.diary_timer = QTimer(self)
         self.diary_timer.timeout.connect(self.every_minute)
         self.diary_timer.start(MINUTE)
@@ -245,13 +269,19 @@ class Elephant(QWidget):
         wait = diary.minutes_until(notes.get("next fact"))
         self.plan_fact(min(max(FIRST_FACT, wait), FACT_GAP))
 
+    def spot(self):
+        """Where he lives, even if he is in the middle of a hop or a trip."""
+        if self.trip:
+            return [self.home_x, self.y()]
+        return [self.x(), self.y() + self.height_now]
+
     def write_diary(self):
         self.last_entry = diary.now().isoformat()
         diary.write(
             {
                 "first met": self.first_met,
                 "last entry": self.last_entry,
-                "spot": [self.x(), self.y() + self.height_now],
+                "spot": self.spot(),
                 "facts told": self.facts.names_seen(),
                 "books told": self.books.names_seen(),
                 "times told": self.times_told,
@@ -267,13 +297,20 @@ class Elephant(QWidget):
             self.open_list()  # a new day has started: a fresh list
         away = diary.minutes_since(self.last_entry)
         self.write_diary()
-        if away is not None and away >= AWAY_AFTER and self.sitting is None:
+        if away is not None and away >= AWAY_AFTER and not self.is_occupied():
             self.welcome_back(away)
+        else:
+            self.think_about_adventure()
+
+    def is_occupied(self):
+        return bool(self.sitting or self.away or self.trip)
 
     def greet(self):
         """Say hello, if there is a reason to. Returns True if it spoke."""
         away = diary.minutes_since(self.last_entry)
         self.write_diary()
+        if self.away:
+            return False  # there's only a sign here
         if away is None:
             self.say(FIRST_MEETING)
         elif away >= 2:
@@ -300,7 +337,7 @@ class Elephant(QWidget):
 
     def come_here(self):
         """Hop in front of your windows for a moment."""
-        if self.grab_point is not None:
+        if self.grab_point is not None or self.trip:
             return  # you're holding it, so you have found it
         if not on_a_screen([self.x(), self.y()]):
             middle = QApplication.primaryScreen().availableGeometry().center()
@@ -310,6 +347,9 @@ class Elephant(QWidget):
         self.step_forward()
         if self.habit_list.isVisible():
             bring_to_front(self.habit_list)
+            return
+        if self.away:
+            self.read_sign()
             return
         if self.sitting:
             self.say_time_left()
@@ -326,7 +366,7 @@ class Elephant(QWidget):
     def go_back(self):
         """Return behind the windows, once you have finished with it."""
         talking = self.bubble.isVisible() or self.habit_list.isVisible()
-        if self.grab_point is not None or talking or self.sitting:
+        if self.grab_point is not None or talking or self.sitting or self.trip:
             self.visit_timer.start(1000)
             return
         self.in_front = False
@@ -355,6 +395,8 @@ class Elephant(QWidget):
 
     def open_list(self):
         """Get today's list out, and sit beside it."""
+        if self.trip:
+            return  # he's on his way out, or back
         self.bubble.hide()
         self.list_day = habits.today()
         all_habits = self.answers.get("habits") or []
@@ -395,6 +437,10 @@ class Elephant(QWidget):
             links["plan"] = PLAN_WEEK
         elif waiting and not goals.for_today():
             links["plan"] = PICK_TODAY
+        if adventure.has_something_new():
+            links["shelf"] = SEE_SHELF
+        if self.away:
+            links["away"] = True
         return links
 
     def tick_habit(self, habit):
@@ -474,6 +520,8 @@ class Elephant(QWidget):
 
     def start_hopping(self):
         self.stop_hopping()
+        if self.is_occupied() and not self.sitting:
+            return  # signs don't hop
         self.hops_left = list(HOPS)
         self.hop_timer.start(45)
 
@@ -515,6 +563,9 @@ class Elephant(QWidget):
             self.open_map(take_keyboard=False, view="week")
             self.map.words.setText(NEW_WEEK)
 
+    def open_shelf(self):
+        self.open_map(view="shelf")
+
     def refresh_map(self):
         if self.map is not None and self.map.isVisible():
             self.map.appear(self.answers.get("goals") or [], take_keyboard=False)
@@ -522,6 +573,109 @@ class Elephant(QWidget):
     def refresh_list(self):
         if self.habit_list.isVisible():
             self.open_list()
+
+    # --- Adventures ---
+
+    def think_about_adventure(self):
+        """Once a minute: is it time to go, or time to come home?"""
+        if not map_window.knows_about_weeks():
+            return  # first things first: he needs a map
+        adventure.notice()
+        using = self.habit_list.isVisible() or self.bubble.isVisible()
+        if using or self.trip or self.sitting or self.picked_up or self.meeting:
+            return
+        if self.map is not None and self.map.isVisible():
+            return
+        if self.away:
+            if adventure.minutes_left() == 0:
+                self.come_home()
+        elif adventure.is_ready_to_go():
+            self.say_goodbye()
+
+    def say_goodbye(self):
+        self.step_forward()
+        self.has_bag = True
+        self.change_mood("standing")
+        is_first = adventure.next_trip()["for"] == adventure.FIRST
+        self.say(FIRST_GOODBYE if is_first else self.goodbyes.draw())
+        QTimer.singleShot(WAVE, self, self.walk_off)
+
+    def walk_off(self):
+        busy = self.picked_up or self.grab_point or self.sitting
+        if busy or self.habit_list.isVisible():
+            self.has_bag = False  # you need him, so he'll try again in a minute
+            self.update()
+            return
+        self.bubble.hide()
+        self.stop_hopping()
+        self.home_x = self.x()
+        self.start_trip(self.nearest_way_out(), self.leave)
+
+    def nearest_way_out(self):
+        """Just past the left or the right edge of the screen."""
+        screen = self.screen().geometry()
+        if self.home_x + self.width() // 2 < screen.center().x():
+            return screen.left() - self.width()
+        return screen.right() + 1
+
+    def start_trip(self, where_to, and_then):
+        self.trip = (where_to, and_then)
+        self.mood = "walking"
+        self.facing = RIGHT if where_to > self.x() else LEFT
+        self.steps_left = 0
+        self.frame = WALK[0]
+        self.timer.start(HURRY_HOLD)
+
+    def take_trip_step(self):
+        where_to, and_then = self.trip
+        left = where_to - self.x()
+        if left == 0:
+            self.trip = None
+            and_then()
+            return
+        step = min(HURRY, abs(left))
+        self.move(self.x() + (step if left > 0 else -step), self.y())
+        self.steps_left += 1
+        self.frame = WALK[self.steps_left % len(WALK)]
+        self.update()
+        self.timer.start(HURRY_HOLD)
+
+    def leave(self):
+        """He's out of sight. Put a sign where he was."""
+        adventure.leave()
+        self.move(self.home_x, self.y())
+        self.put_up_sign()
+        self.visit_timer.stop()
+        self.in_front = False
+        send_to_desktop(self)
+        self.write_diary()
+
+    def put_up_sign(self):
+        self.away = True
+        self.has_bag = False
+        self.change_mood("away")
+
+    def read_sign(self):
+        time = diary.in_words(max(1, adventure.minutes_left()))
+        words = self.sign_lines.draw().replace("{time}", time)
+        self.say(words.replace("{Time}", time[0].upper() + time[1:]))
+
+    def come_home(self):
+        self.away = False
+        self.has_bag = True
+        self.home_x = self.x()
+        self.step_forward()
+        self.move(self.nearest_way_out(), self.y())
+        self.start_trip(self.home_x, self.arrive)
+
+    def arrive(self):
+        adventure.come_home()
+        self.has_bag = False
+        self.change_mood("standing")
+        self.say(self.home_lines.draw())
+        self.bubble.timer.start(LAST_WORD)
+        self.start_hopping()
+        self.write_diary()
 
     # --- Sitting with you ---
 
@@ -568,6 +722,10 @@ class Elephant(QWidget):
     # --- What it does next ---
 
     def change_mood(self, mood):
+        if self.trip:
+            return  # he's walking off or back, and nothing stops him
+        if self.away:
+            mood = "away"  # it's a sign. It has one mood.
         if self.sitting and mood != "carried":
             mood = "working"  # it stays at its desk until you are done
         if mood in ("walking", "napping") and self.habit_list.isVisible():
@@ -585,7 +743,9 @@ class Elephant(QWidget):
         self.update()
 
     def next_picture(self):
-        if self.mood == "walking":
+        if self.trip:
+            self.take_trip_step()
+        elif self.mood == "walking":
             self.take_step()
         elif self.frame != MAIN_PICTURE[self.mood]:
             self.show_picture(MAIN_PICTURE[self.mood])
@@ -650,7 +810,7 @@ class Elephant(QWidget):
             or self.meeting is not None
             or (self.map is not None and self.map.isVisible())
             or self.habit_list.isVisible()
-            or self.sitting is not None
+            or self.is_occupied()
         )
 
     def make_remark(self):
@@ -714,12 +874,21 @@ class Elephant(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
+        if self.away:
+            draw_thing(painter, things_art.SIGN, SCALE)
+            return
         draw_elephant(painter, self.frame, SCALE, mirrored=self.facing == LEFT)
+        if self.has_bag:
+            across, down = things_art.BAG_SPOT
+            if self.facing == LEFT:
+                across = GRID - across - len(things_art.BAG[0])
+            painter.translate(across * SCALE, down * SCALE)
+            draw_thing(painter, things_art.BAG, SCALE, mirrored=self.facing == LEFT)
 
     # --- When you touch it ---
 
     def mousePressEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton:
+        if event.button() == Qt.MouseButton.LeftButton and not self.trip:
             self.stop_hopping()
             self.grab_point = event.position().toPoint()
 
@@ -738,7 +907,7 @@ class Elephant(QWidget):
         self.tap_timer.stop()
         moment = "woken up" if self.mood == "napping" else "picked up"
         self.change_mood("carried")
-        if not self.habit_list.isVisible() and self.sitting is None:
+        if not self.habit_list.isVisible() and not self.is_occupied():
             self.say(self.lines[moment].draw())
 
     def mouseReleaseEvent(self, event):
@@ -758,11 +927,16 @@ class Elephant(QWidget):
             self.change_mood("sitting")
             return
         self.change_mood("standing")
+        if self.away:
+            return
         if not self.bubble.isVisible():  # let it finish its last sentence
             self.say(self.lines["put down"].draw())
 
     def answer_tap(self):
-        if self.habit_list.isVisible():
+        if self.habit_list.isVisible() or self.trip:
+            return
+        if self.away:
+            self.read_sign()
             return
         if self.sitting:
             self.say_time_left()
@@ -789,6 +963,7 @@ class Elephant(QWidget):
         menu = QMenu(self)
         menu.addAction("Your map", self.open_map)
         menu.addAction("Today's list", self.open_list)
+        menu.addAction("The shelf", self.open_shelf)
         menu.addAction("Tell me something", self.tell_me_something)
         if self.last_words:
             menu.addAction("Say that again", self.say_that_again)

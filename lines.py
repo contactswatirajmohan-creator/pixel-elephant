@@ -211,6 +211,24 @@ COMPANY = {
     ],
 }
 
+# Adventures. {Time} and {time} are how long he'll be, such as "40 minutes"
+GOODBYE = [
+    "That was a really good week. I've packed a bag. Don't make a scene.",
+    "You did all that? Right. I'm going on an adventure. I'll bring you something.",
+    "A week like that has consequences. Good ones. I'm off. Water the folder.",
+]
+FIRST_GOODBYE = "I've got a map now. I'm going to go and look at the edge of it. Back soon."
+SIGN_SAYS = [
+    "GONE OUT. Back in {time}. This is a sign. It can't answer questions.",
+    "Back in {time}. I've left notes for every occasion. Yes, this one too.",
+    "Out on an adventure. {Time} to go. Please don't sit in my spot.",
+]
+HOME_AGAIN = [
+    "I'm back! I brought you something. Double click me. Quickly. It's humming.",
+    "Home. My feet are finished. Double click me, there's something for you.",
+    "You'll never guess where I've been. Double click me and I'll put it on the shelf.",
+]
+
 # The words at the top of your map
 MAP = {
     "opens": [
@@ -240,6 +258,13 @@ MAP = {
     "goal done": [
         "We're here. We're actually here. Don't talk to me, I've got fog in my eye.",
         "You said you would, and then you did. Do you know how rare that is?",
+    ],
+    "shelf": [
+        "The shelf. Every one of these is something that you did.",
+        "Please don't touch the jar. You can touch the jar. Gently.",
+    ],
+    "empty shelf": [
+        "An empty shelf. I dusted it anyway. I believe in us.",
     ],
     "planning": [
         "What matters this week? Not everything. Everything isn't a plan.",
@@ -273,6 +298,7 @@ MAP = {
 # The first time the map opens by itself, and when something new turns up
 NEW_MAP = "I've made you a map. It's mostly fog. The fog is honest."
 FOUND_PAGE = "Wait. I found something. See it on the map >"
+SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
 NEW_WEEK = "You can plan your week now. I've made room between the clouds."

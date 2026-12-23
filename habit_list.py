@@ -163,6 +163,7 @@ class HabitList(QWidget):
     asked_for_week = Signal()
     asked_for_map = Signal()
     asked_for_plan = Signal()
+    asked_for_shelf = Signal()
     picked_step = Signal(str)  # you clicked a step from your map
     asked_for_today = Signal()
     picked_day = Signal(str)
@@ -190,6 +191,8 @@ class HabitList(QWidget):
         links = links or {}
         if "found" in links:
             self.add_link(links["found"], self.asked_for_map.emit)
+        if "shelf" in links:
+            self.add_link(links["shelf"], self.asked_for_shelf.emit)
         for step in steps:
             row = Row(step["name"], ticked=bool(step.get("done")))
             row.clicked.connect(lambda _, tag=step["id"]: self.picked_step.emit(tag))
@@ -206,7 +209,7 @@ class HabitList(QWidget):
         self.add_link("Habits this week >", self.asked_for_week.emit)
         if has_company:
             self.add_link("Stop sitting with me", self.stop_company.emit)
-        else:
+        elif "away" not in links:
             self.add_link("Sit with me >", self.asked_for_company.emit)
         self.finish()
 

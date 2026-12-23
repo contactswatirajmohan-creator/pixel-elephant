@@ -14,6 +14,7 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Double click for your habits: tick them off, look back at your week, and it reacts
 - Has a map of your month: goals are places, steps are stones on the road, and the fog lifts as you go
 - Helps you pick what matters this week, and what to do today
+- Goes on an adventure after a really good week, and brings home a souvenir for the shelf
 - Tells you a mystery, one page at a time, as you finish steps and tick habits
 - Sits with you while you work, with its own tiny paperwork
 - Can open by itself when you log in (right click to switch it on or off)
@@ -47,6 +48,9 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `map_window.py`: the map window
 - `land.py`: draws the land, the places and the fog
 - `story.py`: the rules and the pages of the story (spoilers!)
+- `adventure.py`: the rules for adventures (change `GOOD_DAYS` to change what a good week is)
+- `souvenirs.py`: what he brings home, and the stories
+- `things_art.py`: pictures of his bag, his sign and his souvenirs
 - `company.py`: the rules for "Sit with me"
 - `safe_file.py`: saves files without losing the old one
 - `pixels.py`: draws the elephant and the paper

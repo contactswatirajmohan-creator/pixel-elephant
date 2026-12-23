@@ -3,7 +3,7 @@
 from datetime import date
 
 from PySide6.QtCore import QRect, Qt, QTimer, Signal
-from PySide6.QtGui import QFont, QFontMetrics, QPainter
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+import adventure
 import diary
 import goals
 import habits
@@ -26,7 +27,8 @@ from land import Land
 from lines import MAP
 from mac_desktop import app_in_use, give_back_focus, invite_typing, show_quietly
 from meeting import STYLE
-from pixels import INK, LINK, draw_paper, wrap_for
+from pixels import INK, LINK, draw_paper, draw_thing, wrap_for
+from souvenirs import SOUVENIRS
 
 FILE = diary.FOLDER / "map.json"
 MARGIN = 16
@@ -46,7 +48,17 @@ QScrollBar::handle:vertical { background: #a06a00; min-height: 24px; }
 QScrollBar::add-line, QScrollBar::sub-line { height: 0; }
 """
 
-KINDS = {"scene": "CHAPTER ONE", "clue": "A CLUE", "letter": "A LETTER"}
+SLOTS = 4  # souvenirs on each plank of the shelf
+PLANK = 112  # how tall each part of the shelf is
+WOOD = QColor("#c99b6b")
+
+KINDS = {
+    "scene": "CHAPTER ONE",
+    "clue": "A CLUE",
+    "letter": "A LETTER",
+    "souvenir": "A SOUVENIR",
+}
+TABS = {"goals": "Goals", "week": "This week", "shelf": "Shelf"}
 
 
 def remember(**notes):
@@ -157,6 +169,48 @@ class Choice(Step):
             self.ticked.emit(self.step["id"])
 
 
+class Shelf(QWidget):
+    """Two planks, with a space for every souvenir. Click one for its story."""
+
+    picked = Signal(int)
+
+    def __init__(self, things, chosen):
+        super().__init__()
+        self.things = things
+        self.chosen = chosen
+        self.across = LEFT // SLOTS
+        rows = -(-len(SOUVENIRS) // SLOTS)  # divide, and round up
+        self.setFixedSize(LEFT, rows * PLANK)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        for number in range(len(SOUVENIRS)):
+            x = number % SLOTS * self.across
+            y = number // SLOTS * PLANK
+            if number == self.chosen:
+                painter.fillRect(x, y, self.across, PLANK - 10, HOVER)
+            if number < len(self.things):
+                souvenir, _ = self.things[number]
+                painter.save()
+                painter.translate(x + (self.across - 64) // 2, y + PLANK - 74)
+                draw_thing(painter, souvenir["picture"], 4)
+                painter.restore()
+            else:
+                painter.setFont(FONT)
+                painter.setPen(LINK)
+                spot = QRect(x, y, self.across, PLANK - 10)
+                painter.drawText(spot, Qt.AlignmentFlag.AlignCenter, "?")
+            painter.fillRect(x, y + PLANK - 10, self.across, 6, INK)
+            painter.fillRect(x, y + PLANK - 8, self.across, 2, WOOD)
+
+    def mousePressEvent(self, event):
+        x, y = int(event.position().x()), int(event.position().y())
+        number = y // PLANK * SLOTS + min(x // self.across, SLOTS - 1)
+        if number < len(self.things):
+            self.picked.emit(number)
+
+
 class Page(QWidget):
     """One page of the story. A new page types itself out."""
 
@@ -223,7 +277,9 @@ class MapWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.chosen = None
-        self.view = "goals"  # or "new goal", "week" or "planning"
+        self.view = "goals"  # or "new goal", "week", "planning" or "shelf"
+        self.souvenir = 0  # which one you are looking at on the shelf
+        self.number = 0  # and which page of the story
         self.life_goals = []
         self.grab_point = None
         self.scrolled = 0  # how far down the planning list you are
@@ -302,11 +358,15 @@ class MapWindow(QWidget):
         self.land.put_him_at(notes.get("he is at"))
         if self.view == "planning":
             self.say("planning")
+        elif self.view == "shelf":
+            self.say("shelf" if adventure.shelf() else "empty shelf")
         else:
             self.say("opens" if self.goals else "no goals")
 
         pages = len(story.pages())
-        if has_news():
+        if self.view == "shelf":
+            self.show_newest()
+        elif has_news():
             self.turn(pages_seen(), slowly=True)
         else:
             self.turn(pages - 1)
@@ -351,7 +411,9 @@ class MapWindow(QWidget):
         if self.view == "week" and not week.plan():
             self.view = "planning"
         self.show_tabs()
-        if self.view == "planning":
+        if self.view == "shelf":
+            self.show_shelf()
+        elif self.view == "planning":
             self.show_planning()
         elif self.view == "week":
             self.show_week()
@@ -365,18 +427,52 @@ class MapWindow(QWidget):
         self.rows.activate()
 
     def show_tabs(self):
-        """Two words at the top, to switch between your goals and your week."""
-        on_week = self.view in ("week", "planning")
-        self.add_buttons(
-            ("Goals" if on_week else "[ Goals ]", lambda: self.look_at("goals")),
-            ("[ This week ]" if on_week else "This week", lambda: self.look_at("week")),
-        )
+        """The words at the top, to switch between goals, week and shelf."""
+        now = {"new goal": "goals", "planning": "week"}.get(self.view, self.view)
+        tabs = []
+        for view, words in TABS.items():
+            words = f"[ {words} ]" if view == now else words
+            tabs.append((words, lambda view=view: self.look_at(view)))
+        self.add_buttons(*tabs)
 
     def look_at(self, view):
+        was_on_shelf = self.view == "shelf"
         self.view = view
         self.refresh()
         if self.view == "planning":
             self.say("planning")
+        elif self.view == "shelf":
+            self.say("shelf" if adventure.shelf() else "empty shelf")
+            self.show_newest()
+        if was_on_shelf and self.view != "shelf":
+            self.turn(self.number)  # back to the story
+
+    def show_shelf(self):
+        shelf = Shelf(adventure.shelf(), self.souvenir)
+        shelf.picked.connect(self.show_souvenir)
+        self.rows.addWidget(shelf)
+        if not adventure.shelf():
+            self.add_words("Have a really good week, and I'll go and find something.")
+
+    def show_newest(self):
+        things = adventure.shelf()
+        if things:
+            is_new = adventure.has_something_new()
+            adventure.mark_as_seen()
+            self.show_souvenir(len(things) - 1, slowly=is_new)
+
+    def show_souvenir(self, number, slowly=False):
+        self.souvenir = number
+        thing, trip = adventure.shelf()[number]
+        day = date.fromisoformat(trip["home"][:10])
+        when = f"{day.day} {day.strftime('%B %Y')}"
+        text = f"{thing['place']}, {when}.\n\n{thing['story']}\n\n{trip['why']}"
+        page = {"kind": "souvenir", "title": thing["name"], "text": text}
+        self.page.turn_to(page, slowly)
+        self.count.setText("")
+        self.earlier.setEnabled(False)
+        self.later.setEnabled(False)
+        self.show_side()
 
     def show_week(self):
         steps = week.plan()
@@ -524,8 +620,7 @@ class MapWindow(QWidget):
 
     def choose(self, tag):
         self.chosen = tag
-        self.view = "goals"
-        self.refresh()
+        self.look_at("goals")
 
     def start_new_goal(self):
         self.view = "new goal"

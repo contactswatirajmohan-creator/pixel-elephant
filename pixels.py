@@ -3,6 +3,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 
+import things_art
 from elephant_art import COLOURS, FRAMES
 
 PIXEL = 2  # how big one chunky pixel is on the paper
@@ -20,12 +21,20 @@ def wrap_for(text, letters, width):
 
 
 def draw_elephant(painter, frame, scale, mirrored=False):
-    for y, row in enumerate(FRAMES[frame]):
+    draw_rows(painter, FRAMES[frame], COLOURS, scale, mirrored)
+
+
+def draw_thing(painter, rows, scale, mirrored=False):
+    draw_rows(painter, rows, things_art.COLOURS, scale, mirrored)
+
+
+def draw_rows(painter, rows, colours, scale, mirrored):
+    for y, row in enumerate(rows):
         if mirrored:
             row = row[::-1]  # read the row backwards: a mirror image
         for x, letter in enumerate(row):
             if letter != ".":
-                colour = QColor(COLOURS[letter])
+                colour = QColor(colours[letter])
                 painter.fillRect(x * scale, y * scale, scale, scale, colour)
 
 
