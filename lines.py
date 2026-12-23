@@ -346,6 +346,23 @@ MAP = {
     ],
     "map is full": [
         "That's four on the map already. Finish one, or put one away. Four is plenty.",
+        "This month is full. Finish one, or give it a later month in the calendar.",
+    ],
+    "waits": [
+        "It can wait there. I've left it a chair and a biscuit.",
+        "In the calendar. Future you has been told, and is acting surprised.",
+    ],
+    "month is full": [
+        "That month has four already. Months are smaller than they look.",
+    ],
+    "month came": [
+        "New month. The goals you left waiting have turned up. They were early.",
+    ],
+    "three is plenty": [
+        "Three is plenty. Untick one first. Nothing is for everything.",
+    ],
+    "new habit": [
+        "A new habit. I'll pretend we've always done this. That helps.",
     ],
     "new step": [
         "One more stone in the road. I tested it. It holds.",
@@ -437,6 +454,9 @@ NEWS = {
 SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
+NEW_CALENDAR = "There's a calendar now. January's empty. It's looking at you."
+MONTH_CAME = "It's {month}. The goals you left waiting for it have arrived."
+SEE_MONTH = "See this month >"
 NEW_LETTERS = "I've written you a letter. There's a page for them now. It's got a flap."
 NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into months."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."

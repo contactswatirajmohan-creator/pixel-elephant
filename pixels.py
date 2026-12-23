@@ -9,6 +9,7 @@ from elephant_art import COLOURS, FRAMES
 PIXEL = 2  # how big one chunky pixel is on the paper
 PAPER = QColor("#fdf8ec")
 INK = QColor("#3e3c4e")
+HOVER = QColor("#f6ecd0")  # a slightly darker shade of the paper
 LINK = QColor("#a06a00")
 
 

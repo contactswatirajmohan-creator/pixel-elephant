@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 import about
 import adventure
 import breakdown
+import colours
 import dares
 import diary
 import goals
@@ -25,9 +26,12 @@ import his_letters
 import letters
 import life
 import luck
+import months
 import safe_file
 import story
 import week
+from about import IN_ONE_LINE
+from calendar_pages import CalendarPages
 from deck import Deck
 from goal_pages import GoalPages
 from land import Land
@@ -78,13 +82,19 @@ INSIDE = {
     "new goal": "goals",
     "step ideas": "goals",
     "edit goal": "goals",
-    "move goal": "goals",
+    "link goal": "goals",
+    "calendar": "goals",
+    "month": "goals",
+    "waiting goal": "goals",
     "planning": "week",
+    "link step": "week",
+    "sorting": "week",
+    "habits": "week",
     "ideas": "luck",
     "write": "letters",
     "question": "letters",
 }
-NEEDS_A_GOAL = ("goal", "step ideas", "edit goal", "move goal")
+NEEDS_A_GOAL = ("goal", "step ideas", "edit goal")
 NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
 # These have their own page on the right, instead of the story
 LETTER_PAGES = ("letters", "write", "question")
@@ -124,6 +134,10 @@ def knows_about_letters():
     return bool(safe_file.read(FILE).get("knows about letters"))
 
 
+def knows_about_calendar():
+    return bool(safe_file.read(FILE).get("knows about calendar"))
+
+
 def knows_about_luck():
     return bool(safe_file.read(FILE).get("knows about luck"))
 
@@ -132,7 +146,7 @@ def knows_about_weeks():
     return bool(safe_file.read(FILE).get("knows about weeks"))
 
 
-class MapWindow(GoalPages, LetterPages, QWidget):
+class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
     closed = Signal()
     changed = Signal()  # so that today's list can show the same thing
     asked_for_list = Signal()
@@ -149,6 +163,15 @@ class MapWindow(GoalPages, LetterPages, QWidget):
         self.number = 0  # and which page of the story
         self.idea = 0  # which idea for luck you are looking at
         self.section = 0  # and which part of the About page
+        self.month_open = months.this_month()  # in the calendar
+        self.waiting_open = None  # which goal in the calendar
+        self.linking = None  # the goal or step that he's asking about
+        self.after_linking = "goals"  # and where to go when you've answered
+        self.habit_names = []
+        self.new_names = {}  # habits you're renaming, by their place on the list
+        self.habit_timer = QTimer(self)
+        self.habit_timer.setSingleShot(True)
+        self.habit_timer.timeout.connect(self.keep_habit_names)
         self.letter = None  # whose letter you are reading, and from which day
         self.part = 0  # which page of it
         self.parts = [""]
@@ -168,7 +191,6 @@ class MapWindow(GoalPages, LetterPages, QWidget):
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.setStyleSheet(STYLE)
 
         self.month = QLabel()
         self.words = QLabel()
@@ -229,13 +251,18 @@ class MapWindow(GoalPages, LetterPages, QWidget):
         below.addWidget(self.side)
         below.addLayout(right, 1)
         self.explains = QLabel()
-        self.explains.setStyleSheet("font-size: 11px; color: #a06a00;")
+        self.wear_colours()
+        colour_button = QPushButton("Colour")
+        colour_button.setObjectName("foot")
+        colour_button.setFixedHeight(FOOT)
+        colour_button.clicked.connect(self.next_colour)
         about_button = QPushButton("About")
         about_button.setObjectName("foot")
         about_button.setFixedHeight(FOOT)
         about_button.clicked.connect(lambda: self.look_at("about"))
         foot = QHBoxLayout()
         foot.addWidget(self.explains, 1)
+        foot.addWidget(colour_button)
         foot.addWidget(about_button)
 
         everything = QVBoxLayout(self)
@@ -257,6 +284,20 @@ class MapWindow(GoalPages, LetterPages, QWidget):
         button.clicked.connect(lambda: action())
         return button
 
+    # --- The colour of the paper ---
+
+    def wear_colours(self):
+        self.setStyleSheet(colours.dress(STYLE))
+        small = colours.dress("font-size: 11px; color: #a06a00;")
+        self.explains.setStyleSheet(small)
+
+    def next_colour(self):
+        name = colours.next_one()
+        self.wear_colours()
+        self.refresh()
+        self.update()
+        self.words.setText(f"{name}. Click again for the next one.")
+
     # --- Opening ---
 
     def appear(self, take_keyboard=True, view=None):
@@ -272,9 +313,12 @@ class MapWindow(GoalPages, LetterPages, QWidget):
             self.view = INSIDE.get(self.view, self.view)  # start from the whole list
         if view:
             self.start_reading()
+        arrived = goals.welcome()
         self.refresh()
         self.land.put_him_at(notes.get("he is at"))
         self.greet()
+        if arrived:
+            self.say("month came")
 
         pages = len(story.pages())
         if self.view in OWN_PAGES:
@@ -298,6 +342,7 @@ class MapWindow(GoalPages, LetterPages, QWidget):
             QTimer.singleShot(700, self, lambda: self.go_to(going_to))
 
     def refresh(self):
+        goals.welcome()
         self.goals = goals.on_the_map()
         tags = [goal["id"] for goal in self.goals]
         if self.chosen not in tags:
@@ -353,6 +398,7 @@ class MapWindow(GoalPages, LetterPages, QWidget):
     # --- The goals side ---
 
     def show_side(self):
+        self.keep_habit_names()
         while self.rows.count():
             old = self.rows.takeAt(0).widget()
             if old is not None:
@@ -367,6 +413,10 @@ class MapWindow(GoalPages, LetterPages, QWidget):
             self.view = "big"
         if self.view == "question" and not (self.his_letter() or {}).get("question"):
             self.view = "letters"
+        if self.view == "waiting goal" and self.waiting_goal() is None:
+            self.view = "month"
+        if self.view.startswith("link") and goals.find(self.linking) is None:
+            self.view = self.after_linking
         if self.view in NEEDS_A_GOAL + ("goals",) and not self.goals:
             self.view = "new goal"
         pages = {
@@ -380,7 +430,13 @@ class MapWindow(GoalPages, LetterPages, QWidget):
             "new goal": self.show_new_goal,
             "step ideas": self.show_step_ideas,
             "edit goal": self.show_edit_goal,
-            "move goal": self.show_move_goal,
+            "link goal": self.show_link_goal,
+            "link step": self.show_link_step,
+            "sorting": self.show_sorting,
+            "habits": self.show_habits,
+            "calendar": self.show_calendar,
+            "month": self.show_month,
+            "waiting goal": self.show_waiting_goal,
             "week": self.show_week,
             "planning": self.show_planning,
             "luck": self.show_luck,
@@ -404,7 +460,7 @@ class MapWindow(GoalPages, LetterPages, QWidget):
         for view, button in self.tabs.items():
             button.setChecked(view == now)
         self.back.setEnabled(bool(self.trail) or self.view != "goals")
-        self.explains.setText(about.IN_ONE_LINE[now])
+        self.explains.setText(IN_ONE_LINE.get(self.view, IN_ONE_LINE[now]))
         remember(**{"open at": now if now in TABS else "goals"})
 
     def where_you_are(self):
@@ -429,7 +485,8 @@ class MapWindow(GoalPages, LetterPages, QWidget):
         if view == "week" and not week.plan():
             view = "planning"  # there's nothing to show until you've picked some
         is_new = view != self.view or big not in (None, self.chosen_big)
-        if is_new and not is_back and not self.view.startswith("edit"):
+        is_passing = self.view.startswith(("edit", "link"))  # not worth going back to
+        if is_new and not is_back and not is_passing:
             self.trail.append(self.where_you_are())
         self.chosen_big = big or self.chosen_big
         had_own_page = self.view in OWN_PAGES
@@ -674,13 +731,19 @@ class MapWindow(GoalPages, LetterPages, QWidget):
         steps = week.plan()
         done = sum(1 for step in steps if step.get("done"))
         self.add_total(week.in_words(), done, len(steps))
+        rows = []
         for step in steps:
-            row = Step(step)
+            row = Step(step, LEFT - 12)
             row.ticked.connect(self.tick_step)
             row.planned.connect(self.plan_step)
             row.removed.connect(self.pick_for_week)  # out of the week, not gone
-            self.rows.addWidget(row)
-        self.add_buttons(("Change my week", lambda: self.look_at("planning")))
+            rows.append(row)
+        self.add_scroll(rows + self.habit_rows(), 216)
+        buttons = [("Change my week", lambda: self.look_at("planning"))]
+        if self.goals:
+            buttons.append(("Which goals?", lambda: self.look_at("sorting")))
+        buttons.append(("Habits", lambda: self.look_at("habits")))
+        self.add_buttons(*buttons)
 
     def show_planning(self):
         """Every step you could do, with a box to pick it for this week."""
@@ -700,11 +763,19 @@ class MapWindow(GoalPages, LetterPages, QWidget):
                 row.removed.connect(self.put_away)
                 rows.append(row)
         self.add_scroll(rows, 200)
-        self.add_field("Or something else this week", self.add_loose)
+        self.add_field("Or something else this week", self.add_to_week)
         count = len(week.plan())
+        buttons = [("Habits", lambda: self.look_at("habits"))]
         if count:
-            words = f"That's my week ({count})"
-            self.add_buttons((words, self.finish_planning), yellow=True)
+            buttons.insert(0, (f"That's my week ({count})", self.finish_planning))
+        self.add_buttons(*buttons, yellow=bool(count))
+
+    def add_to_week(self, name):
+        """Something new for this week. Then he asks which goals it's for."""
+        tag = self.add_loose(name)
+        if tag and any(not goal.get("done") for goal in self.goals):
+            self.ask_which_goal(tag, then="planning")
+        return tag
 
     def add_scroll(self, rows, height):
         """A list that can be longer than the space it has."""
@@ -726,13 +797,13 @@ class MapWindow(GoalPages, LetterPages, QWidget):
             return
         row = QWidget()
         line = QHBoxLayout(row)
-        line.setContentsMargins(0, 0, 0, 0)
-        line.setSpacing(0)
+        line.setContentsMargins(0, 2, 0, 2)
+        line.setSpacing(4)
         for place, (words, action) in enumerate(buttons):
             button = QPushButton(words)
+            button.setObjectName("tab")
             button.clicked.connect(lambda _, action=action: action())
             if yellow and place == 0:
-                button.setObjectName("tab")
                 button.setProperty("yellow", True)
             line.addWidget(button)
         line.addStretch()
@@ -741,7 +812,8 @@ class MapWindow(GoalPages, LetterPages, QWidget):
     def heading(self, words):
         label = QLabel(words)
         label.setTextFormat(Qt.TextFormat.PlainText)
-        label.setStyleSheet("color: #a06a00; padding: 4px 2px 0 2px;")
+        style = "color: #a06a00; padding: 4px 2px 0 2px;"
+        label.setStyleSheet(colours.dress(style))
         label.setFixedSize(LEFT - 12, 24)
         return label
 
@@ -896,6 +968,8 @@ class MapWindow(GoalPages, LetterPages, QWidget):
         chosen = {"goal": self.chosen, "step ideas": self.chosen}
         if self.view in NEEDS_A_BIG_GOAL:
             return f"{self.view} {self.chosen_big}"
+        chosen["month"] = self.month_open
+        chosen["waiting goal"] = self.waiting_open
         return f"{self.view} {chosen.get(self.view, '')}".strip()
 
     def write_draft(self, name, text):
@@ -912,6 +986,7 @@ class MapWindow(GoalPages, LetterPages, QWidget):
 
     def closeEvent(self, event):
         self.keep_drafts()
+        self.keep_habit_names()
         remember(**{"open at": None})
         give_back_focus(app_in_use())
         self.closed.emit()

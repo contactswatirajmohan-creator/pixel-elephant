@@ -2,6 +2,7 @@
 
 It's a funnel. Your big goals are at the top. Pieces of them become goals for the
 month, those are made of steps, and steps go into your week and then your day.
+One thing can belong to up to three bigger goals, or to none.
 """
 
 import uuid
@@ -9,12 +10,14 @@ import uuid
 import about_you
 import diary
 import habits
+import months
 import safe_file
 
 FILE = diary.FOLDER / "goals.json"
 MOST_GOALS = 4  # more than this in a month is a wish list
 MOST_STEPS = 6
 MOST_BIG = 8
+MOST_LINKS = 3  # how many bigger goals one thing can belong to
 FIRST_PIECE = "First steps"
 LOOSE = "odds and ends"  # a hidden goal, for things that belong to no goal
 
@@ -50,17 +53,30 @@ def new_name_tag():
     return uuid.uuid4().hex
 
 
+def find(tag):
+    """The goal or step with this name tag, or None."""
+    goals = read()
+    items = goals + [step for goal in goals for step in goal["steps"]]
+    return next((item for item in items if item["id"] == tag), None)
+
+
 def on_the_map():
     """What you are working on, and what you finished this month."""
-    month = habits.today()[:7]  # such as "2026-12"
-    goals = [goal for goal in read() if goal["id"] != LOOSE]
+    month = months.this_month()
+    goals = [g for g in read() if g["id"] != LOOSE and not g.get("waiting")]
     return [g for g in goals if not g.get("done") or g["done"][:7] == month]
 
 
-def add_goal(name, big=None):
-    if not name or len(on_the_map()) >= MOST_GOALS:
+def add_goal(name, big=None, month=None):
+    """A goal for this month, or one that waits for a later month."""
+    is_later = month is not None and month > months.this_month()
+    others = waiting_for(month) if is_later else on_the_map()
+    if not name or len(others) >= MOST_GOALS:
         return None
-    goal = {"id": new_name_tag(), "name": name, "done": None, "steps": [], "big": big}
+    goal = {"id": new_name_tag(), "name": name, "done": None, "steps": []}
+    goal["bigs"] = [big] if big else []
+    if is_later:
+        goal["waiting"] = month
     write(read() + [goal])
     return goal["id"]
 
@@ -99,9 +115,17 @@ def is_loose(tag):
 
 def live_steps():
     """Every step that still matters. Finishing a goal lets its last steps go."""
+    here = [goal["id"] for goal in on_the_map()]
+    unfinished = [goal["id"] for goal in on_the_map() if not goal.get("done")]
     steps = loose_steps()
-    for goal in on_the_map():
-        steps += [s for s in goal["steps"] if s.get("done") or not goal.get("done")]
+    for goal in read():
+        if goal["id"] == LOOSE:
+            continue
+        for step in goal["steps"]:
+            homes = [goal["id"], *also(step)]
+            wanted = here if step.get("done") else unfinished
+            if any(home in wanted for home in homes):
+                steps.append(step)
     return steps
 
 
@@ -143,15 +167,113 @@ def rename(tag, name):
 
 def count(goals):
     """How many steps are done, and how many there are. For the progress bars."""
-    done = total = 0
+    everything = read()
+    finished = {}  # by name tag, so that a step in two goals counts only once
     for goal in goals:
-        steps = len(goal["steps"])
-        finished = sum(1 for step in goal["steps"] if step.get("done"))
-        if goal.get("done"):  # you got there, so whatever was left doesn't matter
-            steps = finished = max(steps, 1)
-        done += finished
-        total += steps
-    return done, total
+        steps = steps_of(goal, everything)
+        for step in steps:  # if you got there, whatever was left doesn't matter
+            is_done = bool(step.get("done") or goal.get("done"))
+            finished[step["id"]] = finished.get(step["id"], False) or is_done
+        if goal.get("done") and not steps:
+            finished[goal["id"]] = True
+    return sum(finished.values()), len(finished)
+
+
+# --- Belonging to more than one ---
+
+
+def also(step):
+    """The other goals that this step helps, besides the one it lives in."""
+    return [tag for tag in safe_file.list_in(step, "also") if isinstance(tag, str)]
+
+
+def steps_of(goal, everything=None):
+    """Its own steps, and the ones it shares with other goals."""
+    shared = []
+    for other in everything if everything is not None else read():
+        if other["id"] != goal["id"]:
+            shared += [step for step in other["steps"] if goal["id"] in also(step)]
+    return goal["steps"] + shared
+
+
+def homes_of(tag):
+    """Every goal that this step belongs to. Odds and ends don't count as one."""
+    goals = read()
+    known = [goal["id"] for goal in goals if goal["id"] != LOOSE]
+    for goal in goals:
+        for step in goal["steps"]:
+            if step["id"] == tag:
+                return [home for home in [goal["id"], *also(step)] if home in known]
+    return []
+
+
+def set_homes(tag, homes):
+    """Say which goals a step belongs to.
+
+    It lives in one of them, on that goal's stretch of road. The others share it.
+    """
+    goals = read()
+    old = next(g for g in goals if any(step["id"] == tag for step in g["steps"]))
+    step = next(step for step in old["steps"] if step["id"] == tag)
+    old["steps"].remove(step)
+    by_tag = {goal["id"]: goal for goal in goals}
+    places = [home for home in homes if home in by_tag and home != LOOSE]
+    if old["id"] in places:
+        home = old["id"]
+    else:
+        roomy = [p for p in places if len(by_tag[p]["steps"]) < MOST_STEPS]
+        home = roomy[0] if roomy else LOOSE
+    if home not in by_tag:
+        by_tag[LOOSE] = {"id": LOOSE, "name": LOOSE, "done": None, "steps": []}
+        goals.append(by_tag[LOOSE])
+    step["also"] = [place for place in places if place != home]
+    by_tag[home]["steps"].append(step)
+    write(goals)
+
+
+def unlink(tag, goal_id):
+    """This goal doesn't need that step any more, but another one still does."""
+    set_homes(tag, [home for home in homes_of(tag) if home != goal_id])
+
+
+# --- Waiting for a later month ---
+
+
+def waiting():
+    return [goal for goal in read() if months.is_month(goal.get("waiting"))]
+
+
+def waiting_for(month):
+    """What waits for this month. Late ones wait for room in the month we're in."""
+    now = months.this_month()
+    return [g for g in waiting() if max(g["waiting"], now) == month]
+
+
+def wait_until(tag, month):
+    """Move a goal to another month. False if that month is full."""
+    is_now = month <= months.this_month()
+    others = on_the_map() if is_now else waiting_for(month)
+    if len([goal for goal in others if goal["id"] != tag]) >= MOST_GOALS:
+        return False
+    change(tag, "waiting", lambda old: None if is_now else month)
+    return True
+
+
+def welcome():
+    """Bring in the goals whose month has come, while there's room for them."""
+    arrived = []
+    for goal in waiting_for(months.this_month()):
+        if wait_until(goal["id"], months.this_month()):
+            arrived.append(goal["name"])
+    return arrived
+
+
+def squares(month):
+    """For the calendar: every goal in this month, and whether it's done."""
+    goals = waiting_for(month)
+    if month == months.this_month():
+        goals = on_the_map() + goals
+    return [bool(goal.get("done")) for goal in goals][:MOST_GOALS]
 
 
 # --- Big goals ---
@@ -176,7 +298,7 @@ def start_big(names):
     goals = read()
     for goal in goals:
         same = [b["id"] for b in big if b["name"] == goal["name"]]
-        goal["big"] = same[0] if same else goal.get("big")
+        goal["bigs"] = same or big_tags(goal)
     save(big=big, goals=goals)
     return True
 
@@ -209,18 +331,26 @@ def change_big(tag, **changes):
     save_big([{**g, **changes} if g["id"] == tag else g for g in big_goals()])
 
 
-def big_of(goal):
-    """The big goal that this one is a piece of, or None."""
-    return next((b for b in big_goals() if b["id"] == goal.get("big")), None)
+def big_tags(goal):
+    """The name tags of its big goals. An older file has only one, called "big"."""
+    if isinstance(goal.get("bigs"), list):
+        return [tag for tag in goal["bigs"] if isinstance(tag, str)]
+    return [goal["big"]] if isinstance(goal.get("big"), str) else []
+
+
+def bigs_of(goal):
+    """The big goals that this one is a piece of."""
+    tags = big_tags(goal)
+    return [big for big in big_goals() if big["id"] in tags]
 
 
 def pieces_of(tag):
     """Every goal that was ever a piece of this one, finished or not."""
-    return [goal for goal in read() if goal.get("big") == tag]
+    return [goal for goal in read() if tag in big_tags(goal)]
 
 
-def move_under(tag, big):
-    change(tag, "big", lambda old: big)
+def set_bigs(tag, bigs):
+    change(tag, "bigs", lambda old: bigs)
 
 
 def make_big(tag):
@@ -230,8 +360,8 @@ def make_big(tag):
     big = same[0] if same else add_big(goal["name"])
     if big is None:
         return None
-    if goal["steps"]:
-        move_under(tag, big)
+    if steps_of(goal):
+        set_bigs(tag, [big])
         rename(tag, FIRST_PIECE)
     else:
         write([goal for goal in read() if goal["id"] != tag])
@@ -247,8 +377,19 @@ def away():
     return [a for a in found if isinstance(a, dict) and makes_sense(a.get("item"))]
 
 
+def keep_habit(name):
+    """A habit you've stopped. Its old ticks stay in the diary."""
+    item = {"id": new_name_tag(), "name": name}
+    save(away=[{"what": "habit", "item": item, "day": habits.today()}, *away()])
+
+
 def put_away(tag):
     """Take a big goal, a goal or a step off the page, and keep it safe."""
+    for goal in read():
+        if goal["id"] == tag:  # the steps it shares stay with the other goals
+            for step in goal["steps"]:
+                if len(homes_of(step["id"])) > 1:
+                    unlink(step["id"], tag)
     kept = away()
 
     def keep(what, item, where=None):
@@ -280,8 +421,16 @@ def bring_back(tag):
         if len(big_goals()) >= MOST_BIG:
             return False
         save_big(big_goals() + [item])
+    elif note["what"] == "habit":
+        answers = about_you.read()
+        mine = answers.get("habits") or []
+        if len(mine) >= habits.MOST:
+            return False
+        if item["name"] not in mine:
+            about_you.write({**answers, "habits": [*mine, item["name"]]})
     elif note["what"] == "goal":
-        if not item.get("done") and len(on_the_map()) >= MOST_GOALS:
+        others = waiting_for(item["waiting"]) if item.get("waiting") else on_the_map()
+        if not item.get("done") and len(others) >= MOST_GOALS:
             return False
         write(read() + [item])
     else:

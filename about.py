@@ -4,6 +4,9 @@
 IN_ONE_LINE = {
     "big": "Big goals: what you want from life. Too big for a month. That's the point.",
     "goals": "This month: up to four pieces of your big goals, made of small steps.",
+    "calendar": "Calendar: goals for later. Each one waits until its month comes.",
+    "month": "Calendar: goals for later. Each one waits until its month comes.",
+    "habits": "Habits: general things, for any day. They don't belong to a goal.",
     "week": "This week: the few steps that matter now. Finish them all, and I travel.",
     "luck": "Luck: small brave things, and the good things that came later.",
     "letters": "Letters: one from me every day. One from you, whenever you like.",
@@ -35,6 +38,27 @@ SECTIONS = [
         "keeps a thing safe, and you can put it back.",
     ),
     (
+        "What belongs to what",
+        "When you add something, I ask what it's for. A goal can be for one, two or "
+        "three big goals, and a step can be for one, two or three goals. Or none. Some "
+        "things are only for you.\n\n"
+        "Finish it, and the bar moves for everything that it's for. It still counts "
+        "once in the month. Otherwise you'd be doing sums, and I'd be impressed for "
+        "the wrong reasons.\n\n"
+        "To change a goal, use \"Edit\" and then \"What for?\". To change a step, use "
+        "\"Which goals?\" on This week.",
+    ),
+    (
+        "The calendar",
+        "For the things that aren't for now. Open \"Calendar\" from This month, pick "
+        "January, and write down what you want from it.\n\n"
+        "Each month holds up to four goals. They wait quietly. When the month comes, "
+        "they walk onto your map by themselves.\n\n"
+        "If this month gets too full, open a goal, click \"Edit\" and then \"Later\". "
+        "It moves to the next month with room, and keeps all its steps. That isn't "
+        "failing. That's a calendar.",
+    ),
+    (
         "Breaking down a big goal",
         "Open a big goal and click \"Help me break it down\". I'll suggest pieces that "
         "fit in a month, and then a few first steps.\n\n"
@@ -58,9 +82,10 @@ SECTIONS = [
         "you did.\n\n"
         "Every third tick turns up a clue in the story. Habits ticked on four days of "
         "a week make it a really good week.\n\n"
-        "My day ends at three in the morning, so a late night still counts. To change "
-        "your habits, right click me and choose \"Change my answers\". To change the "
-        "words of a goal, use \"Edit\" on its page.",
+        "They don't belong to a goal. They have their own place under This week, with a "
+        "square for each day. To change them, click \"Habits\" there. If you change the "
+        "words, the old ticks come along.\n\n"
+        "My day ends at three in the morning, so a late night still counts.",
     ),
     (
         "Trips",

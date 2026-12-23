@@ -4,14 +4,15 @@ from PySide6.QtCore import QRect, Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QFontMetrics, QPainter
 from PySide6.QtWidgets import QLineEdit, QTextEdit, QWidget
 
+import colours
 import diary
 import habits
 import his_letters
 import letters
-from habit_list import HOVER, TICKED
+from habit_list import TICKED
 from map_page import STORY_FONT, cut_into_pages
 from map_rows import LEFT, Entry, envelope_icon
-from pixels import INK, PIXEL
+from pixels import HOVER, INK, PIXEL
 from scrolling import BAR_STYLE
 
 CHOICE = 74  # how tall each headline is
@@ -160,7 +161,7 @@ class LetterPages:
             self.wins.append(field)
             self.rows.addWidget(field)
         self.rest = QTextEdit()
-        self.rest.verticalScrollBar().setStyleSheet(BAR_STYLE)
+        self.rest.verticalScrollBar().setStyleSheet(colours.dress(BAR_STYLE))
         self.rest.setAcceptRichText(False)  # only the words, not where they came from
         self.rest.setTabChangesFocus(True)
         self.rest.setPlaceholderText("And anything else you'd like to tell me.")

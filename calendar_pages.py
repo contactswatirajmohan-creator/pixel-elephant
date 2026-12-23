@@ -1,0 +1,395 @@
+"""The calendar, the links between goals, and the page for your habits."""
+
+from PySide6.QtCore import QRect, Qt, Signal
+from PySide6.QtGui import QFont, QPainter
+from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QPushButton, QWidget
+
+import about_you
+import goals
+import habits
+import months
+import week
+from habit_list import TICKED, draw_box
+from map_rows import FONT, LEFT, SMALL, Entry, elided
+from pixels import HOVER, INK, LINK, PIXEL
+
+ACROSS = 4  # months in each row of the calendar
+MONTH_WIDTH = LEFT // ACROSS
+MONTH_HEIGHT = 74
+DOT = 10  # a goal, on the calendar
+DAY = 13  # a day, beside a habit
+LETTERS = "MTWTFSS"
+PAUSE = 2000  # milliseconds after your last letter, before a new name is kept
+DAY_FONT = QFont("Menlo", 9)
+
+
+class Calendar(QWidget):
+    """Twelve months, starting with this one. A square for every goal in them."""
+
+    picked = Signal(str)
+
+    def __init__(self, squares):
+        super().__init__()
+        self.squares = squares  # for each month, whether each of its goals is done
+        self.over = None
+        self.setMouseTracking(True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFixedSize(LEFT, -(-len(squares) // ACROSS) * MONTH_HEIGHT)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        for place, (month, done) in enumerate(self.squares.items()):
+            x = place % ACROSS * MONTH_WIDTH
+            y = place // ACROSS * MONTH_HEIGHT
+            box = QRect(x, y, MONTH_WIDTH - 6, MONTH_HEIGHT - 6)
+            painter.fillRect(box, INK)
+            colour = TICKED if month == self.over else HOVER
+            painter.fillRect(box.adjusted(PIXEL, PIXEL, -PIXEL, -PIXEL), colour)
+            painter.setFont(FONT)
+            painter.setPen(INK)
+            painter.drawText(x + 8, y + 20, months.short_name(month))
+            painter.setFont(SMALL)
+            painter.setPen(LINK if month != self.over else INK)
+            below = "now" if place == 0 else month[:4]
+            painter.drawText(x + 8, y + 35, below)
+            for number, is_done in enumerate(done):
+                left = x + 8 + number * (DOT + 6)
+                painter.fillRect(left, y + 46, DOT, DOT, INK)
+                inside = TICKED if is_done else HOVER
+                painter.fillRect(
+                    left + PIXEL, y + 48, DOT - 2 * PIXEL, DOT - 2 * PIXEL, inside
+                )
+
+    def month_at(self, spot):
+        across = min(int(spot.x()) // MONTH_WIDTH, ACROSS - 1)
+        place = int(spot.y()) // MONTH_HEIGHT * ACROSS + across
+        return list(self.squares)[min(place, len(self.squares) - 1)]
+
+    def mouseMoveEvent(self, event):
+        self.over = self.month_at(event.position())
+        self.update()
+
+    def leaveEvent(self, event):
+        self.over = None
+        self.update()
+
+    def mousePressEvent(self, event):
+        self.picked.emit(self.month_at(event.position()))
+
+
+class HabitWeek(QWidget):
+    """A habit, and a square for every day this week that you did it."""
+
+    def __init__(self, habit, days):
+        super().__init__()
+        self.habit = habit
+        self.days = days  # True, False, or None for a day that hasn't come yet
+        self.setToolTip(habit)
+        self.setFixedSize(LEFT - 12, 29)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        start = self.width() - len(self.days) * (DAY + 4)
+        painter.setFont(FONT)
+        painter.setPen(INK)
+        name = elided(self, FONT, self.habit, start - 14)
+        painter.drawText(
+            QRect(6, 0, start - 8, self.height()), Qt.AlignmentFlag.AlignVCenter, name
+        )
+        painter.setFont(DAY_FONT)
+        for number, is_done in enumerate(self.days):
+            box = QRect(start + number * (DAY + 4), 8, DAY, DAY)
+            if is_done:
+                painter.fillRect(box, INK)
+                painter.fillRect(box.adjusted(PIXEL, PIXEL, -PIXEL, -PIXEL), TICKED)
+            elif is_done is not None:
+                painter.fillRect(box, HOVER)
+            if not is_done:
+                painter.setPen(LINK)
+                painter.drawText(box, Qt.AlignmentFlag.AlignCenter, LETTERS[number])
+
+
+def tick_icon(is_ticked):
+    return lambda painter: draw_box(painter, 0, 0, is_ticked)
+
+
+class CalendarPages:
+    """MapWindow is built on top of this, so "self" is the window."""
+
+    # --- The calendar ---
+
+    def show_calendar(self):
+        self.add_words("Pick a month, and write down what you want from it.")
+        squares = {month: goals.squares(month) for month in months.next_twelve()}
+        calendar = Calendar(squares)
+        calendar.picked.connect(self.open_month)
+        self.rows.addWidget(calendar)
+        self.add_buttons(("< This month", lambda: self.look_at("goals")))
+
+    def open_month(self, month):
+        self.month_open = month
+        is_now = month == months.this_month()
+        self.look_at("goals" if is_now and not goals.waiting_for(month) else "month")
+
+    def show_month(self):
+        month = self.month_open
+        name = months.name(month)
+        self.add_buttons(("< Calendar", lambda: self.look_at("calendar")))
+        waiting = goals.waiting_for(month)
+        is_now = month == months.this_month()
+        if is_now:
+            self.add_words(
+                f"These want to start, but {name} is full. Finish one, or "
+                "put one away, and the next one moves in."
+            )
+        else:
+            words = f"{name} {month[:4]}"
+            self.add_words(f"{words}. They'll be on your map when it starts.")
+        rows = []
+        for goal in waiting:
+            row = Entry(goal["name"], "open >", is_chosen=False)
+            row.picked.connect(lambda tag=goal["id"]: self.open_waiting(tag))
+            rows.append(row)
+        self.add_scroll(rows, 130)
+        if not is_now and len(waiting) < goals.MOST_GOALS:
+            example = f"What do you want to get done in {name}?"
+            self.add_field(example, self.add_to_month)
+
+    def add_to_month(self, name):
+        tag = goals.add_goal(name, month=self.month_open)
+        if tag:
+            self.say("waits")
+            self.tell_the_others()
+            if goals.big_goals():
+                self.waiting_open = tag
+                self.ask_which_big(tag, then="month")
+            else:
+                self.refresh()
+        return tag
+
+    def open_waiting(self, tag):
+        self.waiting_open = tag
+        self.look_at("waiting goal")
+
+    def waiting_goal(self):
+        found = [goal for goal in goals.waiting() if goal["id"] == self.waiting_open]
+        return found[0] if found else None
+
+    def show_waiting_goal(self):
+        goal = self.waiting_goal()
+        month = goal["waiting"]
+        self.month_open = month
+        back = f"< {months.name(month)}"
+        self.add_buttons((back, lambda: self.look_at("month")))
+        self.add_edit(goal["id"], goal["name"])
+        self.add_words(self.for_words(goal) or "It stands on its own.")
+        rows = []
+        for step in goal["steps"]:
+            row = Entry(step["name"], "", is_chosen=False, can_remove=True)
+            row.removed.connect(lambda tag=step["id"]: self.put_away(tag))
+            rows.append(row)
+        self.add_scroll(rows, 88)
+        if len(goal["steps"]) < goals.MOST_STEPS:
+            self.add_field("A first step, if you know one", self.add_waiting_step)
+        self.add_buttons(
+            ("Start it now", lambda: self.move_to_month(months.this_month())),
+            (
+                "Which big goals?",
+                lambda: self.ask_which_big(goal["id"], "waiting goal"),
+            ),
+            yellow=True,
+        )
+        buttons = []
+        if months.before(month) > months.this_month():
+            buttons.append(
+                ("< month before", lambda: self.move_to_month(months.before(month)))
+            )
+        if months.after(month) in months.next_twelve():
+            buttons.append(("month after >", lambda: self.move_to_month(months.after(month))))
+        buttons.append(("Put away", lambda: self.put_away(goal["id"], "month")))
+        self.add_buttons(*buttons)
+
+    def add_waiting_step(self, name):
+        tag = goals.add_step(self.waiting_open, name)
+        if tag:
+            self.refresh()
+        return tag
+
+    def move_to_month(self, month):
+        """To another month, or onto the map if it's this one."""
+        tag = self.waiting_open
+        if not goals.wait_until(tag, month):
+            self.say("month is full")
+            return
+        self.tell_the_others()
+        if month == months.this_month():
+            self.goals = goals.on_the_map()
+            self.show_land()
+            self.choose(tag)
+            self.say("new goal")
+        else:
+            self.month_open = month
+            self.refresh()
+            self.say("waits")
+
+    def do_later(self):
+        """Take a goal off this month's road, and keep everything in it."""
+        tag = self.chosen
+        for month in months.next_twelve()[1:]:
+            if goals.wait_until(tag, month):
+                self.waiting_open = tag
+                self.look_at("waiting goal")
+                self.say("waits")
+                self.tell_the_others()
+                return
+
+    def open_waiting_room(self):
+        self.month_open = months.this_month()
+        self.look_at("month")
+
+    # --- Which goals does it belong to? ---
+
+    def for_words(self, goal):
+        """Such as "for: Write a book", or "for: Write a book + 1 more"."""
+        names = [big["name"] for big in goals.bigs_of(goal)]
+        more = f" + {len(names) - 1} more" if len(names) > 1 else ""
+        return f"for: {names[0]}{more}" if names else ""
+
+    def ask_which_big(self, tag, then):
+        self.linking, self.after_linking = tag, then
+        self.look_at("link goal")
+
+    def ask_which_goal(self, tag, then):
+        self.linking, self.after_linking = tag, then
+        self.look_at("link step")
+
+    def show_link_goal(self):
+        goal = goals.find(self.linking)
+        self.add_title(goal["name"])
+        self.add_words("Which big goals does this help? Up to three, or none.")
+        linked = [big["id"] for big in goals.bigs_of(goal)]
+        self.add_links(goals.big_goals(), linked, goals.set_bigs)
+
+    def show_link_step(self):
+        step = goals.find(self.linking)
+        self.add_title(step["name"])
+        self.add_words("Which goals does this help this month? Up to three, or none.")
+        open_goals = [goal for goal in self.goals if not goal.get("done")]
+        linked = goals.homes_of(self.linking)
+        self.add_links(open_goals, linked, goals.set_homes)
+
+    def add_links(self, choices, linked, save):
+        rows = []
+
+        def change(tags):
+            if len(tags) > goals.MOST_LINKS:
+                self.say("three is plenty")
+                return
+            save(self.linking, tags)
+            self.refresh()
+            self.tell_the_others()
+
+        for goal in choices:
+            tag = goal["id"]
+            is_linked = tag in linked
+            tags = [t for t in linked if t != tag] if is_linked else [*linked, tag]
+            row = Entry(goal["name"], "", is_linked, tick_icon(is_linked))
+            row.picked.connect(lambda tags=tags: change(tags))
+            rows.append(row)
+        row = Entry("None. It stands on its own", "", not linked, tick_icon(not linked))
+        row.picked.connect(lambda: change([]))
+        rows.append(row)
+        self.add_scroll(rows, 190)
+        self.add_buttons(("Done", self.finish_linking), yellow=True)
+
+    def finish_linking(self):
+        self.look_at(self.after_linking)
+
+    def show_sorting(self):
+        """This week's steps, and what each of them is for."""
+        self.add_words("Click one to say which goals it's for.")
+        rows = []
+        for step in week.plan():
+            count = len(goals.homes_of(step["id"]))
+            side = ("none", "1 goal")[count] if count < 2 else f"{count} goals"
+            row = Entry(step["name"], side, is_chosen=False)
+            row.picked.connect(
+                lambda tag=step["id"]: self.ask_which_goal(tag, "sorting")
+            )
+            rows.append(row)
+        self.add_scroll(rows, 220)
+        self.add_buttons(("< This week", lambda: self.look_at("week")))
+
+    # --- Habits ---
+
+    def habit_rows(self):
+        """General habits, beside the week's goals. They don't belong to anything."""
+        rows = [self.heading("Every day (tick them on Today's list)")]
+        week_so_far = habits.this_week(week.monday())
+        for habit in about_you.read().get("habits") or []:
+            days = [None if done is None else habit in done for done in week_so_far]
+            rows.append(HabitWeek(habit, days))
+        return rows if len(rows) > 1 else []
+
+    def show_habits(self):
+        self.add_words("General habits, for any day. They don't need a goal.")
+        mine = about_you.read().get("habits") or []
+        rows = []
+        self.habit_names = list(mine)
+        for place, habit in enumerate(mine):
+            rows.append(self.habit_field(place, habit))
+        self.add_scroll(rows, 186)
+        if len(mine) < habits.MOST:
+            self.add_field("Add a habit", self.add_habit)
+        self.add_buttons(("Done", lambda: self.look_at("week")), yellow=True)
+
+    def habit_field(self, place, habit):
+        field = QLineEdit(habit)
+        field.setCursorPosition(0)
+        field.setMaxLength(60)
+        field.textEdited.connect(lambda text: self.rename_habit(place, text))
+        remove = QPushButton("x")
+        remove.setToolTip("Put away")
+        remove.clicked.connect(lambda: self.put_habit_away(place))
+        row = QWidget()
+        row.setFixedSize(LEFT - 14, 31)
+        line = QHBoxLayout(row)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.addWidget(field, 1)
+        line.addWidget(remove)
+        return row
+
+    def save_habits(self, names):
+        about_you.write({**about_you.read(), "habits": names})
+        self.tell_the_others()
+
+    def add_habit(self, name):
+        self.keep_habit_names()
+        names = about_you.read().get("habits") or []
+        if name in names or len(names) >= habits.MOST:
+            return None
+        self.save_habits([*names, name])
+        self.refresh()
+        self.say("new habit")
+        return name
+
+    def rename_habit(self, place, text):
+        self.new_names[place] = " ".join(text.split())
+        self.habit_timer.start(PAUSE)
+
+    def keep_habit_names(self):
+        """The old ticks come along. Two habits can't have the same name."""
+        new_names, self.new_names = self.new_names, {}
+        for place, name in new_names.items():
+            if name and name not in self.habit_names:
+                habits.rename(self.habit_names[place], name)
+                self.habit_names[place] = name
+                self.save_habits(list(self.habit_names))
+
+    def put_habit_away(self, place):
+        self.keep_habit_names()
+        name = self.habit_names[place]
+        goals.keep_habit(name)
+        self.save_habits([habit for habit in self.habit_names if habit != name])
+        self.refresh()
+        self.say("put away")

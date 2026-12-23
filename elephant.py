@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 import about_you
 import adventure
+import colours
 import copies
 import diary
 import doorbell
@@ -19,6 +20,7 @@ import life
 import login
 import luck
 import map_window
+import months
 import news
 import safe_file
 import story
@@ -50,13 +52,15 @@ from lines import (
     LETTER_CAME,
     LINES,
     LIST_OPENS,
-    NEWS_IS_HERE,
+    MONTH_CAME,
     NEW_BIG_GOALS,
     NEW_BUTTONS,
+    NEW_CALENDAR,
     NEW_LETTERS,
     NEW_LUCK,
     NEW_MAP,
     NEW_WEEK,
+    NEWS_IS_HERE,
     ON_THE_MOVE,
     OPEN_LETTER,
     PICK_TODAY,
@@ -65,6 +69,7 @@ from lines import (
     SEE_DOOR,
     SEE_HIM,
     SEE_LETTER,
+    SEE_MONTH,
     SEE_SHELF,
     SIGN_SAYS,
     STEP_DONE,
@@ -217,6 +222,7 @@ class Elephant(QWidget):
         self.remarks_made = 0
         self.meeting = None  # the window where you introduce yourselves
         copies.make()  # before anything has a chance to change
+        colours.wear()
         self.answers = about_you.read()
         self.last_words = None
         self.bubble = Bubble()
@@ -352,6 +358,7 @@ class Elephant(QWidget):
         if away is not None and away >= AWAY_AFTER and not self.is_occupied():
             self.welcome_back(away)
         else:
+            self.think_about_month()
             self.think_about_adventure()
             self.think_about_news()
             self.think_about_visiting()
@@ -632,7 +639,7 @@ class Elephant(QWidget):
             self.map.asked_for_list.connect(self.open_list)
             self.map.asked_for_news.connect(self.open_news)
         self.map.appear(take_keyboard, view)
-        known = ("weeks", "luck", "buttons", "big goals", "letters")
+        known = ("weeks", "luck", "buttons", "big goals", "letters", "calendar")
         map_window.remember(**{f"knows about {thing}": True for thing in known})
 
     def open_plan(self):
@@ -662,8 +669,20 @@ class Elephant(QWidget):
         elif not map_window.knows_about_letters():
             self.open_map(take_keyboard=False, view="letters")
             self.map.words.setText(NEW_LETTERS)
+        elif not map_window.knows_about_calendar():
+            self.open_map(take_keyboard=False, view="calendar")
+            self.map.words.setText(NEW_CALENDAR)
         elif was_open_at:  # you were using it, so carry on where you were
             self.open_map(take_keyboard=False, view=was_open_at)
+
+    def think_about_month(self):
+        """A new month may have goals that were waiting for it."""
+        if not self.busy() and goals.welcome():
+            words = MONTH_CAME.format(month=months.name(months.this_month()))
+            self.say(words, offer=(SEE_MONTH, self.open_month))
+
+    def open_month(self):
+        self.open_map(view="goals")
 
     def open_shelf(self):
         self.open_map(view="shelf")
@@ -688,6 +707,7 @@ class Elephant(QWidget):
     def notice_changes(self):
         """You changed something on the map, so the list and his memory should agree."""
         self.answers["goals"] = [goal["name"] for goal in goals.big_goals()]
+        self.answers["habits"] = about_you.read().get("habits") or []
         self.refresh_list()
 
     def refresh_list(self):

@@ -6,6 +6,7 @@ import diary
 import safe_file
 
 FILE = diary.FOLDER / "habits.json"
+MOST = 8  # more than this is a second job
 DAY_ENDS = 3  # at 3 AM, so a late night still counts for the day before
 
 
@@ -51,3 +52,27 @@ def last_seven_days():
         total = max(len(all_habits), len(done))
         week.append({"day": day, "done": done, "total": total})
     return week
+
+
+def this_week(monday):
+    """What you did on each day from Monday to Sunday. None for days still to come."""
+    book = safe_file.read(FILE)
+    days = [date.fromisoformat(monday) + timedelta(days=n) for n in range(7)]
+    return [
+        safe_file.list_in(page_for(book, day.isoformat()), "done")
+        if day.isoformat() <= today()
+        else None
+        for day in days
+    ]
+
+
+def rename(old, new):
+    """Better words for a habit. Its ticks keep up."""
+    book = safe_file.read(FILE)
+    for page in book.values():
+        if isinstance(page, dict):
+            for part in ("habits", "done"):
+                names = safe_file.list_in(page, part)
+                names = [new if name == old else name for name in names]
+                page[part] = list(dict.fromkeys(names))  # no name twice
+    safe_file.write(FILE, book)
