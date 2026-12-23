@@ -205,7 +205,9 @@ class CalendarPages:
                 ("< month before", lambda: self.move_to_month(months.before(month)))
             )
         if months.after(month) in months.next_twelve():
-            buttons.append(("month after >", lambda: self.move_to_month(months.after(month))))
+            buttons.append(
+                ("month after >", lambda: self.move_to_month(months.after(month)))
+            )
         buttons.append(("Put away", lambda: self.put_away(goal["id"], "month")))
         self.add_buttons(*buttons)
 
