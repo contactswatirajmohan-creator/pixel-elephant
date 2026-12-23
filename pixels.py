@@ -1,5 +1,6 @@
 """Draws the elephant and its paper, wherever they are needed."""
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 
 from elephant_art import COLOURS, FRAMES
@@ -8,6 +9,14 @@ PIXEL = 2  # how big one chunky pixel is on the paper
 PAPER = QColor("#fdf8ec")
 INK = QColor("#3e3c4e")
 LINK = QColor("#a06a00")
+
+
+def wrap_for(text, letters, width):
+    """Start new lines between words. Only split a word if it is too long to fit."""
+    longest = max((letters.horizontalAdvance(word) for word in text.split()), default=0)
+    if longest > width:
+        return Qt.TextFlag.TextWrapAnywhere
+    return Qt.TextFlag.TextWordWrap
 
 
 def draw_elephant(painter, frame, scale, mirrored=False):

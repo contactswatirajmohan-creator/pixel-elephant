@@ -12,6 +12,12 @@ LINES = {
         "Fine. But I'm not going to pretend I was asked.",
         "Is this about the folder? I barely leaned on it.",
     ],
+    "tapped": [
+        "Yes? I'm listening. I have the equipment for it.",
+        "You tapped. I felt it. We both know it happened.",
+        "If that was a hello, hello. If it was an accident, still hello.",
+        "Tap twice and I'll get the list out. I like getting the list out.",
+    ],
     "woken up": [
         "I was resting my eyes. There's a difference, and you know it.",
         "I was in the middle of a dream. There was soup. Now there's no soup.",
@@ -73,6 +79,71 @@ MEETING = {
     "less of: skipped": "Nothing to confess. Interesting. I'm writing down 'interesting'.",
     "goodbye": "That's us introduced. It all stays on this Mac. To change any of it, right click me.",
 }
+
+# What it says at the top of your habit list.
+LIST_OPENS = {
+    "none yet": [
+        "Here we are. Nothing ticked. A clean sheet. I love a clean sheet.",
+        "The list. No pressure. The list doesn't know what time it is.",
+        "Pick an easy one first. That's not cheating. That's strategy.",
+    ],
+    "some": [
+        "Back again. Good. The list was asking about you.",
+        "Look at that. Some of these are done. By you. In real life.",
+        "Go on, then. What did you do? Leave nothing out.",
+    ],
+    "all": [
+        "It's all done. You've only come back to look at it. I do that too.",
+        "Nothing left to tick. We could just stand here and be proud.",
+    ],
+    "no habits": [
+        "This is a list with nothing on it. Technically, that's just paper.",
+    ],
+}
+
+# When you tick a habit. If the habit contains the word on the left, it uses
+# those lines. Otherwise it uses "anything".
+TICKED = {
+    "water": [
+        "Water. Look at you. Practically a houseplant.",
+        "Good. I drink forty gallons a day and nobody claps. But good.",
+        "Hydrated. You can already see it in the typing.",
+    ],
+    "exercise": [
+        "You exercised? On purpose? With nobody chasing you?",
+        "Good. I did a lap of the desktop in solidarity. A short lap.",
+        "Look at you, using the legs. That's what they're for.",
+    ],
+    "meal": [
+        "A proper meal. Did you sit down for it? Don't tell me. Let me have this.",
+        "Something green was involved. I can tell. I'm very moved.",
+        "Good. A handful of crackers over the sink is not a meal. This was a meal.",
+    ],
+    "kind": [
+        "Someone's day got better, and they'll never know I was in on it.",
+        "Kindness. No witnesses, no paperwork. That's the real kind.",
+        "That was nice of you. I'm not going to make a speech. I had one ready.",
+    ],
+    "anything": [
+        "Done. You said you would, and then you did. Do you know how rare that is?",
+        "Ticked. I heard the pen. There's no pen. I heard it.",
+        "Good. I'd have put it off until Thursday.",
+        "That's one more than none. I've done the maths twice.",
+        "Lovely. I'm nodding. You can't see it, but it's a big nod.",
+    ],
+}
+
+UNTICKED = [
+    "Unticked. We'll say no more about it.",
+    "An honest correction. I respect that more than the tick.",
+    "Gone. It never happened. I've already forgotten which one.",
+]
+
+ALL_DONE = [
+    "That's all of them. ALL of them. I'd throw my hat in the air. Get me a hat.",
+    "The whole list! I'm telling the magpies. They won't be happy for you. I am.",
+    "Everything. Done. I did a little hop. If anyone asks, it was a big hop.",
+]
 
 # Every few remarks, it says something about you instead.
 # A line is only used if you gave that answer.

@@ -5,12 +5,12 @@ from PySide6.QtGui import QDesktopServices, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 from mac_desktop import bring_to_front, send_to_desktop
-from pixels import INK, LINK, PAPER, PIXEL, draw_paper
+from pixels import INK, LINK, PAPER, PIXEL, draw_paper, wrap_for
 
 PADDING = 12
 TEXT_WIDTH = 230
 TAIL = 8  # the little pointer towards the elephant
-WRAP = Qt.TextFlag.TextWordWrap | Qt.TextFlag.TextWrapAnywhere  # splits long words
+LINK_WRAP = Qt.TextFlag.TextWordWrap
 
 WIKIPEDIA = "https://en.wikipedia.org/w/index.php?search="
 
@@ -39,10 +39,11 @@ class Bubble(QWidget):
 
         words = QFontMetrics(self.font())
         space = QRect(0, 0, TEXT_WIDTH, 1000)
-        self.text_box = words.boundingRect(space, WRAP, text)
+        self.wrap = wrap_for(text, words, TEXT_WIDTH)
+        self.text_box = words.boundingRect(space, self.wrap, text)
         self.link_box = QRect()
         if look_up:
-            self.link_box = words.boundingRect(space, WRAP, self.link_text())
+            self.link_box = words.boundingRect(space, LINK_WRAP, self.link_text())
         gap = 8 if look_up else 0
         height = self.text_box.height() + gap + self.link_box.height()
         width = max(self.text_box.width(), self.link_box.width())
@@ -102,11 +103,11 @@ class Bubble(QWidget):
 
         box = QRect(PADDING, top + PADDING, TEXT_WIDTH, self.text_box.height())
         painter.setPen(INK)
-        painter.drawText(box, WRAP, self.text)
+        painter.drawText(box, self.wrap, self.text)
         if self.look_up:
             box = QRect(PADDING, box.bottom() + 9, TEXT_WIDTH, self.link_box.height())
             painter.setPen(LINK)
-            painter.drawText(box, WRAP, self.link_text())
+            painter.drawText(box, LINK_WRAP, self.link_text())
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:

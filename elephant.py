@@ -9,11 +9,25 @@ from PySide6.QtWidgets import QApplication, QMenu, QWidget
 import about_you
 import diary
 import doorbell
+import habits
 import login
 import safe_file
 from bubble import Bubble
 from deck import Deck
-from lines import ABOUT_YOU, AWAY, BOOKS, FACTS, FIRST_MEETING, FOUND, LINES
+from habit_list import HabitList
+from lines import (
+    ABOUT_YOU,
+    ALL_DONE,
+    AWAY,
+    BOOKS,
+    FACTS,
+    FIRST_MEETING,
+    FOUND,
+    LINES,
+    LIST_OPENS,
+    TICKED,
+    UNTICKED,
+)
 from mac_desktop import (
     bring_to_front,
     hide_dock_icon,
@@ -88,6 +102,9 @@ AWAY_AFTER = 10  # a gap longer than this many minutes means you were away
 # When you click "Find my elephant"
 VISIT = 10_000  # how long it stays in front of your windows (1000 is one second)
 
+# Three happy hops when every habit is ticked: how high it is at each moment
+HOPS = [4, 8, 10, 8, 4, 0] * 3
+
 RIGHT = 1
 LEFT = -1
 
@@ -104,6 +121,9 @@ class Elephant(QWidget):
         self.steps_left = 0
         self.home_x = None  # the middle of its patch
         self.grab_point = None
+        self.picked_up = False
+        self.height_now = 0  # how far off the ground it is, in the middle of a hop
+        self.hops_left = []
         self.in_front = False
         self.setFixedSize(GRID * SCALE, GRID * SCALE)
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
@@ -124,6 +144,21 @@ class Elephant(QWidget):
         self.answers = about_you.read()
         self.last_words = None
         self.bubble = Bubble()
+
+        self.list_lines = {when: Deck(lines) for when, lines in LIST_OPENS.items()}
+        self.tick_lines = {word: Deck(lines) for word, lines in TICKED.items()}
+        self.untick_lines = Deck(UNTICKED)
+        self.all_done_lines = Deck(ALL_DONE)
+        self.habit_list = HabitList()
+        self.habit_list.picked.connect(self.tick_habit)
+        self.habit_list.asked_for_habits.connect(self.meet)
+        self.habit_list.closed.connect(self.finish_list)
+
+        self.tap_timer = QTimer(self)  # waits to see if a second tap is coming
+        self.tap_timer.setSingleShot(True)
+        self.tap_timer.timeout.connect(self.answer_tap)
+        self.hop_timer = QTimer(self)
+        self.hop_timer.timeout.connect(self.hop)
 
         self.remark_timer = QTimer(self)
         self.remark_timer.setSingleShot(True)
@@ -170,7 +205,7 @@ class Elephant(QWidget):
             {
                 "first met": self.first_met,
                 "last entry": self.last_entry,
-                "spot": [self.x(), self.y()],
+                "spot": [self.x(), self.y() + self.height_now],
                 "facts told": self.facts.names_seen(),
                 "books told": self.books.names_seen(),
                 "times told": self.times_told,
@@ -181,6 +216,8 @@ class Elephant(QWidget):
     def every_minute(self):
         if not someone_is_here():
             return  # no entries while you're away, so the gap shows how long
+        if self.habit_list.isVisible() and self.list_day != habits.today():
+            self.open_list()  # it is past midnight: a fresh list
         away = diary.minutes_since(self.last_entry)
         self.write_diary()
         if away is not None and away >= AWAY_AFTER:
@@ -223,16 +260,23 @@ class Elephant(QWidget):
             self.move(middle - self.rect().center())
             self.home_x = self.x()
 
-        self.in_front = True
-        bring_to_front(self)
+        self.step_forward()
+        if self.habit_list.isVisible():
+            bring_to_front(self.habit_list)
+            return
         self.change_mood("standing")
         if not self.greet():
             self.say(self.found_lines.draw())
+
+    def step_forward(self):
+        self.in_front = True
+        bring_to_front(self)
         self.visit_timer.start(VISIT)
 
     def go_back(self):
-        """Return behind the windows, once it has finished talking."""
-        if self.grab_point is not None or self.bubble.isVisible():
+        """Return behind the windows, once you have finished with it."""
+        talking = self.bubble.isVisible() or self.habit_list.isVisible()
+        if self.grab_point is not None or talking:
             self.visit_timer.start(1000)
             return
         self.in_front = False
@@ -242,6 +286,7 @@ class Elephant(QWidget):
 
     def meet(self):
         """Open the introductions, or bring them forward if they are open."""
+        self.habit_list.close()
         if self.meeting is None:
             self.meeting = Meeting()
             self.meeting.finished.connect(self.finish_meeting)
@@ -254,9 +299,75 @@ class Elephant(QWidget):
         self.meeting = None
         self.answers = about_you.read()
 
+    # --- Your habits ---
+
+    def open_list(self):
+        """Get today's list out, and sit beside it."""
+        self.bubble.hide()
+        self.list_day = habits.today()
+        all_habits = self.answers.get("habits") or []
+        done = habits.done_on(self.list_day)
+        ticked = [habit for habit in all_habits if habit in done]
+        if not all_habits:
+            when = "no habits"
+        elif not ticked:
+            when = "none yet"
+        elif len(ticked) < len(all_habits):
+            when = "some"
+        else:
+            when = "all"
+        self.habit_list.fill(self.list_lines[when].draw(), all_habits, done)
+        self.step_forward()
+        self.habit_list.open_beside(self)
+        self.change_mood("sitting")
+
+    def tick_habit(self, habit):
+        if self.list_day != habits.today():
+            self.open_list()  # midnight has just passed, so show the new day first
+            return
+        all_habits = self.answers.get("habits") or []
+        if not habits.tick(habit, all_habits):
+            words = self.untick_lines.draw()
+        elif set(all_habits) <= set(habits.done_on(self.list_day)):
+            words = self.all_done_lines.draw()
+            self.start_hopping()
+        else:
+            words = self.line_for(habit)
+        done = habits.done_on(self.list_day)
+        self.habit_list.fill(words, all_habits, done)
+        self.habit_list.stay_beside(self)
+
+    def line_for(self, habit):
+        for word, deck in self.tick_lines.items():
+            if word in habit.lower():
+                return deck.draw()
+        return self.tick_lines["anything"].draw()
+
+    def finish_list(self):
+        if not self.picked_up:
+            self.change_mood("standing")
+
+    def start_hopping(self):
+        self.stop_hopping()
+        self.hops_left = list(HOPS)
+        self.hop_timer.start(45)
+
+    def hop(self):
+        height = self.hops_left.pop(0) if self.hops_left else 0
+        self.move(self.x(), self.y() + self.height_now - height)
+        self.height_now = height
+        if not self.hops_left:
+            self.hop_timer.stop()
+
+    def stop_hopping(self):
+        self.hops_left = []
+        self.hop()
+
     # --- What it does next ---
 
     def change_mood(self, mood):
+        if mood in ("walking", "napping") and self.habit_list.isVisible():
+            mood = "sitting"  # it stays beside the list while you use it
         self.mood = mood
         if mood == "walking":
             self.start_stroll()
@@ -322,6 +433,8 @@ class Elephant(QWidget):
     # --- Talking ---
 
     def say(self, text, look_up=None):
+        if self.habit_list.isVisible():
+            self.habit_list.close()  # one piece of paper at a time
         self.last_words = (text, look_up)
         self.bubble.say(self, text, look_up)
 
@@ -330,6 +443,7 @@ class Elephant(QWidget):
             self.mood in ("napping", "carried")
             or self.bubble.isVisible()
             or self.meeting is not None
+            or self.habit_list.isVisible()
         )
 
     def make_remark(self):
@@ -391,30 +505,71 @@ class Elephant(QWidget):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
+            self.stop_hopping()
             self.grab_point = event.position().toPoint()
-            moment = "woken up" if self.mood == "napping" else "picked up"
-            self.change_mood("carried")
-            self.say(self.lines[moment].draw())
 
     def mouseMoveEvent(self, event):
-        if self.grab_point is not None:
-            self.move(event.globalPosition().toPoint() - self.grab_point)
+        if self.grab_point is None:
+            return
+        if not self.picked_up:
+            moved = event.position().toPoint() - self.grab_point
+            if moved.manhattanLength() < QApplication.startDragDistance():
+                return  # only a wobble, so this may still be a tap
+            self.pick_up()
+        self.move(event.globalPosition().toPoint() - self.grab_point)
+
+    def pick_up(self):
+        self.picked_up = True
+        self.tap_timer.stop()
+        moment = "woken up" if self.mood == "napping" else "picked up"
+        self.change_mood("carried")
+        if not self.habit_list.isVisible():
+            self.say(self.lines[moment].draw())
 
     def mouseReleaseEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton or self.grab_point is None:
+            return
+        self.grab_point = None
+        if self.picked_up:
+            self.put_down()
+        else:
+            self.tap_timer.start(QApplication.doubleClickInterval())
+
+    def put_down(self):
+        self.picked_up = False
+        self.home_x = self.x()  # wherever you put it is its new patch
+        self.write_diary()
+        if self.habit_list.isVisible():
+            self.change_mood("sitting")
+            return
+        self.change_mood("standing")
+        if not self.bubble.isVisible():  # let it finish its last sentence
+            self.say(self.lines["put down"].draw())
+
+    def answer_tap(self):
+        if self.habit_list.isVisible():
+            return
+        moment = "woken up" if self.mood == "napping" else "tapped"
+        self.change_mood("standing")
+        self.say(self.lines[moment].draw())
+
+    def mouseDoubleClickEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
-            self.grab_point = None
-            self.home_x = self.x()  # wherever you put it is its new patch
-            self.change_mood("standing")
-            self.write_diary()
-            if not self.bubble.isVisible():  # let it finish its last sentence
-                self.say(self.lines["put down"].draw())
+            self.tap_timer.stop()
+            if self.habit_list.isVisible():
+                self.habit_list.close()
+            else:
+                self.open_list()
 
     def moveEvent(self, event):
         if self.bubble.isVisible():
             self.bubble.stay_near(self)
+        if self.picked_up:
+            self.habit_list.stay_beside(self)
 
     def contextMenuEvent(self, event):
         menu = QMenu(self)
+        menu.addAction("Today's habits", self.open_list)
         menu.addAction("Tell me something", self.tell_me_something)
         if self.last_words:
             menu.addAction("Say that again", self.say_that_again)
