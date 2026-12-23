@@ -45,7 +45,7 @@ class ProgressPages:
             (
                 f"{name}'s goals",
                 goals.count(self.goals),
-                "none yet",
+                "no steps yet" if self.goals else "none yet",
                 self.opens("goals"),
             ),
             (

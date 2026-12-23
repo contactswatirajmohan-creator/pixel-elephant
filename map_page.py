@@ -42,6 +42,7 @@ KINDS = {
     "finished": "HE'S READ IT",
     "given": "YOU GAVE ME THIS",
     "gift": "A GIFT FOR YOU",
+    "no gifts": "THE GIFT SHELF",
     "look back": "LOOKING BACK",
     "world": "HIS WORLD",
     "card": "A POSTCARD",

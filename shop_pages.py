@@ -255,7 +255,7 @@ class ShopPages(BookPages):
         if not presents:
             text = "Nothing here yet. There's one for you at the end of every week. "
             text += "Whatever you buy for him in the shops turns up here too."
-            self.show_page({"kind": "help", "title": "Gifts", "text": text}, False)
+            self.show_page({"kind": "no gifts", "title": "Gifts", "text": text}, False)
             return
         self.present = max(0, min(number, len(presents) - 1))
         who, what, note = presents[self.present]
