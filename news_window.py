@@ -1,4 +1,7 @@
-"""The morning paper: ten headlines on one page, and then it stops."""
+"""The morning paper: ten headlines on one page, and then it stops.
+
+The pages of other days are behind it. They don't change any more.
+"""
 
 from datetime import date
 
@@ -81,8 +84,10 @@ class NewsWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.grab_point = None
+        self.day = habits.today()  # whose page this is
+        self.is_newest = True  # or are you reading an older one?
         self.lines = {when: Deck(lines) for when, lines in NEWS.items()}
-        self.setWindowTitle("Today's news")
+        self.setWindowTitle("The news")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setStyleSheet(STYLE)
@@ -123,16 +128,30 @@ class NewsWindow(QWidget):
         self.credit.setStyleSheet("color: #a06a00;")
         self.credit.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(news.HOME)))
 
+        self.before = QPushButton("< day before")
+        self.after = QPushButton("day after >")
+        for button, by in ((self.before, -1), (self.after, 1)):
+            button.setObjectName("tab")
+            button.clicked.connect(lambda _, by=by: self.leaf(by))
+        below = QHBoxLayout()
+        below.addWidget(self.credit)
+        below.addStretch()
+        below.addWidget(self.before)
+        below.addSpacing(6)
+        below.addWidget(self.after)
+
         everything = QVBoxLayout(self)
         everything.setContentsMargins(MARGIN, 10, MARGIN, 14)
         everything.setSpacing(8)
         everything.addLayout(top)
         everything.addWidget(self.page)
         everything.addWidget(self.again, alignment=Qt.AlignmentFlag.AlignLeft)
-        everything.addWidget(self.credit, alignment=Qt.AlignmentFlag.AlignLeft)
+        everything.addLayout(below)
         self.setFixedWidth(2 * COLUMN + BETWEEN + 2 * MARGIN)
 
-    def appear(self, is_fetching):
+    def appear(self, is_fetching, day=None):
+        self.day = day or habits.today()
+        self.is_newest = day is None
         self.fill(is_fetching)
         self.show()
         self.to_the_middle()
@@ -144,14 +163,14 @@ class NewsWindow(QWidget):
         asked.emit()
 
     def fill(self, is_fetching=False):
-        """Put today's stories on the page, five in each column."""
+        """Put the day's stories on the page, five in each column."""
         for column in self.columns:
             while column.count():
                 old = column.takeAt(0).widget()
                 if old is not None:
                     old.hide()
                     old.deleteLater()
-        stories = news.todays()
+        stories = news.stories_of(self.day)
         half = (len(stories) + 1) // 2
         for number, story in enumerate(stories, start=1):
             column = self.columns[0] if number <= half else self.columns[1]
@@ -161,9 +180,14 @@ class NewsWindow(QWidget):
         for column in self.columns:
             column.addStretch()
 
-        today = date.fromisoformat(habits.today())
-        self.title.setText(f"THE NEWS, {today.day} {today.strftime('%B').upper()}")
+        when = date.fromisoformat(self.day)
+        self.title.setText(f"THE NEWS, {when.day} {when.strftime('%B').upper()}")
         when = "here" if stories else "fetching" if is_fetching else "nothing"
+        if self.day != habits.today():
+            when = "old"
+        days = news.days()
+        self.before.setEnabled(self.day > days[0])
+        self.after.setEnabled(self.day < days[-1])
         self.words.setText(self.lines[when].draw())
         self.page.setVisible(bool(stories))
         self.credit.setVisible(bool(stories))
@@ -171,6 +195,26 @@ class NewsWindow(QWidget):
         self.layout().activate()
         self.setFixedHeight(self.layout().totalHeightForWidth(self.width()))
         self.update()
+
+    def leaf(self, by):
+        """The day before or after this one. Days without a page are skipped."""
+        days = news.days()
+        behind = [day for day in days if day < self.day]
+        ahead = [day for day in days if day > self.day]
+        if by < 0 and behind:
+            self.day = behind[-1]
+        elif by > 0 and ahead:
+            self.day = ahead[0]
+        self.is_newest = self.day == habits.today()
+        self.fill()
+        self.to_the_middle()
+
+    def catch_up(self):
+        """Today's paper has just come. If you're reading an older one, carry on."""
+        if self.is_newest:
+            self.day = habits.today()
+        self.fill()
+        self.to_the_middle()
 
     def to_the_middle(self):
         screen = self.screen().availableGeometry()

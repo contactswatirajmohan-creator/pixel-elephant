@@ -202,7 +202,9 @@ SECTIONS = [
         "The news",
         "Ten headlines from the BBC, once a day, each with a line about it. Then it "
         "stops. There's no more to scroll. That's my favourite thing about it.\n\n"
-        "Click a headline to read the whole story in your browser.",
+        "Click a headline to read the whole story in your browser.\n\n"
+        "I keep every page. \"< day before\" takes you back, or open that day on the Day "
+        "page.",
     ),
     (
         "Sit with me",

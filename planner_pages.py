@@ -10,6 +10,7 @@ import about_you
 import goals
 import habits
 import look_back
+import news
 import week
 import world
 from calendar_pages import tick_icon
@@ -206,6 +207,8 @@ class PlannerPages:
         buttons = [("Change or put away", lambda: self.look_at("habits"))]
         if day <= today:
             buttons.append(("The whole day >", lambda: self.open_day(day)))
+        if day < today and day in news.days():
+            buttons.append(("Its news >", lambda: self.asked_for_old_news.emit(day)))
         self.add_buttons(*buttons)
 
     def daily_row(self, name, is_done):

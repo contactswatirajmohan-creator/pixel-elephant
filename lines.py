@@ -515,6 +515,10 @@ NEWS = {
         "You don't have to carry all of it. You only have to know about it.",
         "I read them all. I have follow-up questions. I'll wait.",
     ],
+    "old": [
+        "I keep every page. You never know when you'll need a Tuesday.",
+        "This is how the world looked that day. I've kept it flat, under the rug.",
+    ],
     "fetching": ["I've gone to get it. Stand there. Look casual."],
     "nothing": [
         "The news didn't come. It might be the internet. It wasn't me.",

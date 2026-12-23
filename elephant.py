@@ -852,6 +852,7 @@ class Elephant(QWidget):
             self.map.ticked_habit.connect(self.tick_habit_on_map)
             self.map.ticked_late.connect(self.tick_habit_late)
             self.map.asked_for_news.connect(self.open_news)
+            self.map.asked_for_old_news.connect(self.open_old_news)
         self.map.appear(take_keyboard, view)
         known = "weeks,luck,buttons,big goals,letters,calendar,shops,"
         known += "looking back,his world,his house,progress"
@@ -997,7 +998,7 @@ class Elephant(QWidget):
             news.mark_as_announced()
             self.visit(self.news_lines.draw(), (READ_NEWS, self.open_news))
 
-    def open_news(self):
+    def fetch_news_window(self):
         if self.habit_list.isVisible():
             self.habit_list.close()
         if self.news_window is None:
@@ -1005,6 +1006,14 @@ class Elephant(QWidget):
             self.news_window.asked_again.connect(self.open_news)
             self.news_window.asked_for_map.connect(self.open_map)
             self.news_window.asked_for_list.connect(self.open_list)
+
+    def open_old_news(self, day):
+        """The page he kept for an earlier day. Nothing is fetched."""
+        self.fetch_news_window()
+        self.news_window.appear(is_fetching=False, day=day)
+
+    def open_news(self):
+        self.fetch_news_window()
         if news.todays():
             news.mark_as_announced()  # you found it before he could tell you
         else:
@@ -1013,8 +1022,7 @@ class Elephant(QWidget):
 
     def refresh_news(self):
         if self.news_window is not None and self.news_window.isVisible():
-            self.news_window.fill()
-            self.news_window.to_the_middle()
+            self.news_window.catch_up()
             if news.todays():
                 news.mark_as_announced()
 

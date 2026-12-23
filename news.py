@@ -1,6 +1,7 @@
-"""Fetches ten world headlines a day from BBC News, and keeps them until tomorrow."""
+"""Fetches ten world headlines a day from BBC News, and keeps every day's page."""
 
 import xml.etree.ElementTree as ET
+from datetime import date
 from html import unescape
 
 from PySide6.QtCore import QObject, QUrl, Signal
@@ -18,6 +19,7 @@ SITES = ("bbc.co.uk", "bbc.com")  # the only places a headline may take you
 NOT_FOR_READING = ("/videos/", "/av/", "/sounds/", "/iplayer/")
 
 FILE = diary.FOLDER / "news.json"
+OLD = diary.FOLDER / "old-news"  # a small file for each day that has gone by
 HOW_MANY = 10
 LONGEST = 220  # letters in a summary, before it gets cut short
 TOO_BIG = 2_000_000  # letters in the whole feed. The real one is far smaller.
@@ -30,6 +32,10 @@ def todays():
     notes = safe_file.read(FILE)
     if notes.get("day") != habits.today():
         return []
+    return whole_ones(notes)
+
+
+def whole_ones(notes):
     return [s for s in safe_file.list_in(notes, "stories") if is_whole(s)]
 
 
@@ -38,8 +44,39 @@ def is_whole(story):
     return isinstance(story, dict) and all(isinstance(story.get(p), str) for p in parts)
 
 
+def is_day(text):
+    try:
+        return date.fromisoformat(text).isoformat() == text
+    except (TypeError, ValueError):
+        return False
+
+
 def keep(stories):
+    """Today's page. The one that was there goes to the old news first."""
+    notes = safe_file.read(FILE)
+    day = notes.get("day")
+    if is_day(day) and day != habits.today() and whole_ones(notes):
+        safe_file.write(OLD / f"{day}.json", {"day": day, "stories": whole_ones(notes)})
     safe_file.write(FILE, {"day": habits.today(), "stories": stories})
+
+
+def stories_of(day):
+    """The headlines of any day that he kept. Only that day's file is opened."""
+    if day == habits.today():
+        return todays()
+    notes = safe_file.read(FILE)  # last night's page may still be there
+    if notes.get("day") != day:
+        notes = safe_file.read(OLD / f"{day}.json") if is_day(day) else {}
+    return whole_ones(notes)
+
+
+def days():
+    """Every day that has a page, oldest first. Today is always one of them."""
+    found = {file.stem for file in OLD.glob("*.json") if is_day(file.stem)}
+    last = safe_file.read(FILE).get("day")
+    if is_day(last):
+        found.add(last)
+    return sorted({day for day in found if day < habits.today()} | {habits.today()})
 
 
 def was_announced():

@@ -256,6 +256,7 @@ class MapWindow(
     ticked_habit = Signal(str)
     ticked_late = Signal(str)  # one that you did yesterday
     asked_for_news = Signal()
+    asked_for_old_news = Signal(str)  # which day
 
     def __init__(self):
         super().__init__()
@@ -401,7 +402,7 @@ class MapWindow(
         turning.addWidget(self.later)
         right = QVBoxLayout()
         right.setSpacing(2)
-        self.other = QWidget()  # on the Today page, your habits are here instead
+        self.other = QWidget()  # on the Day page, your habits are here instead
         self.other_rows = QVBoxLayout(self.other)
         self.other_rows.setContentsMargins(0, 0, 0, 0)
         self.other_rows.setSpacing(0)
