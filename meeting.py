@@ -48,7 +48,7 @@ QPushButton { border: none; padding: 7px 10px; }
 QPushButton:hover { color: #a06a00; }
 QPushButton:disabled { color: #b9b6ae; }
 QPushButton#tab {
-    background: #f6ecd0; border: 2px solid #3e3c4e; padding: 6px 10px;
+    background: #f6ecd0; border: 2px solid #3e3c4e; padding: 6px 8px;
 }
 QPushButton#tab:hover { background: #ffd968; color: #3e3c4e; }
 QPushButton#tab:checked, QPushButton#tab[yellow="true"] { background: #f6c844; }
