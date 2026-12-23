@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QWidget
 import about_you
 import habits
 import look_back
+import month_art
 import month_sets
 import months
 from calendar_pages import DAY_FONT, LETTERS, HabitWeek
@@ -19,7 +20,7 @@ from month_sets import fact_for, in_words, legend_pages
 from pixels import INK, LINK
 
 SCALE = 2
-PICTURE = month_sets.WIDE * SCALE  # how wide one day's picture is
+PICTURE = month_art.WIDE * SCALE  # how wide one day's picture is
 START = 62  # where Monday begins, after the date
 COLUMN = 33  # how wide each day is
 END = START + 7 * COLUMN

@@ -19,7 +19,8 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Keeps a luck log: good things that happened, next to the doors you'd opened before them
 - Has a life of his own, with a new episode most days
 - Fetches ten world headlines from BBC News once a day, and then stops
-- Shows every day as a star that grows into a planet, and into a black hole when you do it all
+- Shows every day as a picture that evolves as you tick. Each month has its own story: computers,
+  elephants, flight, light, a star that turns into a black hole, and seven more
 - Lets you look back at any day, week or month, with the time you did things
 - Sets off fireworks when you finish today's tasks, and sends you a postcard
 - Has a world with eight places. Good habits and finished days earn the lanterns that open them
@@ -60,7 +61,8 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `look_back.py`: adds up a week or a month
 - `look_pages.py`: the pages for looking back
 - `month_sets.py`: every month has its own pictures, and this picks the right ones
-- `set_stars.py`, `set_planets.py`: the pictures, real names and true facts
+- `month_art.py`: the colours that they share, and how they're cut out
+- `set_computers.py` and the other `set_` files: the pictures, real names and true facts
 - `day_pages.py`: the page for one single day
 - `timeline.py`: notes the time you did things, and how long you sat together
 - `world.py`: the rules for lanterns, places and postcards (change `NEEDS` to change how many)

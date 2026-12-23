@@ -10,7 +10,8 @@ from company import LENGTHS
 from dares import COLOURS
 from mac_desktop import bring_to_front, invite_typing
 from meeting import STYLE
-from month_sets import WIDE, draw_picture
+from month_art import WIDE
+from month_sets import draw_picture
 from pixels import INK, LINK, PIXEL, draw_door, draw_paper, wrap_for
 from scrolling import scroll
 
