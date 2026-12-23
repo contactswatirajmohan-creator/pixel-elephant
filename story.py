@@ -779,8 +779,276 @@ FAR_LETTERS = [
     ),
 ]
 
+# --- Chapter four, the last ---
+
+LAST_SCENES = [
+    (
+        "A simple sum",
+        "The lady on platform seven cut me a piece of cake. It was thirty years old, "
+        "and it was perfect. Nothing goes stale in a place where it's always five "
+        "past.\n\n"
+        "\"The train needs a day that somebody loved,\" said Odette. \"Then it can "
+        "take everybody home.\"\n\n"
+        "\"I've got one,\" I said.\n\n"
+        "\"And then you won't have it,\" she said. \"It won't be in your head any "
+        "more. The rain. The soup. Me.\"\n\n"
+        "I'm an elephant. Remembering is the one thing I'm known for. I had a second "
+        "piece of cake.",
+    ),
+    (
+        "Just five more minutes",
+        "I said that I needed five minutes to think. Everybody went quiet, and I heard "
+        "what I'd said.\n\n"
+        "So I didn't sit down. I walked to the end of the platform and back, like a "
+        "person with a plan.\n\n"
+        "It's a strange thing, to be asked for the best day you've got. If it had been "
+        "a Monday, I'd have handed it over with a biscuit.\n\n"
+        "\"You don't have to,\" said Odette, when I got back.\n\n"
+        "\"I know,\" I said. \"That's what makes it difficult.\"",
+    ),
+    (
+        "Eight votes",
+        "Madame Ink put it to her arms. Seven of them voted no. They were very well "
+        "argued.\n\n"
+        "The eighth put up its hand, in its little hat. It pointed at the train.\n\n"
+        "\"The one that's always wrong,\" I said.\n\n"
+        "She didn't answer for a while. \"It said to look behind you,\" she said. \"It "
+        "said to look at the Moon. I have been keeping a list.\" She turned it round "
+        "to show me.\n\n"
+        "\"It has never been wrong once,\" said Madame Ink. \"I didn't like what it "
+        "said.\"",
+    ),
+    (
+        "I can describe him now",
+        "He was on the bench outside the Bureau, where I'd met him. Medium height. "
+        "Kind eyes. A small ink stain on his right cuff.\n\n"
+        "\"Mr Lull,\" I said. \"She's still there.\"\n\n"
+        "He didn't ask who. \"It's been thirty years,\" he said. \"She'll have gone "
+        "home.\"\n\n"
+        "\"She's got a cake,\" I said. \"She thinks that you're five minutes late. She "
+        "thinks it's the train.\"\n\n"
+        "He asked me what time it was. Lots of people have asked me that. I've never "
+        "heard it asked by somebody who wanted to know.",
+    ),
+    (
+        "Price on request",
+        "He wouldn't take it. \"I know what those cost,\" said Mr Lull. "
+        "\"I've got it on a list. A DAY SOMEBODY LOVED. Price on request.\"\n\n"
+        "\"I'm requesting,\" I said.\n\n"
+        "\"You'd lose her.\"\n\n\"I tried keeping her in a cupboard,\" I said. \"It "
+        "didn't suit either of us.\"\n\n"
+        "He looked at his hands. He's taken so many hours from people. I don't think "
+        "that anybody had ever given him one.\n\n"
+        "\"What do I have to do?\" he said.\n\n"
+        "\"Nothing,\" I said. \"You only have to be on it.\"",
+    ),
+    (
+        "Something to post",
+        "On the way back, in the dark part, I stopped in the middle of the wire. I'd "
+        "remembered that I had a letter to write.\n\n"
+        "\"To whom?\" said Captain Zuri. She was holding the pen.\n\n"
+        "\"Me,\" I said. \"Last week. I'm going to be stuck just here, and I won't "
+        "know what to do.\"\n\n"
+        "My knees were shaking, so the writing's terrible. DEAR ME. I told myself "
+        "about the dark. I told myself to whistle. I may have called myself a lump.\n\n"
+        "\"This needed to be there days ago,\" said Zuri.\n\n"
+        "She looked delighted.",
+    ),
+    (
+        "In case I forget",
+        "I'm going to tell you Tuesday, all of it, now, while I've got it.\n\n"
+        "It rained from ten past nine. The soup was leek. The baker's sign was yellow. "
+        "She came over the square with her arms out, not because she needed to, but "
+        "because it's nice. She said, \"You'll catch cold.\" I looked up, and I "
+        "thought: oh, there you are. And I'd never seen her before in my life.\n\n"
+        "That's it. That's the whole thing.\n\n"
+        "You've found every page of this. Nobody else has. So if I ask you who gave me "
+        "the scarf, you'll tell me, won't you?",
+    ),
+    (
+        "Tuesday, please",
+        "The lobster held out a claw. \"Tickets.\"\n\n"
+        "I gave him my Tuesday. I'd thought that it would be heavy. It was warm, and "
+        "about the size of a bun, and it was raining inside.\n\n"
+        "\"Are you sure?\" he said. They have to ask.\n\n"
+        "Nobody took it from me. I'd like that written down somewhere. I didn't lose "
+        "it, and I didn't hide it. I spent it, on purpose, on something I'd picked.\n\n"
+        "He put it in the engine. All along the platform, one after another, the lamps "
+        "came on.",
+    ),
+    (
+        "Six minutes past",
+        "The whistle went. The doors began to close.\n\n"
+        "And a man came down the steps, three at a time, with his tie over his "
+        "shoulder. I've known him for months. I'd never seen him run.\n\n"
+        "He stopped in front of her. He'd had thirty years to think of what to say.\n\n"
+        "\"I'm late,\" said Mr Lull.\n\n"
+        "\"Only a little,\" she said. She'd noticed the ink on his cuff. She moved the "
+        "cake box, so that he could sit down.\n\n"
+        "And over their heads, with a clunk that made everybody jump, the clock moved.",
+    ),
+    (
+        "All change",
+        "The train came up out of the sea, across the harbour, and stopped in the "
+        "square. It was very late. Nobody complained.\n\n"
+        "They got off with their suitcases and looked about. And all over town, people "
+        "opened their doors and said, \"Oh! I was just thinking about you.\"\n\n"
+        "The baker went to his spare hook and took down the oven glove. He'd "
+        "remembered what the hook was for.\n\n"
+        "Mrs Pell had forty-one rooms ready. She counted her guests twice. \"Oh,\" she "
+        "said. \"Is it me? Am I the one who's dead?\"\n\n"
+        "\"We didn't like to say,\" I said.",
+    ),
+    (
+        "One forgetting, elephant size",
+        "So then I sat down to forget her.\n\n"
+        "Odette sat with me. Ignat wept. Bartholomew Thrice was as white as paper. "
+        "\"It's my spell that does that part,\" he said. \"I'm so sorry. It should hit "
+        "you any minute.\"\n\n"
+        "We waited until it got light. I still had the rain. I still had the soup.\n\n"
+        "\"Bartholomew,\" said Madame Ink, \"when do your spells arrive?\"\n\n"
+        "Nobody breathed.\n\n"
+        "It came the next day, right on time for him. I'm told that it was a very nice "
+        "Wednesday. I'm told that I danced. I don't remember a thing about it.",
+    ),
+    (
+        "The rain was real, again",
+        "It's Tuesday. I checked with the baker. It's on his wall.\n\n"
+        "It isn't that Tuesday. That one's gone, and I'd do it again. This is a new "
+        "one. They come round, it turns out, if you leave room for them.\n\n"
+        "It started to rain at ten past nine. I had soup. Over the square, somebody "
+        "was walking home on a wire, as if that were a normal way to walk home.\n\n"
+        "\"You'll catch cold,\" she said.\n\n"
+        "\"I've got a scarf,\" I said. And I looked up.\n\n"
+        "\"I know,\" said Odette. \"It looks better on you.\"\n\n"
+        "THE END",
+    ),
+]
+
+LAST_CLUES = [
+    (
+        "The free sample",
+        "That tiny bottle, ONE SPARE AFTERNOON. I found out whose it was. She's "
+        "Captain Zuri's aunt, and she'd been wondering where it went. She's going to "
+        "use it to do nothing at all. She's looking forward to it.",
+    ),
+    (
+        "Rumour: a lift",
+        "They're saying that the Bureau of Days is getting a lift. Somebody finally "
+        "read the suggestion box. There was only one suggestion in it. It's from "
+        "Ignat, and it says sorry.",
+    ),
+    (
+        "Form 10",
+        "There's a new form at the Bureau: REQUEST TO GIVE AWAY ONE DAY. It's very "
+        "short. It asks if you're sure, and then it asks again, nicely, in smaller "
+        "writing.",
+    ),
+    (
+        "The end of the sentence",
+        "The heron sent the grey book back to me. \"Finish it,\" said the note. So I "
+        "did. \"He can only find her if you go looking on your own.\" It's a good "
+        "sentence. I should have finished it the first time.",
+    ),
+    (
+        "Rumour: the Moon is humming",
+        "It's one note, over and over, a bit flat. The tide keeps coming in to listen. "
+        "The Moon says that it learned it from a visitor, and that it's been told it "
+        "has promise.",
+    ),
+    (
+        "An empty sack",
+        "Captain Zuri has hung her sack on a nail. There's nothing left in it. She's "
+        "looked at it eleven times. She says that she's resting. She's done four laps "
+        "of the harbour while saying it.",
+    ),
+    (
+        "The empty jar",
+        "I found out about the last jar, the one that he kept. There's a label on it "
+        "now, in very small writing. FIVE MINUTES, MINE. SHOULD HAVE BEEN HERS.",
+    ),
+    (
+        "Zib's report",
+        "Tonight's report is two hundred pages long. It's got a drawing of a cake in "
+        "it. \"It is another printing error,\" said Zib. Then Zib said, \"I do not "
+        "mean that. I had a lovely time.\" It's Zib's first one.",
+    ),
+    (
+        "A round of applause",
+        "The voice at the station asked everybody to stand back from the edge. Then it "
+        "said, \"And could you please look at that sea.\" So we did. It's a good "
+        "voice. I hope that somebody tells it.",
+    ),
+    (
+        "Rumour: the Thursday Lobby",
+        "Thursday has been round to everybody's house with a cake. It's lemon. There's "
+        "nothing behind it. I've checked the cake quite thoroughly, and I'll need to "
+        "check it again.",
+    ),
+    (
+        "The puddle",
+        "The puddle in the square has gone. It dried up overnight, all at once, as if "
+        "it had only been waiting to be sure. I was a bit sad. I'd been saying good "
+        "morning to it.",
+    ),
+    (
+        "The baker's new list",
+        "Seven hooks, and seven signs. Tuesday's special is leek soup. He says that "
+        "it's a coincidence. He gave me two spoons.",
+    ),
+]
+
+LAST_LETTERS = [
+    (
+        "To the Bureau of Days",
+        "Dear Sirs,\n\n"
+        "I'm writing to resign. I went out for five minutes, and I'm afraid that I got "
+        "carried away.\n\n"
+        "I've returned what I took. There's a list. Where I couldn't find the owner, "
+        "I've put the hour in a sunny window, and somebody's sure to walk into it.\n\n"
+        "Please give my desk to someone who looks out of the window.\n\n"
+        "Yours faithfully,\n"
+        "A. Lull\n\n"
+        "P.S. I'd like my mug back.",
+    ),
+    (
+        "In case you've forgotten me",
+        "Dear you,\n\n"
+        "If you don't know who this is, don't worry. I've planned for it.\n\n"
+        "My name's Odette. I walk on wires. You're wearing my scarf, and I'm not going "
+        "to ask for it back. You take your tea with too much honey, and you think that "
+        "nobody's noticed.\n\n"
+        "If you've forgotten all of that, I'll come round and tell you. I'm in no "
+        "hurry. I've got a new day every day.\n\n"
+        "Yours, whichever day it is,\n"
+        "Odette",
+    ),
+    (
+        "From the Moon",
+        "DEAR ELEPHANT,\n\n"
+        "THANK YOU FOR COMING. PEOPLE DON'T, MOSTLY.\n\n"
+        "I SAID I'D NEVER SHOW ANYONE THIS SIDE, AND THEN YOU SAT IN MY CHAIR AND "
+        "CRIED ON THE RUG, AND IT WAS FINE.\n\n"
+        "I'VE BOUGHT TWO MORE CUPS.\n\n"
+        "SORRY ABOUT THE CAPITALS. I'M WRITING FROM QUITE FAR AWAY.\n\n"
+        "THE MOON",
+    ),
+    (
+        "The next step",
+        "Dear you,\n\n"
+        "I asked you once how you got all the way up a wire when you're the size of a "
+        "shed. You said, \"I didn't. I only did one step. I did it a lot.\"\n\n"
+        "I've been telling people that. I've been saying that it was mine.\n\n"
+        "You're reading this because you've got somewhere too. I saw. I was above you "
+        "the whole time, and I didn't want to put you off.\n\n"
+        "Look up now and then.\n\n"
+        "Yours,\n"
+        "Odette",
+    ),
+]
+
 PAGES = {
-    **book("scene", SCENES, MORE_SCENES, FAR_SCENES),
-    **book("clue", CLUES, MORE_CLUES, FAR_CLUES),
-    **book("letter", LETTERS, MORE_LETTERS, FAR_LETTERS),
+    **book("scene", SCENES, MORE_SCENES, FAR_SCENES, LAST_SCENES),
+    **book("clue", CLUES, MORE_CLUES, FAR_CLUES, LAST_CLUES),
+    **book("letter", LETTERS, MORE_LETTERS, FAR_LETTERS, LAST_LETTERS),
 }

@@ -359,13 +359,33 @@ SO_FAR = [
         "is still waiting for Mr Lull, with a cake. The train only runs on a day that "
         "somebody loved. I have one.",
     ),
+    (
+        41,
+        "If I give the train my Tuesday, everybody goes home, and I forget it. Seven "
+        "arms said no, and one said yes. I went and found Mr Lull, and told him that "
+        "she was still there.",
+    ),
+    (
+        45,
+        "So I handed it over. Nobody took it. I spent it, on purpose. And Mr Lull ran "
+        "down the steps, thirty years late, and the clock moved.",
+    ),
+    (
+        48,
+        "Everybody came home. And I didn't forget her, because Bartholomew's spells "
+        "are always a day late. I forgot a Wednesday. Tuesdays have started coming "
+        "round again. I look up for all of them.",
+    ),
 ]
 SO_FAR_START = "It's Sunday, so here's the whole story, in order. Sit down. I am."
 SO_FAR_END = (
     "That's everything that we know, you and I. There are {left} pages that we "
     "haven't found."
 )
-SO_FAR_DONE = "That's everything that we know, you and I. For now."
+SO_FAR_DONE = (
+    "And that's all of it. You found every page, and you were there for the good bits. "
+    "I read it every Sunday. It still comes out all right."
+)
 
 # --- What he says first, about what you wrote or answered ---
 

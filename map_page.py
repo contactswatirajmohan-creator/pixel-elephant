@@ -16,7 +16,12 @@ BAR = 22  # how tall one line of a chart is
 NAMES = 176  # and how much room the names in it get
 TYPING = 18  # milliseconds between letters when a new page appears
 
-CHAPTERS = {1: "CHAPTER ONE", 2: "CHAPTER TWO", 3: "CHAPTER THREE"}
+CHAPTERS = {
+    1: "CHAPTER ONE",
+    2: "CHAPTER TWO",
+    3: "CHAPTER THREE",
+    4: "THE LAST CHAPTER",
+}
 KINDS = {
     "clue": "A CLUE",
     "letter": "A LETTER",
