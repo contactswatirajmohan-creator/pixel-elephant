@@ -316,6 +316,21 @@ MAP = {
     "idea today": [
         "It's on today's list, with a door next to it. I've oiled the hinge.",
     ],
+    "letters": [
+        "Post. I love post. It's like a pop-up that waited until you were ready.",
+        "This one's from me. I could've just told you. It's better in an envelope.",
+    ],
+    "write": [
+        "I'll look at the wall while you write. It's a good wall.",
+        "Take your time. I'm not reading over your shoulder. I can't reach.",
+    ],
+    "question": [
+        "No rush. No marks. I only want to know if it's you or me who reads the news.",
+    ],
+    "letter sealed": [
+        "It's sealed. I'll read it tonight, in my coat.",
+        "Got it. I've put it with the others. There's a ribbon.",
+    ],
     "door is open": [
         "You've already opened today's door. Leave some for tomorrow.",
     ],
@@ -422,6 +437,7 @@ NEWS = {
 SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
+NEW_LETTERS = "I've written you a letter. There's a page for them now. It's got a flap."
 NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into months."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
 ON_THE_MOVE = "Can't stop, I'm walking. Ask me again when I've stood still for a bit."
@@ -467,6 +483,13 @@ HE_HAS_NEWS = [
     "I wasn't going to bring it up. I'm bringing it up.",
 ]
 TELL_ME = "Go on, tell me >"
+LETTER_CAME = [
+    "There's a letter for you. I know who it's from. I'm not going to say.",
+    "Post! It's got your name on it. The handwriting's very good.",
+    "I've written to you. I could tell you what's in it, but I've already sealed it.",
+]
+OPEN_LETTER = "Open it >"
+SEE_LETTER = "There's a letter for you >"
 NEW_WEEK = "You can plan your week now. I've made room between the clouds."
 ASK_ABOUT_WEEK = [
     "New week. Nobody's touched it yet. Double click me and we'll plan it.",

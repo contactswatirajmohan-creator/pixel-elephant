@@ -295,5 +295,18 @@ def door_icon(colour):
     return lambda painter: draw_door(painter, colour, True, 2)
 
 
+def envelope_icon(is_his):
+    """Yellow ones are from him, and pale ones are yours."""
+
+    def draw(painter):
+        painter.fillRect(0, 2, 18, 13, INK)
+        painter.fillRect(2, 4, 14, 9, TICKED if is_his else HOVER)
+        for step in range(4):  # the flap, going down to the middle and up again
+            painter.fillRect(2 + 2 * step, 4 + step, 2, 2, INK)
+            painter.fillRect(14 - 2 * step, 4 + step, 2, 2, INK)
+
+    return draw
+
+
 def star_icon(painter):
     draw_thing(painter, STAR, 2)

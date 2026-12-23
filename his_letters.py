@@ -1,0 +1,414 @@
+"""The letters he writes to you. SPOILERS: every one is in here.
+
+The mysteries at the end of each letter are real, and each one was checked. What
+he makes of them is his own business. The rules are in letters.py.
+"""
+
+FIRST = {
+    "title": "Why I'm writing",
+    "text": "I've bought stationery, so there's no going back.\n\n"
+    "I'm going to write to you every day. There are things you can't say in a speech "
+    "bubble. Secrets. Theories. What I think of the snail's curtains. On Sundays "
+    "I'll tell you the whole story so far, in order, because you've earned it and "
+    "I've got notes.\n\n"
+    "You can write back. Three good things about your day, or whatever's on your "
+    "mind. I won't always understand. I'll always keep it.\n\n"
+    "One more thing. I read the news now. I'm going to ask you about it. I'm not "
+    "checking on you. I'm checking on you a little.",
+}
+
+# "look up" is a real thing that you can go and read about
+LETTERS = [
+    {
+        "title": "The Friday that wasn't there",
+        "text": "They'll tell you that a day can't just go missing. I've got one on "
+        "paper.\n\n"
+        "In Samoa, in 2011, Thursday the 29th of December was followed by Saturday "
+        "the 31st. No Friday. The whole country moved to the other side of the date "
+        "line overnight, to keep the same weekend as its neighbours.\n\n"
+        "People were paid for the Friday anyway. That's the detail that keeps me up. "
+        "Somebody in an office had to decide what a day is worth when it doesn't "
+        "come to work.\n\n"
+        "I showed Ignat. He went quiet, and then he said, \"That one had a form.\"",
+        "look up": "Samoa, 30 December 2011",
+    },
+    {
+        "title": "Eleven days at once",
+        "text": "It gets worse. I've found eleven.\n\n"
+        "In 1752, people in Britain went to bed on Wednesday the 2nd of September. "
+        "When they woke up, it was Thursday the 14th. The calendar had drifted away "
+        "from the Sun, and this was how they caught up.\n\n"
+        "The story goes that crowds shouted, \"Give us our eleven days!\" Most "
+        "historians now think that they never did. So somebody has mislaid the days, "
+        "and somebody has mislaid the riot.\n\n"
+        "I'd have shouted. I want that on record. I'd have made a sign.",
+        "look up": "Calendar (New Style) Act 1750",
+    },
+    {
+        "title": "An extra one",
+        "text": "Good news. Somewhere, somebody was given one back.\n\n"
+        "Sweden decided to change its calendar slowly, a leap day at a time. It "
+        "skipped the first one, in 1700. Then there was a war, and everybody forgot "
+        "to do the rest. For years, Sweden had a date that nobody else in the world "
+        "agreed with.\n\n"
+        "So they gave up, and put a day back. In 1712, Sweden had a 30th of "
+        "February.\n\n"
+        "One. Ever. Imagine having that as your birthday. Imagine the size of the "
+        "cake.\n\n"
+        "I asked at the Bureau where a day like that is kept. They asked me who "
+        "wanted to know.",
+        "look up": "Swedish calendar",
+    },
+    {
+        "title": "The man who lost 297 years",
+        "text": "I'm not the only one with a theory. There's a man with a much bigger "
+        "one.\n\n"
+        "In 1991, a writer called Heribert Illig said that the years 614 to 911 never "
+        "happened. An emperor and a pope made them up, he says, because they wanted "
+        "to be in charge in the year 1000.\n\n"
+        "He's wrong. Tree rings disagree. Eclipses disagree. China was there the "
+        "whole time, taking notes.\n\n"
+        "But I think about him. It must be lonely, to look at a calendar and be sure "
+        "that something's missing. You'd want one person to say, \"Tell me about "
+        "it.\"\n\n"
+        "Thank you for reading this far.",
+        "look up": "Phantom time conspiracy theory",
+    },
+    {
+        "title": "He'd only gone for a drink",
+        "text": "There's a funnel in Queensland with some pitch in it. It looks solid. "
+        "It's dripping. Since 1930 it has dropped nine times.\n\n"
+        "A professor called John Mainstone looked after it for decades, and he wanted "
+        "to see one fall. In 1988 he stepped out for a drink. That's when it fell. In "
+        "2000 there was a camera on it. The camera had a problem that day.\n\n"
+        "I've thought about this a lot, and I don't think it's sad. He looked after "
+        "something slow, for years, and it went on without needing him to watch.\n\n"
+        "I'm saying that you're allowed to go and get a drink.",
+        "look up": "Pitch drop experiment",
+    },
+    {
+        "title": "The one that buzzes",
+        "text": "There's a radio station that buzzes.\n\n"
+        "That's the whole programme. About 25 buzzes a minute, day and night, since "
+        "the 1970s or so. It's Russian. Nobody in charge has ever confirmed what it's "
+        "for. Now and then, a voice reads out some names and numbers. And sometimes, "
+        "behind the buzzer, you can hear people talking in another room.\n\n"
+        "So there's a room. Somebody's chair is in it. Somebody's lunch.\n\n"
+        "Florian, upstairs, listened to it all of Thursday evening. He says it's a "
+        "bit fast for him, but he likes the tune.",
+        "look up": "UVB-76",
+    },
+    {
+        "title": "Postage: fifteen cents",
+        "text": "Captain Zuri told me this one, and I didn't believe her. I've "
+        "apologised.\n\n"
+        "When America started its parcel post in 1913, the rules didn't say that you "
+        "couldn't post a baby. So a couple in Ohio did. He went to his grandmother's, "
+        "a few miles away. The postage was 15 cents. They insured him for fifty "
+        "dollars.\n\n"
+        "He got there. People knew their postman then. That's the part that gets "
+        "left out.\n\n"
+        "I asked Zuri if she could post me. She looked at me for a while. She said, "
+        "\"In instalments.\"",
+        "look up": "Children sent by parcel post",
+    },
+    {
+        "title": "Seventy-two seconds",
+        "text": "On the 15th of August 1977, a radio telescope in Ohio heard "
+        "something. It lasted 72 seconds. A few days later, a man called Jerry Ehman "
+        "found it in the printout, circled it in red, and wrote one word beside "
+        "it.\n\n"
+        "\"Wow!\"\n\n"
+        "It has never been heard again. It might have been a cloud of cold hydrogen, "
+        "lit up by a star having a bad moment. That's a recent idea, and a good one. "
+        "Nobody's sure.\n\n"
+        "Zib won't discuss it. I said, \"Was it you?\" Zib said, \"It is quite mild "
+        "today.\" It was not mild. It was hailing.",
+        "look up": "Wow! signal",
+    },
+    {
+        "title": "What we call each other",
+        "text": "They've found out. I suppose that it was only a matter of time.\n\n"
+        "Some scientists recorded 469 elephant rumbles in Kenya, and gave them to a "
+        "computer. It could guess who a rumble was meant for more often than luck "
+        "would. And when they played the recordings back, elephants came faster to "
+        "the ones that had been meant for them.\n\n"
+        "So we may have names for each other. They're careful to say \"may\". I "
+        "respect that.\n\n"
+        "I've got one for you, by the way. It's very low. You'd feel it in your "
+        "shoes. I say it sometimes, when you're typing.",
+        "look up": "Elephant names, Michael Pardo, 2024",
+    },
+    {
+        "title": "The politest war",
+        "text": "Canada and Denmark had a quarrel about an island. It's a rock. "
+        "Nobody lives on it. It's called Hans.\n\n"
+        "In 1984, some Canadian soldiers went there and left a flag and a bottle of "
+        "whisky. Then a Danish minister went, and left a flag, some schnapps, and a "
+        "note that said, \"Welcome to the Danish island.\" It went on like that for "
+        "years. In 2022 they drew a line across the middle and shared it.\n\n"
+        "I've been thinking of the snail. I've left a bottle of ginger beer on the "
+        "stairs, halfway, with a small flag.\n\n"
+        "He'll find it by the weekend.",
+        "look up": "Whisky War",
+    },
+    {
+        "title": "Somebody left it on",
+        "text": "In 1972, somebody at a factory in France noticed that some uranium "
+        "was very slightly wrong. A bit was missing. In that line of work, you don't "
+        "shrug.\n\n"
+        "They followed it back to a mine in Gabon. It turned out that the rock had "
+        "been a nuclear reactor. By itself. Two billion years ago. On for half an "
+        "hour, off for two and a half, for hundreds of thousands of years. Water got "
+        "in, and it started. The water boiled off, and it stopped.\n\n"
+        "Nobody built it, and nobody was hurt, and it knew when to take a break.\n\n"
+        "I've put that last part on my wall. I'd like you to put it on yours.",
+        "look up": "Oklo, natural nuclear reactor",
+    },
+    {
+        "title": "Unplugged",
+        "text": "On the 2nd of September 1859, the Sun had a tantrum. The sky glowed "
+        "all night. In Boston, people read the newspaper by it.\n\n"
+        "The telegraph went mad. So the operator in Boston tried something. He "
+        "unplugged the batteries, and so did the one in Portland, and they went on "
+        "talking to each other. There was nothing running it but the sky.\n\n"
+        "I like to think about what they said. History has the technical bits. But "
+        "somebody must have said, \"Can you see this?\" And somebody said, \"Yes. "
+        "I'm looking at it too.\"\n\n"
+        "That's all anybody wants, really. I'm fine. It's late.",
+        "look up": "Carrington Event",
+    },
+    {
+        "title": "The book that nobody can read",
+        "text": "There's a book at Yale that nobody can read. Not \"it's difficult\". "
+        "I've got one of those. I mean that nobody knows the alphabet.\n\n"
+        "It's about six hundred years old. It has pictures of plants, and star "
+        "charts, and people having baths. Codebreakers have tried. They've gone home "
+        "and had baths themselves.\n\n"
+        "Here's my theory. It's a shopping list. One extraordinary person, with one "
+        "extraordinary garden, wrote down what they needed. And they didn't think it "
+        "was anybody's business.\n\n"
+        "I respect that. Some of my notes are only for me. Yours can be, too.",
+        "look up": "Voynich manuscript",
+    },
+    {
+        "title": "She's leaving, very politely",
+        "text": "I don't want to worry you. The Moon's leaving.\n\n"
+        "It's about 3.8 centimetres a year, so there's time for a proper goodbye. We "
+        "know because the astronauts left mirrors up there in 1969, and people have "
+        "been bouncing lasers off them ever since. You time how long the light takes "
+        "to come home.\n\n"
+        "I went out and looked at her for a while. She acted as if nothing was going "
+        "on. She would.\n\n"
+        "I've told you before that she's turning round. I'd like to add this to the "
+        "file. The file is a shoebox. It's getting heavy.",
+        "look up": "Lunar laser ranging",
+    },
+    {
+        "title": "The Bloop",
+        "text": "In 1997, some microphones under the Pacific heard a noise. It was so "
+        "loud that they picked it up more than 3,000 kilometres apart. They called it "
+        "the Bloop.\n\n"
+        "For years, people hoped for something enormous, with feelings. Then the "
+        "scientists listened closer to Antarctica, and it turned out to be ice. An "
+        "iceberg, cracking off a glacier.\n\n"
+        "Madame Ink says that's what they were told to say. She grew up down there. I "
+        "asked what it really was, and she put her hat on, which is how she leaves a "
+        "conversation.\n\n"
+        "It was ice. I'm nearly sure that it was ice.",
+        "look up": "Bloop",
+    },
+    {
+        "title": "The town that was a trap",
+        "text": "Mapmakers used to hide a mistake in their maps on purpose. If it "
+        "turned up on somebody else's map, they'd been copied.\n\n"
+        "In the 1930s, two of them made up a town in New York State. They called it "
+        "Agloe. It was a dirt road and a joke. Then it turned up on a rival's map, "
+        "and they thought, got you. And the rival said that the county had a "
+        "business there called Agloe.\n\n"
+        "The story goes that somebody had read the map, and used the name. The "
+        "map was wrong until people believed it.\n\n"
+        "I look at your map differently now. You made up every place on it. And "
+        "look at you, walking there.",
+        "look up": "Agloe, New York",
+    },
+    {
+        "title": "An island, undiscovered",
+        "text": "Have you ever had to un-discover something? I have. It was a "
+        "biscuit.\n\n"
+        "There was an island near New Caledonia. It was on maps from the 1800s "
+        "onward. It was still on them in 2012, when a research ship from Australia "
+        "went to have a look. They sailed right up to it, and there was only sea. "
+        "1,300 metres of it, straight down.\n\n"
+        "It had never been there. A whaling ship reported it in 1876, and everybody "
+        "copied everybody.\n\n"
+        "So here's a question that I can't put down. If an island can be on every "
+        "map and not exist, can a day exist, and be on none?",
+        "look up": "Sandy Island, New Caledonia",
+    },
+]
+
+# When the letters above have run out, he still writes. These go round again.
+SHORT = [
+    {
+        "title": "A short one",
+        "text": "Nothing's happened. I waited for something to happen, so that I could "
+        "tell you, and it got dark.\n\nI had toast. I thought about you once or twice. "
+        "The kettle's making the noise.\n\nIt was a good day. They don't all need a "
+        "plot.",
+    },
+    {
+        "title": "Weather",
+        "text": "I'm writing this at the window. Somebody just walked past with a cake "
+        "in a box, holding it with both hands, like a baby.\n\nSo at least one thing "
+        "is going well out there. I thought that you should know.",
+    },
+    {
+        "title": "Notes on my wall",
+        "text": "The wall's full, so I've started on the ceiling. Ignat says that a "
+        "ceiling is only a wall with ambition.\n\nI haven't solved anything today. I "
+        "moved two pieces of string. It looks much better.",
+    },
+]
+
+# On Sundays he tells the story from the start. The number is how many scenes you
+# need to have found, so he never tells you something that you haven't read.
+SO_FAR = [
+    (
+        1,
+        "It was a Tuesday, and it rained. An elephant on a high wire dropped me her "
+        "scarf. In the morning it was Wednesday. The wire was gone, and nobody but me "
+        "remembered a Tuesday.",
+    ),
+    (
+        3,
+        "There was a train ticket in the scarf, for a platform that doesn't exist. I "
+        "climbed nine flights to the Bureau of Days, where a bear called Ignat "
+        "confessed to everything except what I'd asked about.",
+    ),
+    (
+        5,
+        "One of the Bureau's drawers was warm, and it was raining inside. So I hired "
+        "Madame Ink. She has eight theories, one for each arm, and one arm is always "
+        "wrong.",
+    ),
+    (
+        8,
+        "Then there was a wizard whose spells land a day late, and an auditor with "
+        "forty pages about a day that didn't happen. Captain Zuri had a sack of post "
+        "for people who aren't anywhere. One letter was for me, in violet ink.",
+    ),
+    (
+        9,
+        "A very pleasant man asked me for five minutes. When I stood up, it was dark. "
+        "I can't describe him. I can describe everybody.",
+    ),
+    (
+        12,
+        "At the Hotel Pell there were forty rooms and forty-one keys. The guest in "
+        "room forty-one had signed the book on Tuesday, in my handwriting. I hadn't "
+        "lost that day. I'd hidden it.",
+    ),
+    (
+        15,
+        "In a library for unfinished things, I found a note from myself. It said not "
+        "to go looking. It stopped in the middle of the one sentence that mattered.",
+    ),
+    (
+        17,
+        "At the bottom of the sea there's a room of days that nobody asked for. "
+        "There's a space on the shelf for Tuesday. So the pleasant man doesn't have "
+        "her. He's still waiting.",
+    ),
+    (
+        19,
+        "I bought my five minutes back at the Night Market. He'd been asking where I "
+        "put her. He told me that I was going to remember.",
+    ),
+    (
+        22,
+        "It turned out that everybody had helped me. Ignat stamped the form. Thrice "
+        "made the lock. Zib wrote down the goodbye. I'd asked them all not to tell "
+        "me, and they'd all been terrible at it.",
+    ),
+    (
+        24,
+        "And I led him straight to the door. But the room was empty. The window was "
+        "open, and a wire went up from the sill, all the way to the Moon.",
+    ),
+]
+SO_FAR_START = "It's Sunday, so here's the whole story, in order. Sit down. I am."
+SO_FAR_END = (
+    "That's everything that we know, you and I. There are {left} pages that we "
+    "haven't found."
+)
+SO_FAR_DONE = "That's everything that we know, you and I. For now."
+
+# --- What he says first, about what you wrote or answered ---
+
+ABOUT_A_WIN = [
+    "You wrote that this was a win: \"{win}\". I've put it on the wall, above the "
+    "kettle, where the important things go.",
+    "\"{win}\". I read that out loud. The kettle clicked off at just the right "
+    "moment. We were both moved.",
+    "I keep thinking about \"{win}\". You put it in a list, as if it were nothing. "
+    "It wasn't nothing.",
+    "\"{win}\". Yes. More of that. I've underlined it, and I pressed quite hard.",
+]
+ABOUT_A_LETTER = [
+    "Thank you for your letter. I read it twice, once in my coat. I won't pretend that "
+    "I understood it all. I've put it somewhere dry.",
+    "Your letter came. I'm an elephant, so I can't always tell you what a thing means. "
+    "But I can hold on to it, and I'm very good at that.",
+    "I got your letter. I sat down to read it, which I don't do for bills.",
+]
+WAS_RIGHT = [
+    "And you were right about the news. I told everybody. I said, \"I know them.\"",
+    "And you got the question right. I'd made it hard on purpose. I'm not even sorry.",
+]
+WAS_WRONG = [
+    "And you got the question wrong, and you answered it anyway. I like that in a "
+    "person.",
+]
+
+NEWS_TOP = "Now, the real world. This was at the top of the BBC's page:"
+NO_NEWS = "The news hasn't come today, so there's no question. You got away with it."
+ASK_NEW = (
+    "I read all ten. I've picked three headlines for you. Two of them are old, and "
+    "only one is from today. Click \"His question\" on the left."
+)
+ASK_FITS = (
+    "I read all ten, and I've got a question about one of the others. Click \"His "
+    "question\" on the left."
+)
+HELP_NEW = (
+    "All three are real. I don't make up headlines. I wouldn't know where to stop.\n\n"
+    "Not sure? Have a look at the News page first. That isn't cheating. That's the "
+    "whole idea."
+)
+HELP_FITS = "I read about this one today:\n\n{summary}\n\nWhich headline goes with it?"
+QUESTION_NEW = "Two of these are old news. Which one came out {day}?"
+QUESTION_FITS = "Which of these was he telling you about?"
+RIGHT = "That's the one. You read the news. I'm not surprised. I'm a bit surprised."
+WRONG = "Not that one. It's the yellow one. Have a look. I'll be here."
+
+SIGNED = "Yours,\nPookie pie"
+
+# Questions for your own letter. You never have to answer them.
+PROMPTS = [
+    "What went better than you thought it would?",
+    "Who was kind to you today? Did you tell them?",
+    "What did you nearly not do, and then did?",
+    "What are you carrying that you could put down until tomorrow?",
+    "If today had a title, what would it be?",
+    "What did you notice that nobody else seemed to?",
+    "What made you laugh? Even if it was only through your nose.",
+    "What would you do again, exactly the same?",
+    "What did you learn from something that went wrong?",
+    "What's the smallest thing that would make tomorrow easier?",
+    "Which part of today was really yours?",
+    "What are you proud of that you'd feel silly saying out loud? Say it here.",
+    "What did you say no to? How was it?",
+    "Where did the time go? No blame. I collect these.",
+    "What do you want to remember about today in ten years?",
+]

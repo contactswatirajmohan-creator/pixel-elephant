@@ -6,6 +6,7 @@ IN_ONE_LINE = {
     "goals": "This month: up to four pieces of your big goals, made of small steps.",
     "week": "This week: the few steps that matter now. Finish them all, and I travel.",
     "luck": "Luck: small brave things, and the good things that came later.",
+    "letters": "Letters: one from me every day. One from you, whenever you like.",
     "him": "Him: my own life. It carries on, whatever you tick.",
     "shelf": "Shelf: what I bring back from trips. A really good week earns one.",
     "about": "About: how it all works. No exam.",
@@ -58,7 +59,8 @@ SECTIONS = [
         "Every third tick turns up a clue in the story. Habits ticked on four days of "
         "a week make it a really good week.\n\n"
         "My day ends at three in the morning, so a late night still counts. To change "
-        "your habits, right click me and choose \"Change my answers\".",
+        "your habits, right click me and choose \"Change my answers\". To change the "
+        "words of a goal, use \"Edit\" on its page.",
     ),
     (
         "Trips",
@@ -76,8 +78,8 @@ SECTIONS = [
         "it on the shelf.\n\n"
         "Each one comes from a place in the story, so it might mean something later. "
         "I'm not saying which.\n\n"
-        "And each one has a note of what you did that week to earn it. That's the real "
-        "present. In a year you'll have a shelf full of proof.\n\n"
+        "Each one says what you did that week to earn it, and has a little note from "
+        "me. That's the real present. In a year you'll have a shelf full of proof.\n\n"
         "Click one to hear where I found it.",
     ),
     (
@@ -99,6 +101,17 @@ SECTIONS = [
         "When something good happens, write it down on the Luck page. I'll show you "
         "which doors you'd opened before it.\n\n"
         "I can't promise you luck. I only count the doors.",
+    ),
+    (
+        "Letters",
+        "I write to you every day: secrets, theories, and one real mystery that you "
+        "can look up. On Sundays I tell you the whole story so far.\n\n"
+        "Each letter ends with a real headline from the BBC, and a question to see if "
+        "you've read the news. Nobody's counting. I'm counting a bit.\n\n"
+        "You can write to me too. Three good things, or whatever's on your mind. It "
+        "saves as you type, and it stays on this computer.\n\n"
+        "I can't really understand a letter. I can keep it, and I might repeat one of "
+        "your good things back to you.",
     ),
     (
         "Him",
@@ -125,8 +138,8 @@ SECTIONS = [
         "Only what you've told me. It's kept in ordinary files on this computer. "
         "Nothing you write is sent anywhere, and there's no account.\n\n"
         "The only thing I fetch from the internet is the news.\n\n"
-        "Once a day I make a copy of your goals, habits and luck, next to the "
-        "originals, and I keep the last fourteen. I'm an elephant. Forgetting "
+        "Every day I keep a copy of your goals, habits, luck and letters, next to the "
+        "originals, for fourteen days. I'm an elephant. Forgetting "
         "isn't really an option.",
     ),
 ]

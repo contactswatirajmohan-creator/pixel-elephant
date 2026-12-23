@@ -276,10 +276,15 @@ def kind_of(goal):
         return goal["kind"]
     words = "".join(c if c.isalpha() else " " for c in goal["name"].lower()).split()
     for kind, signs in SOUNDS_LIKE.items():
-        endings = {sign + end for sign in signs for end in ("", "s", "ing")}
-        if endings.intersection(words):
+        if any(word in ways_to_say(sign) for sign in signs for word in words):
             return kind
     return "other"
+
+
+def ways_to_say(sign):
+    """"write" is also "writes" and "writing", and "run" is also "running"."""
+    without_e = sign.removesuffix("e")
+    return sign, sign + "s", sign + "ing", without_e + "ing", sign + sign[-1] + "ing"
 
 
 def next_kind(kind):

@@ -23,6 +23,10 @@ KINDS = {
     "idea": "AN IDEA",
     "help": "HOW TO BREAK IT DOWN",
     "about": "ABOUT",
+    "his letter": "A LETTER FROM HIM",
+    "your letter": "YOUR LETTER TO HIM",
+    "prompt": "FOR YOUR LETTER",
+    "question": "HIS QUESTION",
 }
 
 
@@ -79,6 +83,37 @@ class Page(QWidget):
         wrap = wrap_for(text, QFontMetrics(STORY_FONT, self), box.width())
         # The hidden letters keep their place, so words never jump to a new line
         painter.drawText(box, wrap, hide_after(text, self.shown))
+
+
+def cut_into_pages(text, letters, box):
+    """Split a long text so that every part fits in the box. Words stay whole."""
+
+    def fits(words):
+        wrap = wrap_for(words, letters, box.width())
+        return letters.boundingRect(0, 0, box.width(), 0, wrap, words).height() <= (
+            box.height()
+        )
+
+    pages = []
+    page = ""
+    for paragraph in text.split("\n\n"):
+        longer = f"{page}\n\n{paragraph}" if page else paragraph
+        if fits(longer):
+            page = longer
+            continue
+        if page and fits(paragraph):  # keep it together, on the next page
+            pages.append(page)
+            page = paragraph
+            continue
+        page = longer
+        while not fits(page):
+            end = len(page)
+            while end and not fits(page[:end]):
+                space = max(page.rfind(" ", 0, end), page.rfind("\n", 0, end))
+                end = space if space > 0 else end // 2
+            pages.append(page[:end].rstrip())
+            page = page[end:].lstrip()
+    return [*pages, page] if page else pages or [""]
 
 
 def hide_after(text, shown):

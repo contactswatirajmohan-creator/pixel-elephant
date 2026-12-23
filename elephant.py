@@ -14,6 +14,7 @@ import diary
 import doorbell
 import goals
 import habits
+import letters
 import life
 import login
 import luck
@@ -46,20 +47,24 @@ from lines import (
     GOODBYE,
     HE_HAS_NEWS,
     HOME_AGAIN,
+    LETTER_CAME,
     LINES,
     LIST_OPENS,
+    NEWS_IS_HERE,
     NEW_BIG_GOALS,
     NEW_BUTTONS,
+    NEW_LETTERS,
     NEW_LUCK,
     NEW_MAP,
-    ON_THE_MOVE,
     NEW_WEEK,
-    NEWS_IS_HERE,
+    ON_THE_MOVE,
+    OPEN_LETTER,
     PICK_TODAY,
     PLAN_WEEK,
     READ_NEWS,
     SEE_DOOR,
     SEE_HIM,
+    SEE_LETTER,
     SEE_SHELF,
     SIGN_SAYS,
     STEP_DONE,
@@ -252,10 +257,12 @@ class Elephant(QWidget):
         self.door_lines = Deck(DOOR_OPENED)
         self.swap_lines = Deck(DOOR_SWAPPED)
         self.own_news_lines = Deck(HE_HAS_NEWS)
+        self.letter_lines = Deck(LETTER_CAME)
         self.luck_questions = Deck(ASK_ABOUT_LUCK)
         self.habit_list.ticked_brave.connect(self.tick_brave_thing)
         self.habit_list.swapped_brave.connect(self.swap_brave_thing)
         self.habit_list.asked_for_door.connect(self.open_luck)
+        self.habit_list.asked_for_letters.connect(self.open_letters)
         self.habit_list.asked_for_him.connect(self.open_his_life)
 
         self.company_lines = {when: Deck(lines) for when, lines in COMPANY.items()}
@@ -483,6 +490,8 @@ class Elephant(QWidget):
         links = {}
         if map_window.has_news():
             links["found"] = FOUND_PAGE
+        if letters.has_new():
+            links["letter"] = SEE_LETTER
         if luck.has_new_door():
             links["door"] = SEE_DOOR
         if life.has_news():
@@ -615,6 +624,7 @@ class Elephant(QWidget):
         if self.habit_list.isVisible():
             self.habit_list.close()
         story.begin()
+        letters.arrive()
         goals.start_big(self.answers.get("goals") or [])
         if self.map is None:
             self.map = map_window.MapWindow()
@@ -622,7 +632,7 @@ class Elephant(QWidget):
             self.map.asked_for_list.connect(self.open_list)
             self.map.asked_for_news.connect(self.open_news)
         self.map.appear(take_keyboard, view)
-        known = ("weeks", "luck", "buttons", "big goals")
+        known = ("weeks", "luck", "buttons", "big goals", "letters")
         map_window.remember(**{f"knows about {thing}": True for thing in known})
 
     def open_plan(self):
@@ -649,6 +659,9 @@ class Elephant(QWidget):
         elif not map_window.knows_about_big_goals():
             self.open_map(take_keyboard=False, view="big")
             self.map.words.setText(NEW_BIG_GOALS)
+        elif not map_window.knows_about_letters():
+            self.open_map(take_keyboard=False, view="letters")
+            self.map.words.setText(NEW_LETTERS)
         elif was_open_at:  # you were using it, so carry on where you were
             self.open_map(take_keyboard=False, view=was_open_at)
 
@@ -657,6 +670,9 @@ class Elephant(QWidget):
 
     def open_about(self):
         self.open_map(view="about")
+
+    def open_letters(self):
+        self.open_map(view="letters")
 
     def open_luck(self):
         self.open_map(view="luck")
@@ -733,8 +749,13 @@ class Elephant(QWidget):
         self.bubble.timer.start(LAST_WORD)
 
     def think_about_visiting(self):
-        """His own news, once a day. And once a week, a question about yours."""
+        """A letter and his own news, once a day. And once a week, a question."""
         if not about_you.have_met():
+            return
+        letters.arrive()
+        if letters.should_tell() and self.can_visit():
+            letters.mark_as_told()
+            self.visit(self.letter_lines.draw(), (OPEN_LETTER, self.open_letters))
             return
         life.live()
         if diary.now().hour < STORY_TIME or not self.can_visit():
@@ -1138,6 +1159,7 @@ class Elephant(QWidget):
         menu = QMenu(self)
         menu.addAction("Your map", self.open_map)
         menu.addAction("Today's list", self.open_list)
+        menu.addAction("Letters", self.open_letters)
         menu.addAction("The shelf", self.open_shelf)
         menu.addAction("Your luck", self.open_luck)
         menu.addAction("What he's been up to", self.open_his_life)

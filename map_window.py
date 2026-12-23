@@ -1,5 +1,6 @@
 """Your month as a map: goals to walk to on the left, the story on the right."""
 
+import random
 from datetime import date
 
 from PySide6.QtCore import Qt, QTimer, Signal
@@ -20,6 +21,8 @@ import dares
 import diary
 import goals
 import habits
+import his_letters
+import letters
 import life
 import luck
 import safe_file
@@ -28,6 +31,7 @@ import week
 from deck import Deck
 from goal_pages import GoalPages
 from land import Land
+from letter_pages import LetterPages
 from lines import HOW_LUCK_WORKS, LUCK_ENDING, MAP, NO_DOORS_BEFORE
 from mac_desktop import app_in_use, give_back_focus, invite_typing, show_quietly
 from map_page import Page
@@ -60,6 +64,7 @@ TABS = {
     "goals": "This month",
     "week": "This week",
     "luck": "Luck",
+    "letters": "Letters",
     "him": "Him",
     "shelf": "Shelf",
 }
@@ -76,11 +81,14 @@ INSIDE = {
     "move goal": "goals",
     "planning": "week",
     "ideas": "luck",
+    "write": "letters",
+    "question": "letters",
 }
 NEEDS_A_GOAL = ("goal", "step ideas", "edit goal", "move goal")
 NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
 # These have their own page on the right, instead of the story
-OWN_PAGES = ("shelf", "luck", "him", "ideas", "break down", "about")
+LETTER_PAGES = ("letters", "write", "question")
+OWN_PAGES = ("shelf", "luck", "him", "ideas", "break down", "about", *LETTER_PAGES)
 
 
 def remember(**notes):
@@ -112,6 +120,10 @@ def knows_about_big_goals():
     return bool(safe_file.read(FILE).get("knows about big goals"))
 
 
+def knows_about_letters():
+    return bool(safe_file.read(FILE).get("knows about letters"))
+
+
 def knows_about_luck():
     return bool(safe_file.read(FILE).get("knows about luck"))
 
@@ -120,19 +132,7 @@ def knows_about_weeks():
     return bool(safe_file.read(FILE).get("knows about weeks"))
 
 
-def in_short(day):
-    """Such as "21 Dec"."""
-    day = date.fromisoformat(day)
-    return f"{day.day} {day.strftime('%b')}"
-
-
-def in_full(day):
-    """Such as "21 December"."""
-    day = date.fromisoformat(day)
-    return f"{day.day} {day.strftime('%B')}"
-
-
-class MapWindow(GoalPages, QWidget):
+class MapWindow(GoalPages, LetterPages, QWidget):
     closed = Signal()
     changed = Signal()  # so that today's list can show the same thing
     asked_for_list = Signal()
@@ -149,6 +149,11 @@ class MapWindow(GoalPages, QWidget):
         self.number = 0  # and which page of the story
         self.idea = 0  # which idea for luck you are looking at
         self.section = 0  # and which part of the About page
+        self.letter = None  # whose letter you are reading, and from which day
+        self.part = 0  # which page of it
+        self.parts = [""]
+        self.prompt = random.randrange(len(his_letters.PROMPTS))
+        self.writing_day = habits.today()
         self.grab_point = None
         self.scrolled = 0  # how far down a long list you are
         self.field = None  # the box to type in, if this page has one
@@ -243,6 +248,7 @@ class MapWindow(GoalPages, QWidget):
         everything.addLayout(foot)
         height = 38 + BAR + self.land.height() + BELOW + FOOT + 6 * 8
         self.setFixedSize(self.land.width() + 2 * MARGIN, height)
+        everything.activate()  # now, because letters are cut to fit the page
 
     def bar_button(self, words, action):
         button = QPushButton(words)
@@ -313,7 +319,7 @@ class MapWindow(GoalPages, QWidget):
     def greet(self):
         if self.view == "shelf":
             self.say("shelf" if adventure.shelf() else "empty shelf")
-        elif self.view in ("planning", "luck", "him", "ideas", "about", "break down"):
+        elif self.view in ("planning", *OWN_PAGES):
             self.say(self.view)
         elif self.view == "big":
             self.say("big" if goals.big_goals() else "no big goals")
@@ -327,6 +333,14 @@ class MapWindow(GoalPages, QWidget):
             self.read_luck(self.reading)
         elif self.view == "ideas":
             self.read_idea(self.idea)
+        elif self.view == "write":
+            self.read_prompt(self.prompt)
+        elif self.view == "question":
+            self.read_question()
+        elif self.view == "letters" and self.letter and not letters.has_new():
+            self.read_letter(self.letter)
+        elif self.view == "letters":
+            self.open_letters()
         elif self.view == "about":
             self.read_about(self.section)
         elif self.view == "break down":
@@ -351,6 +365,8 @@ class MapWindow(GoalPages, QWidget):
         self.show_where_you_are()
         if self.view in NEEDS_A_BIG_GOAL and self.big_goal() is None:
             self.view = "big"
+        if self.view == "question" and not (self.his_letter() or {}).get("question"):
+            self.view = "letters"
         if self.view in NEEDS_A_GOAL + ("goals",) and not self.goals:
             self.view = "new goal"
         pages = {
@@ -369,6 +385,9 @@ class MapWindow(GoalPages, QWidget):
             "planning": self.show_planning,
             "luck": self.show_luck,
             "ideas": self.show_ideas,
+            "letters": self.show_letters,
+            "write": self.show_write,
+            "question": self.show_question,
             "him": self.show_him,
             "shelf": self.show_shelf,
             "about": self.show_about,
@@ -447,7 +466,8 @@ class MapWindow(GoalPages, QWidget):
         thing, trip = adventure.shelf()[number]
         day = date.fromisoformat(trip["home"][:10])
         when = f"{day.day} {day.strftime('%B %Y')}"
-        text = f"{thing['place']}, {when}.\n\n{thing['story']}\n\n{trip['why']}"
+        where = f"{thing['place']}, {when}."
+        text = "\n\n".join([where, thing["story"], trip["why"], thing["note"]])
         page = {"kind": "souvenir", "title": thing["name"], "text": text}
         self.show_page(page, slowly)
 
@@ -466,6 +486,10 @@ class MapWindow(GoalPages, QWidget):
             return self.idea + 1, len(luck.ideas())
         if self.view == "about":
             return self.section + 1, len(about.SECTIONS)
+        if self.view == "question":
+            return 0, 0
+        if self.view in LETTER_PAGES:
+            return self.part + 1, len(self.parts)
         if self.view == "break down":
             return 0, 0
         total = len(luck.timeline() if self.view == "luck" else life.episodes())
@@ -473,6 +497,9 @@ class MapWindow(GoalPages, QWidget):
 
     def show_place(self, place, total):
         self.count.setText(f"{place} of {total}" if total else "")
+        is_letter = self.view == "letters"  # these buttons turn the pages of one letter
+        self.earlier.setText("< page before" if is_letter else "< earlier")
+        self.later.setText("next page >" if is_letter else "later >")
         self.earlier.setEnabled(place > 1)
         self.later.setEnabled(place < total)
 
@@ -488,6 +515,10 @@ class MapWindow(GoalPages, QWidget):
             self.read_idea(self.idea + by)
         elif self.view == "about":
             self.read_about(self.section + by)
+        elif self.view == "write":
+            self.read_prompt(self.prompt + by)
+        elif self.view in LETTER_PAGES:
+            self.read_letter(self.letter, self.part + by)
         else:
             self.turn(self.number + by)
 
@@ -506,9 +537,10 @@ class MapWindow(GoalPages, QWidget):
             chosen = number == self.reading
             if kind == "door":
                 colour = dares.COLOURS[luck.kind_of(item)]
-                row = Entry(item["dare"], in_short(day), chosen, door_icon(colour))
+                when = diary.in_short(day)
+                row = Entry(item["dare"], when, chosen, door_icon(colour))
             else:
-                when = in_short(day)
+                when = diary.in_short(day)
                 row = Entry(item["text"], when, chosen, star_icon, can_remove=True)
                 row.removed.connect(lambda tag=item["id"]: self.forget(tag))
             row.picked.connect(lambda number=number: self.read_luck(number))
@@ -526,11 +558,11 @@ class MapWindow(GoalPages, QWidget):
         kind, day, item = timeline[number]
         is_new = kind == "door" and not item.get("seen")
         if kind == "door":
-            title = in_full(day)
+            title = diary.in_full(day)
             text = f"{item['dare']}. You did.\n\n{luck.behind(item)}"
             luck.mark_as_seen()
         else:
-            title = in_full(day)
+            title = diary.in_full(day)
             text = f"{item['text']}\n\n{self.before(item)}"
         self.show_page({"kind": kind, "title": title, "text": text}, slowly=is_new)
         if is_new:
@@ -540,7 +572,7 @@ class MapWindow(GoalPages, QWidget):
         doors = luck.doors_before(thing)
         if not doors:
             return NO_DOORS_BEFORE
-        lines = [f"{in_short(door['day'])}: {door['dare']}" for door in doors]
+        lines = [f"{diary.in_short(door['day'])}: {door['dare']}" for door in doors]
         return "Before that, you'd opened:\n\n" + "\n".join(lines) + LUCK_ENDING
 
     def add_good_thing(self, text):
@@ -620,7 +652,7 @@ class MapWindow(GoalPages, QWidget):
         rows = []
         episodes = life.episodes()[::-1]  # newest first
         for number, episode in enumerate(episodes):
-            when = in_short(episode["day"])
+            when = diary.in_short(episode["day"])
             row = Entry(episode["title"], when, number == self.reading)
             row.picked.connect(lambda number=number: self.read_life(number))
             rows.append(row)

@@ -226,6 +226,7 @@ class HabitList(QWidget):
     asked_for_shelf = Signal()
     asked_for_news = Signal()
     asked_for_door = Signal()  # to see what's behind the one you just opened
+    asked_for_letters = Signal()
     asked_for_him = Signal()  # to hear what he has been up to
     ticked_brave = Signal()
     swapped_brave = Signal()
@@ -261,6 +262,8 @@ class HabitList(QWidget):
             self.add_link(links["found"], self.asked_for_map.emit)
         if "shelf" in links:
             self.add_link(links["shelf"], self.asked_for_shelf.emit)
+        if "letter" in links:
+            self.add_link(links["letter"], self.asked_for_letters.emit)
         if "him" in links:
             self.add_link(links["him"], self.asked_for_him.emit)
         for step in steps:

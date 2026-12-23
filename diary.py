@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import safe_file
@@ -41,6 +41,18 @@ def minutes_until(written):
         return max(0, (then - now()).total_seconds() / 60)
     except (TypeError, ValueError):
         return 0
+
+
+def in_short(day):
+    """Such as "21 Dec"."""
+    day = date.fromisoformat(day)
+    return f"{day.day} {day.strftime('%b')}"
+
+
+def in_full(day):
+    """Such as "21 December"."""
+    day = date.fromisoformat(day)
+    return f"{day.day} {day.strftime('%B')}"
 
 
 NUMBERS = "two three four five six seven eight nine ten eleven twelve".split()

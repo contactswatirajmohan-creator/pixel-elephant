@@ -62,6 +62,9 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `adventure.py`: the rules for adventures (change `GOOD_DAYS` to change what a good week is)
 - `souvenirs.py`: what he brings home, and the stories
 - `things_art.py`: pictures of his bag, his sign and his souvenirs
+- `letters.py`: the rules for letters, his and yours
+- `his_letters.py`: what he writes, and his writing prompts (spoilers!)
+- `letter_pages.py`: the letter pages of the map
 - `luck.py`: the rules for brave things, doors and the luck log
 - `dares.py`: the brave things, and what's behind each door
 - `life.py`: his own life, one episode at a time (spoilers!)

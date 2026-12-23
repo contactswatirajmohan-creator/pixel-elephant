@@ -39,6 +39,10 @@ QLineEdit {
     selection-background-color: #f6c844;
     selection-color: #3e3c4e;
 }
+QTextEdit {
+    color: #3e3c4e; background: #f6ecd0; border: 2px solid #3e3c4e; padding: 4px;
+    selection-background-color: #f6c844; selection-color: #3e3c4e;
+}
 QLineEdit:focus { border-bottom-color: #a06a00; }
 QPushButton { border: none; padding: 7px 10px; }
 QPushButton:hover { color: #a06a00; }

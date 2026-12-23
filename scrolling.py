@@ -3,12 +3,15 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
 
-STYLE = """
-QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
+BAR_STYLE = """
 QScrollBar:vertical { background: #f6ecd0; width: 8px; }
 QScrollBar::handle:vertical { background: #a06a00; min-height: 24px; }
 QScrollBar::add-line, QScrollBar::sub-line { height: 0; }
 """
+STYLE = (
+    "QScrollArea, QScrollArea > QWidget > QWidget"
+    "{ background: transparent; border: none; }" + BAR_STYLE
+)
 
 
 def scroll(rows, width, height, start_at, when_moved):
