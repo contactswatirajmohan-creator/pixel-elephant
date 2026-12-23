@@ -97,7 +97,7 @@ def offer(notes, dare):
 def ideas():
     """Every idea on its own card. The ones that go with your big goals come first."""
     fits = {}  # each idea, and the big goals it goes with
-    for goal in goals.big_goals():
+    for goal in goals.big_goals() + goals.life_goals():
         for dare in FOR_GOALS.get(breakdown.kind_of(goal), {}):
             fits.setdefault(dare, []).append(goal["name"])
     others = [dare for dare in ANY_TIME if dare not in fits]

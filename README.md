@@ -89,6 +89,7 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `your_books.py`: the books that you've read, and your notes on them
 - `your_book_pages.py`: your shelf, and the page where you write your notes
 - `bedtime.py`: the quilt, the nightcap, and when he gets up
+- `life_pages.py`: what you want from life, on the note on his wall
 - `secret_sky.py`: something behind the Moon
 - `tales.py`: the stories he tells you in return (spoilers!)
 - `house.py`: what's in his house

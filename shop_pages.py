@@ -2,12 +2,15 @@
 
 from PySide6.QtCore import QTimer
 
+import about
 import coins
 import diary
 import goals
 import habits
 import shop_art
 from book_pages import BookPages
+from house_map import NOTE
+from life_pages import LIFE_PAGES
 from map_rows import Entry
 from pixels import draw_thing
 from shop_things import SHOPS, THANKS, THINGS, looks_of, part_of
@@ -16,7 +19,7 @@ from your_book_pages import BOOK_PAGES
 # The only pages where the picture has the names of your goals on it
 GOAL_VIEWS = ("goals", "goal", "step ideas", "edit goal", "link goal")
 SHORT_NOTE = 160  # letters
-LIST = 158  # how tall the list in a shop is
+LIST = 129  # how tall the list in a shop is
 ROW = 29  # and one line in it
 
 # What he says under a present, once he has had it for a while
@@ -44,10 +47,14 @@ class ShopPages(BookPages):
             self.show_where_he_is()
         is_street = self.view in ("shops", "presents", "why")
         is_books = self.view in BOOK_PAGES
-        is_home = self.view in ("home", "talk") or is_books
+        is_note = self.view in LIFE_PAGES
+        self.is_on_moon = self.is_on_moon and is_note
+        is_home = self.view in ("home", "talk") or is_books or is_note
+        is_home = is_home and not self.is_on_moon
         if is_home:
+            thing = NOTE if is_note else self.at_home
             yours = ("books", "yours", self.your_book)
-            self.house.show_house(yours if is_books else self.at_home)
+            self.house.show_house(yours if is_books else thing)
         if is_street:
             at = self.shop if self.view == "shops" else "home"
             if self.street.isHidden():
@@ -58,7 +65,6 @@ class ShopPages(BookPages):
         is_days = self.tabs["day"].isChecked()
         if is_days:
             self.show_days()
-        self.is_on_moon = self.is_on_moon and self.tabs["big"].isChecked()
         if self.is_on_moon:
             self.show_sky()
         self.sky.setVisible(self.is_on_moon)
@@ -73,15 +79,17 @@ class ShopPages(BookPages):
 
     def click_moon(self):
         self.is_on_moon = True
-        self.look_at("big")
+        self.look_at("life")
         self.say("on the moon")
 
     def show_sky(self):
         signs = []
-        for goal in goals.big_goals():
-            done, total = goals.count(goals.pieces_of(goal["id"]))
+        for goal in goals.life_goals():
+            years = goals.years_for(goal["id"])
+            pieces = [p for year in years for p in goals.pieces_of(year["id"])]
+            done, total = goals.count(pieces)
             signs.append((goal["id"], goal["name"], done / total if total else 0))
-        self.sky.show_signs(signs, None if self.view == "big" else self.chosen_big)
+        self.sky.show_signs(signs, self.life_open)
 
     def go_to_shop(self, shop):
         if shop == "home":  # go in, unless there's a present on the step
@@ -150,6 +158,12 @@ class ShopPages(BookPages):
             for shop, what in SHOPS.items()
         ]
         self.add_buttons(*doors)
+        self.add_buttons(("How coins are earned >", self.explain_coins))
+
+    def explain_coins(self):
+        titles = [title for title, _ in about.SECTIONS]
+        self.section = titles.index(about.HOW_COINS_WORK)
+        self.look_at("about")
 
     def read_item(self, number):
         self.item = max(0, min(number, len(self.for_sale()) - 1))

@@ -1,8 +1,9 @@
 """The rules for goals and steps. How they look is in goal_pages.py.
 
-It's a funnel. Your big goals are at the top. Pieces of them become goals for the
-month, those are made of steps, and steps go into your week and then your day.
-One thing can belong to up to three bigger goals, or to none.
+It's a chain. A task for a day can help a goal for the week, that can help a goal for
+the month, and that can help a goal for the year. Up to three each, or none at all.
+In this code, a goal for the year is "big", and a goal for the week is a "step" that
+you picked for the week. What you want from life is on a note, on his wall.
 """
 
 import uuid
@@ -20,6 +21,7 @@ FILE = diary.FOLDER / "goals.json"
 MOST_GOALS = 4  # more than this in a month is a wish list
 MOST_STEPS = 6
 MOST_BIG = 8
+MOST_LIFE = 8
 MOST_LINKS = 3  # how many bigger goals one thing can belong to
 FIRST_PIECE = "First steps"
 LOOSE = "odds and ends"  # a hidden goal, for things that belong to no goal
@@ -197,12 +199,15 @@ def for_today():
 
 
 def rename(tag, name):
-    """Change the words of a big goal, a goal or a step."""
+    """Change the words of any goal, or a step."""
     if not name:
         return
     change(tag, "name", lambda old: name)
     if any(goal["id"] == tag for goal in big_goals()):
         change_big(tag, name=name)
+    if any(goal["id"] == tag for goal in life_goals()):
+        life = [{**g, "name": name} if g["id"] == tag else g for g in life_goals()]
+        save_life(life)
 
 
 def count(goals):
@@ -287,24 +292,22 @@ def unlink(tag, goal_id):
     set_homes(tag, [home for home in homes_of(tag) if home != goal_id])
 
 
-# --- What a habit is for ---
-# A habit never finishes, so it doesn't move a goal's bar. It only says what it's for.
+# --- What a task or a habit is for ---
+# They help a goal for the week. week.py knows which goals those are.
 
 
-def habit_choices():
-    """This month's goals and your big ones, because a habit can outlive a month."""
-    return open_goals() + big_goals()
+def helps(task):
+    """The name tags of the week's goals that this task helps."""
+    return [tag for tag in safe_file.list_in(task, "helps") if isinstance(tag, str)]
+
+
+def set_helps(tag, tags):
+    change(tag, "helps", lambda old: tags)
 
 
 def habit_links():
     links = safe_file.read(FILE).get("habit goals")
     return links if isinstance(links, dict) else {}
-
-
-def habit_homes(name):
-    """The goals this habit is for, leaving out any that are finished or put away."""
-    tags = safe_file.list_in(habit_links(), name)
-    return [goal for goal in habit_choices() if goal["id"] in tags]
 
 
 def set_habit_homes(name, tags):
@@ -317,12 +320,6 @@ def rename_habit(old, new):
     if old in links:
         links[new] = links.pop(old)
         save(**{"habit goals": links})
-
-
-def habits_for(tag):
-    """The habits you have now that help this goal."""
-    mine = about_you.read().get("habits") or []
-    return [name for name in mine if tag in safe_file.list_in(habit_links(), name)]
 
 
 # --- Waiting for a later month ---
@@ -367,7 +364,99 @@ def squares(month):
     return [bool(goal.get("done")) for goal in goals][:MOST_GOALS]
 
 
-# --- Big goals ---
+# --- What you want from life ---
+
+
+def life_goals():
+    found = safe_file.list_in(safe_file.read(FILE), "life")
+    return [goal for goal in found if makes_sense(goal)]
+
+
+def save_life(life):
+    """Keep them here, and keep your answers from the first meeting in step."""
+    save(life=life)
+    about_you.write({**about_you.read(), "goals": [goal["name"] for goal in life]})
+
+
+def start_life(names):
+    """The first time, take them from what you told him. True if it just did.
+
+    In an older file they were your big goals. Those move to the note as they are,
+    with their name tags, so moving one to the year brings its pieces along.
+    """
+    notes = safe_file.read(FILE)
+    if "life" in notes:
+        return False
+    if "big" in notes:
+        safe_file.write(FILE.with_name("goals-before-the-year.json"), notes)
+        save(life=big_goals(), big=[])
+    else:
+        life = [{"id": new_name_tag(), "name": name} for name in names]
+        save(life=life, big=[])
+    return True
+
+
+def match_life(names):
+    """You changed your answers, so change the note to fit."""
+    life = life_goals()
+    known = [goal["name"] for goal in life]
+    new = [name for name in names if name not in known]
+    gone = [goal for goal in life if goal["name"] not in names]
+    if len(new) == 1 and len(gone) == 1:  # the same goal, in better words
+        rename(gone[0]["id"], new[0])
+        return
+    for goal in gone:
+        put_away(goal["id"])
+    for name in new:
+        add_life(name)
+
+
+def add_life(name):
+    life = life_goals()
+    if not name or len(life) >= MOST_LIFE:
+        return None
+    goal = {"id": new_name_tag(), "name": name}
+    save_life(life + [goal])
+    return goal["id"]
+
+
+def lives_of(goal):
+    """What a goal for the year is for."""
+    tags = safe_file.list_in(goal, "lives")
+    return [life for life in life_goals() if life["id"] in tags]
+
+
+def set_lives(tag, lives):
+    change_big(tag, lives=lives)
+
+
+def years_for(tag):
+    """The goals for the year that help this."""
+    return [goal for goal in big_goals() if tag in safe_file.list_in(goal, "lives")]
+
+
+def move_to_year(tag):
+    """From the note to the year. False if the year is full."""
+    if len(big_goals()) >= MOST_BIG:
+        return False
+    goal = next(goal for goal in life_goals() if goal["id"] == tag)
+    save(big=[*big_goals(), goal])
+    save_life([goal for goal in life_goals() if goal["id"] != tag])
+    return True
+
+
+def move_to_life(tag):
+    """From the year to the note. False if the note is full."""
+    if len(life_goals()) >= MOST_LIFE:
+        return False
+    goal = next(goal for goal in big_goals() if goal["id"] == tag)
+    goal = {what: goal[what] for what in goal if what != "lives"}
+    save_life([*life_goals(), goal])
+    save(big=[goal for goal in big_goals() if goal["id"] != tag])
+    return True
+
+
+# --- Goals for the year ---
 
 
 def big_goals():
@@ -375,51 +464,17 @@ def big_goals():
     return [goal for goal in found if makes_sense(goal)]
 
 
-def save_big(big):
-    """Keep them here, and keep your answers from the first meeting in step."""
-    save(big=big)
-    about_you.write({**about_you.read(), "goals": [goal["name"] for goal in big]})
-
-
-def start_big(names):
-    """The first time, take them from what you told him. True if it just did."""
-    if "big" in safe_file.read(FILE):
-        return False
-    big = [{"id": new_name_tag(), "name": name} for name in names]
-    goals = read()
-    for goal in goals:
-        same = [b["id"] for b in big if b["name"] == goal["name"]]
-        goal["bigs"] = same or big_tags(goal)
-    save(big=big, goals=goals)
-    return True
-
-
-def match_big(names):
-    """You changed your answers, so change the big goals to fit."""
-    big = big_goals()
-    known = [goal["name"] for goal in big]
-    new = [name for name in names if name not in known]
-    gone = [goal for goal in big if goal["name"] not in names]
-    if len(new) == 1 and len(gone) == 1:  # the same goal, in better words
-        rename(gone[0]["id"], new[0])
-        return
-    for goal in gone:
-        put_away(goal["id"])
-    for name in new:
-        add_big(name)
-
-
 def add_big(name):
     big = big_goals()
     if not name or len(big) >= MOST_BIG:
         return None
     goal = {"id": new_name_tag(), "name": name}
-    save_big(big + [goal])
+    save(big=big + [goal])
     return goal["id"]
 
 
 def change_big(tag, **changes):
-    save_big([{**g, **changes} if g["id"] == tag else g for g in big_goals()])
+    save(big=[{**g, **changes} if g["id"] == tag else g for g in big_goals()])
 
 
 def big_tags(goal):
@@ -475,7 +530,7 @@ def keep_habit(name):
 
 
 def put_away(tag):
-    """Take a big goal, a goal or a step off the page, and keep it safe."""
+    """Take any goal, or a step, off the page, and keep it safe."""
     for goal in read():
         if goal["id"] == tag:  # the steps it shares stay with the other goals
             for step in goal["steps"]:
@@ -487,11 +542,12 @@ def put_away(tag):
         note = {"what": what, "item": item, "from": where, "day": habits.today()}
         kept.insert(0, note)
 
-    big = big_goals()
+    big, life = big_goals(), life_goals()
     goals = read()
-    for goal in big:
-        if goal["id"] == tag:
-            keep("big", goal)
+    for what, group in (("big", big), ("life", life)):
+        for goal in group:
+            if goal["id"] == tag:
+                keep(what, goal)
     for goal in goals:
         if goal["id"] == tag:
             keep("goal", goal)
@@ -501,7 +557,9 @@ def put_away(tag):
         goal["steps"] = [step for step in goal["steps"] if step["id"] != tag]
     save(away=kept, goals=[goal for goal in goals if goal["id"] != tag])
     if any(goal["id"] == tag for goal in big):
-        save_big([goal for goal in big if goal["id"] != tag])
+        save(big=[goal for goal in big if goal["id"] != tag])
+    if any(goal["id"] == tag for goal in life):
+        save_life([goal for goal in life if goal["id"] != tag])
 
 
 def bring_back(tag):
@@ -511,7 +569,11 @@ def bring_back(tag):
     if note["what"] == "big":
         if len(big_goals()) >= MOST_BIG:
             return False
-        save_big(big_goals() + [item])
+        save(big=big_goals() + [item])
+    elif note["what"] == "life":
+        if len(life_goals()) >= MOST_LIFE:
+            return False
+        save_life(life_goals() + [item])
     elif note["what"] == "habit":
         answers = about_you.read()
         mine = answers.get("habits") or []

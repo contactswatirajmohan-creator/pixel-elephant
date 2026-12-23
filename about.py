@@ -1,18 +1,23 @@
 """What everything is and how it works, in his own words. Change these freely."""
 
+import coins
+from your_books import FOR_READING
+
+HALF, MOST, ALL = [paid for _, paid in coins.HABITS]
+
 # One line at the bottom of each page
 IN_ONE_LINE = {
     "progress": "Progress: everything on one page. Click any line to open it.",
     "day": "Day: click any day, and I'll walk there. A day with no tasks is fine.",
-    "big": "Big goals: what you want from life. Too big for a month. That's the point.",
-    "goals": "This month: up to four pieces of your big goals, made of small steps.",
+    "big": "The year: up to eight goals. Cut pieces off them for each month.",
+    "goals": "This month: up to four goals. Each one can help a goal for the year.",
     "calendar": "Calendar: look back at this month, or plan a later one.",
     "look back": "Looking back: every tick helps a day grow. Click one to see inside.",
     "one week": "One week: every habit, every day. Click a habit to tick it for today.",
     "one day": "One day: what you did, and when. He only knows what you tick.",
     "month": "Calendar: goals for later. Each one waits until its month comes.",
     "habits": "Habits: for any day. Up to eight. Rename one, and its ticks stay.",
-    "week": "This week: the few steps that matter now. Finish them all, and I travel.",
+    "week": "This week: the few goals that matter now. Finish them all, and I travel.",
     "luck": "Luck: small brave things, and the good things that came later.",
     "letters": "Letters: one from me every day. One from you, whenever you like.",
     "shops": "The shops: coins come from things you finish. They never go away.",
@@ -22,9 +27,12 @@ IN_ONE_LINE = {
     "why": "Your note stays with the present, on this computer.",
     "him": "Him: my own life. It carries on, whatever you tick.",
     "world": "World: finish your day to earn lanterns. Lanterns open new places.",
+    "life": "The note by his bed: nothing to finish, only to look forward to.",
     "home": "Inside: everything you gave him, and everything he found.",
     "about": "About: how it all works. No exam.",
 }
+
+HOW_COINS_WORK = "How coins are earned"
 
 # Each section of the About page: its name, and what he says
 SECTIONS = [
@@ -40,13 +48,12 @@ SECTIONS = [
     ),
     (
         "Goals, from big to small",
-        "Think of a funnel. Wide at the top, and small enough to do at the bottom.\n\n"
-        "BIG GOALS: what you want from life. Up to eight.\n"
-        "THIS MONTH: pieces of those. Up to four.\n"
-        "STEPS: what each piece is made of. Up to six.\n"
-        "THIS WEEK: the steps you pick. Up to seven.\n"
-        "DAY: click \"day?\" on a step to say which day it's for. When that day comes, "
-        "it's on your list.\n\n"
+        "It's a chain. Each link helps the one above it, if you want it to.\n\n"
+        "DAY: tasks and habits. They help a goal for the week.\n"
+        "THIS WEEK: up to seven goals. They help the month.\n"
+        "THIS MONTH: up to four, made of steps. They help the year.\n"
+        "THE YEAR: up to eight. They help what you want from life.\n\n"
+        "That last one isn't a list. It's a note on the wall by my bed.\n\n"
         "If something has a time, write it at the end: \"call the bank 3pm\". I'll "
         "tell you when it's time, once.\n\n"
         "Change your mind whenever you like. \"Edit\" changes the words. \"Put away\" "
@@ -54,15 +61,14 @@ SECTIONS = [
     ),
     (
         "What belongs to what",
-        "When you add something, I ask what it's for. A goal can be for one, two or "
-        "three big goals, and a step can be for one, two or three goals. Or none. Some "
-        "things are only for you.\n\n"
-        "Finish it, and the bar moves for everything that it's for. It still counts "
-        "once in the month. Otherwise you'd be doing sums, and I'd be impressed for "
-        "the wrong reasons.\n\n"
-        "To change a goal, use \"Edit\" and then \"What for?\". To change a step, use "
-        "\"Edit\" on This week, or \"what for?\" on Day. Habits can be for a goal too. "
-        "They don't move its bar, because a habit never finishes.",
+        "When you add something, I ask what it's for. I only show the next link up: "
+        "the week for a task, the month for a goal of the week. Pick up to three, or "
+        "none. Some things are only for you.\n\n"
+        "Finish a goal for the week, and the bar moves for the month and the year. A "
+        "task or a habit doesn't move it by itself.\n\n"
+        "To change it, click \"what for?\" on Day, \"Edit goals\" on This week, or "
+        "\"Edit\" on a goal. A habit asks again each week, because the week's goals "
+        "are new.",
     ),
     (
         "The pictures of your days",
@@ -86,9 +92,9 @@ SECTIONS = [
         "failing. That's a calendar.",
     ),
     (
-        "Breaking down a big goal",
-        "Open a big goal and click \"Help me break it down\". I'll suggest pieces that "
-        "fit in a month, and then a few first steps.\n\n"
+        "Breaking down a year",
+        "Open a goal for the year and click \"Help me break it down\". I'll suggest "
+        "pieces that fit in a month, and then a few first steps.\n\n"
         "I'm not a clever computer. I look for a word that I know, I guess what kind "
         "of goal it is, and I offer ideas that somebody wrote for that kind. If I've "
         "guessed wrong, change the kind.\n\n"
@@ -148,11 +154,26 @@ SECTIONS = [
         "Click one to hear where I found it.",
     ),
     (
+        HOW_COINS_WORK,
+        "HABITS, by how much of the day's list you did:\n"
+        "  under half     0\n"
+        f"  half           {HALF}\n"
+        f"  three quarters {MOST}\n"
+        f"  all of them    {ALL}\n"
+        "  Three habits or eight, it's the same.\n\n"
+        f"A TASK FOR ONE DAY  {coins.TASK}, for the first {coins.TASKS_A_DAY} a day\n"
+        f"A STEP OF A GOAL    {coins.STEP}\n"
+        f"TODAY'S BRAVE THING {coins.BRAVE_THING}\n"
+        f"A GOAL FOR THE WEEK {coins.WEEK_GOAL}\n"
+        f"ALL OF THE WEEK     {coins.WEEK} extra\n"
+        f"A BOOK YOU FINISHED {FOR_READING}\n"
+        f"A GOAL FOR A MONTH  {coins.GOAL}\n\n"
+        "Each thing pays once. Coins you've earned are yours for good.",
+    ),
+    (
         "Coins and gifts",
         "Finish something, and you earn coins. They're never taken away, and a bad "
         "week costs nothing.\n\n"
-        "A habit: 1. A brave thing: 3. A step: 5.\n"
-        "Everything you planned for the week: 10. A goal: 25.\n\n"
         "Click your coins at the top to go to the shops. I'll wear a hat, eat a bun, "
         "or put a plant in the hall. The jewels cost a lot. That's the point of them. "
         "If it was a big day, write me a note about why.\n\n"
@@ -167,7 +188,8 @@ SECTIONS = [
         "book, add it, and write down what you thought. It saves as you type.\n\n"
         "It gets its own place on the shelf. Click it, any time, to find out what you "
         "thought back then. You can change your notes whenever you like.\n\n"
-        "Every book pays 10 coins, and a story: you've read one, so I tell you one. "
+        f"Every book pays {FOR_READING} coins, and a story: you've read one, so I tell "
+        "you one. "
         "The shelf has room for the last sixteen. The list has them all.\n\n"
         "Didn't finish it? You don't have to. I won't ask.",
     ),
@@ -185,7 +207,7 @@ SECTIONS = [
         "Luck",
         "Once a day, there's a small brave thing on your list. Do it, and a door "
         "opens.\n\n"
-        "\"Flip through ideas\" is a box of cards. Some go with your big goals, and "
+        "\"Flip through ideas\" is a box of cards. Some go with your goals, and "
         "those come first. Put one on today, or in your week.\n\n"
         "When something good happens, write it down on the Luck page. I'll show you "
         "which doors you'd opened before it.\n\n"

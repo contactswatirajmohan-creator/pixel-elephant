@@ -7,6 +7,12 @@ import habits
 HOW_MANY = 12
 
 
+def goal_year():
+    """The year that goals are for. In December, that's the next one."""
+    year, month = habits.today().split("-")[:2]
+    return int(year) + (month == "12")
+
+
 def this_month():
     return habits.today()[:7]
 

@@ -11,6 +11,7 @@ import breakdown
 import goals
 import habits
 import months
+import week
 from map_rows import LEFT, Entry, Progress, Step
 
 
@@ -23,18 +24,22 @@ def next_month():
     return date(2000, month, 1).strftime("%B")
 
 
+# What goes in front of a name in the drawer, so you know what it was
+KEPT_FROM = {"step": "Step: ", "habit": "Habit: ", "big": "Year: ", "life": "Life: "}
+
+
 class GoalPages:
     """MapWindow is built on top of this, so "self" is the window."""
 
-    # --- Big goals ---
+    # --- Goals for the year ---
 
     def show_big_goals(self):
         big = goals.big_goals()
-        if not big:
-            self.add_words(
-                "What do you want from life? A book, a garden, a different job. It "
-                "doesn't have to fit in a month. We'll cut it up together."
-            )
+        year = months.goal_year()
+        words = f"What would make {year} a good year?"
+        if year > date.fromisoformat(habits.today()).year:
+            words = f"It's December, so this is for {year}. What would make it good?"
+        self.add_words(words)
         rows = []
         for goal in big:
             pieces = goals.pieces_of(goal["id"])
@@ -42,10 +47,11 @@ class GoalPages:
             row = Progress(goal["name"], *goals.count(pieces), about)
             row.picked.connect(lambda tag=goal["id"]: self.open_big(tag))
             rows.append(row)
-        self.add_scroll(rows, 220 if big else 130)
+        self.add_scroll(rows, 184 if big else 20)
         if len(big) < goals.MOST_BIG:
-            self.add_field("Add a big goal", self.add_big)
-        self.add_buttons(*self.away_button())
+            self.add_field("Add a goal for the year", self.add_big)
+        note = ("The note on his wall >", lambda: self.look_at("life"))
+        self.add_buttons(note, *self.away_button())
 
     def open_big(self, tag):
         self.look_at("one big", big=tag)
@@ -55,16 +61,20 @@ class GoalPages:
         if tag:
             self.tell_the_others()
             self.open_big(tag)
+            if goals.life_goals():
+                self.ask_which_life()
             self.say("new big goal")
         return tag
 
     def show_one_big(self):
         goal = self.big_goal()
-        self.add_buttons(("< All big goals", lambda: self.look_at("big")))
+        self.add_buttons(("< The year", lambda: self.look_at("big")))
         self.add_title(goal["name"])
         now = [piece["id"] for piece in goals.on_the_map()]
-        rows = []
-        for piece in goals.pieces_of(goal["id"]):
+        lives = ", ".join(life["name"] for life in goals.lives_of(goal))
+        rows = [self.heading(f"for: {lives}")] if lives else []
+        pieces = goals.pieces_of(goal["id"])
+        for piece in pieces:
             is_now = piece["id"] in now
             about = "reached" if piece.get("done") else ""
             action = self.choose
@@ -75,9 +85,9 @@ class GoalPages:
             row = Progress(piece["name"], *goals.count([piece]), about, can_click)
             row.picked.connect(lambda tag=piece["id"], action=action: action(tag))
             rows.append(row)
-        if not rows:
+        if not pieces:
             rows.append(self.heading("Nothing here yet. Let's cut off a piece."))
-        helpers = goals.habits_for(goal["id"])
+        helpers = week.habits_for(goal["id"])
         if helpers:
             rows.append(self.heading("Habits that help"))
         for habit in helpers:
@@ -170,7 +180,7 @@ class GoalPages:
         self.add_field("Such as: send five applications", self.add_goal_and_ask)
         big = goals.big_goals()
         if big:
-            self.add_words("Or cut a piece off a big goal:")
+            self.add_words("Or cut a piece off a goal for the year:")
             rows = []
             for goal in big:
                 row = Entry(goal["name"], "pieces >", is_chosen=False)
@@ -212,7 +222,7 @@ class GoalPages:
     def show_goal(self):
         goal = self.goal()
         self.show_way_round()
-        helpers = len(goals.habits_for(goal["id"]))
+        helpers = len(week.habits_for(goal["id"]))
         about = f"{helpers} habit{'s' * (helpers > 1)}" if helpers else ""
         about = ", ".join(words for words in (about, self.for_words(goal)) if words)
         bar = Progress(goal["name"], *goals.count([goal]), about, can_click=False)
@@ -265,12 +275,11 @@ class GoalPages:
         self.add_edit(goal["id"], goal["name"])
         for step in goal["steps"]:
             self.add_edit(step["id"], step["name"], is_step=True)
-        buttons = [("Done", lambda: self.look_at("goal"))]
-        if goals.big_goals():
-            buttons.append(
-                ("What for?", lambda: self.ask_which_big(goal["id"], "goal"))
-            )
-        buttons.append(("Make it big", self.make_big))
+        buttons = [
+            ("Done", lambda: self.look_at("goal")),
+            ("What for?", lambda: self.ask_which_big(goal["id"], "goal")),
+            ("For the year", self.make_big),
+        ]
         if not goal.get("done"):
             buttons.append(("Later >", self.do_later))
         self.add_buttons(*buttons, yellow=True)
@@ -281,7 +290,12 @@ class GoalPages:
         self.add_edit(goal["id"], goal["name"])
         kind = breakdown.NAMES[breakdown.kind_of(goal)]
         self.add_buttons((f"Sounds like {kind}. Change?", self.rekind))
-        self.add_buttons(("Done", lambda: self.look_at("one big")), yellow=True)
+        self.add_buttons(
+            ("Done", lambda: self.look_at("one big")),
+            ("What for?", self.ask_which_life),
+            ("Move to his wall", self.move_to_life),
+            yellow=True,
+        )
 
     def add_edit(self, tag, name, is_step=False):
         field = QLineEdit(name)
@@ -331,7 +345,7 @@ class GoalPages:
         rows = []
         for note in goals.away():
             name = note["item"]["name"]
-            what = {"step": "Step: ", "habit": "Habit: "}.get(note["what"], "")
+            what = KEPT_FROM.get(note["what"], "")
             words = what + name
             row = Entry(words, "+ back", is_chosen=False)
             row.picked.connect(lambda tag=note["item"]["id"]: self.bring_back(tag))

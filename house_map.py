@@ -39,6 +39,8 @@ BOOKS = 2 * BOOKS_ACROSS  # how many of yours there's room for
 
 BED = ("bed", "his", "bed")
 ZS = [(8, 47, 3), (12, 41, 4), (17, 37, 5)]  # from the left, the top, and how wide
+NOTE = ("bed", "note", "")  # what you want from life, on the wall by his bed
+NOTE_SPOT = QRect(31, 34, 12, 11)
 IN_BED = (7, 38)  # where his picture goes: from the left, and from the top
 YOUR_SHELVES = ("books", "yours", None)  # what you click when there's no book there
 
@@ -142,6 +144,7 @@ class House(Land):
             for name, thing in HIS_OWN.items()
         ]
         draw_bedroom(painter)
+        self.boxes.append((NOTE_SPOT, NOTE))
         draw_bookcase(painter)
         draw_hooks(painter)
         draw_case(painter)
@@ -295,6 +298,13 @@ def draw_bedroom(painter):
     his_scarf = {"y": "#c8505a", "b": "#fdf8ec"}
     draw_elephant(painter, "stand", 1, wearing={"scarf": his_scarf})
     painter.restore()
+
+    left, high = NOTE_SPOT.x(), NOTE_SPOT.y()
+    blocks(painter, "#d9a441", (left, high, 12, 11))  # your note, on yellow paper
+    blocks(painter, "#f9dd7a", (left, high, 11, 10))
+    for row, wide in enumerate((7, 5, 6)):
+        blocks(painter, "#8a6444", (left + 2, high + 3 + row * 2, wide, 1))
+    blocks(painter, "#c8505a", (left + 5, high - 1, 2, 2))
 
     blocks(painter, EDGE, (2, 46, 4, 31), (41, 58, 3, 19), (2, 70, 42, 3))
     blocks(painter, WOOD, (3, 47, 2, 29), (42, 59, 1, 17))

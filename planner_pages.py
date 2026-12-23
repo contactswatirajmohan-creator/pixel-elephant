@@ -42,7 +42,7 @@ class TaskRow(Step):
 
     def __init__(self, step):
         super().__init__(step, LEFT - 12)
-        self.show_homes(goals.live_homes(step["id"]))
+        self.show_homes(week.bigger_than(step))
 
     def show_homes(self, homes):
         names = [goal["name"] for goal in homes]
@@ -60,7 +60,7 @@ class HabitRow(TaskRow):
 
     def __init__(self, habit, is_done):
         Step.__init__(self, {"id": habit, "name": habit, "done": is_done}, LEFT - 12)
-        self.show_homes(goals.habit_homes(habit))
+        self.show_homes(week.habit_homes(habit))
 
     def mousePressEvent(self, event):
         if event.position().x() >= self.buttons_start():
@@ -170,11 +170,11 @@ class PlannerPages:
         self.tell_the_others()
 
     def add_task(self, name):
-        """Something for this day. Then he asks which goals it's for."""
+        """Something for this day. Then he asks which of the week's goals it's for."""
         tag = goals.add_loose(name)
         goals.set_day(tag, max(self.day_open, habits.today()))
         self.tell_the_others()
-        if goals.open_goals():
+        if week.choices():
             self.ask_which_goal(tag, then="day")
         else:
             self.refresh()
@@ -235,9 +235,11 @@ class PlannerPages:
     def show_link_habit(self):
         name = self.linking_habit
         self.add_title(name)
-        self.add_words("A habit for every day. Which goals does it help? Or none.")
-        linked = [goal["id"] for goal in goals.habit_homes(name)]
-        self.add_links(goals.habit_choices(), linked, goals.set_habit_homes, name)
+        self.add_words("A habit. Which goals for this week does it help? Or none.")
+        homes = week.habit_homes(name)
+        linked = [goal["id"] for goal in homes]
+        choices = week.choices(homes)
+        self.add_week_links(choices, linked, goals.set_habit_homes, name)
 
     # --- Which day is a task for? ---
 

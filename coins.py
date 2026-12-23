@@ -1,7 +1,8 @@
 """The rules for coins: how you earn them, what you bought, and his gifts to you.
 
-You earn coins for everything you finish, and nothing ever takes them away. If you
-untick something and tick it again, it only pays once.
+Habits pay for how much of your day you did, not for how many you have. Nothing ever
+takes coins away. If you untick something and tick it again, it only pays once.
+about.py shows these rules in his words, with the numbers from here.
 """
 
 import uuid
@@ -10,6 +11,7 @@ from datetime import date, timedelta
 import diary
 import goals
 import habits
+import look_back
 import pixels
 import safe_file
 import week
@@ -18,12 +20,15 @@ from shop_things import GIFTS, POUCH, POUCH_HOLDS, THINGS, part_of
 
 FILE = diary.FOLDER / "coins.json"
 
-HABIT = 1
+# For habits: how much of them you did that day, and the coins you have by then
+HABITS = [(0.5, 1), (0.75, 2), (1, 3)]
+TASK = 1  # something small, for one day
+TASKS_A_DAY = 5  # only this many pay, so a longer list isn't worth more
+STEP = 2  # part of a goal for the month
+WEEK_GOAL = 5  # one of the goals you picked for the week
+WEEK = 10  # extra, for finishing all of them
+GOAL = 25  # a whole goal for the month
 BRAVE_THING = 3
-STEP = 5
-DAY = 5  # for finishing everything on today's list
-WEEK = 10  # for finishing everything you planned
-GOAL = 25
 WELCOME = 10  # so that your purse is never empty the first time
 
 GIFT_DAY = 6  # Sunday, because Monday is 0
@@ -82,9 +87,8 @@ def begin():
         for step in goal["steps"]:
             if step.get("done"):
                 earned[f"step {step['id']}"] = STEP
-    for day, page in habits.every_day():
-        for number in range(len(page)):
-            earned[f"habit {day} {number + 1}"] = HABIT
+    for day, _ in habits.every_day():
+        earned.update(for_habits(day))
     write(notes)
     return True
 
@@ -98,10 +102,38 @@ def pay(tag, coins):
         write(notes)
 
 
-def pay_for_habits(day, how_many):
-    """One coin for every habit you ticked that day, whatever it's called."""
-    for number in range(how_many):
-        pay(f"habit {day} {number + 1}", HABIT)
+def for_habits(day):
+    """What that day's habits have earned: a bit more at half, at most, and at all."""
+    part = look_back.days_between(day, day)[0]["part"] or 0
+    found, before = {}, 0
+    for needed, coins in HABITS:
+        if part >= needed:
+            found[f"habits {day} {coins}"] = coins - before
+        before = coins
+    return found
+
+
+def pay_for_habits(day):
+    if any(tag.startswith(f"habit {day} ") for tag in read()["earned"]):
+        return  # that day was paid by the old rule, one coin each
+    for tag, coins in for_habits(day).items():
+        pay(tag, coins)
+
+
+def pay_for_step(tag, was_for_week):
+    """A goal for the week pays more than a step, and a step more than a task."""
+    begin()
+    earned = read()["earned"]
+    if any(paid.endswith(f" {tag}") for paid in earned):
+        return
+    if was_for_week:
+        pay(f"step {tag}", WEEK_GOAL)
+    elif not goals.is_loose(tag):
+        pay(f"step {tag}", STEP)
+    else:
+        today = f"task {habits.today()}"
+        if sum(paid.startswith(today) for paid in earned) < TASKS_A_DAY:
+            pay(f"{today} {tag}", TASK)
 
 
 def finish_step(tag):
@@ -112,9 +144,8 @@ def finish_step(tag):
     """
     moment, found = week.finish_step(tag)
     if moment != "undone":
-        pay(f"step {tag}", STEP)
+        pay_for_step(tag, week.is_goal(tag))
         if world.after_task(tag):
-            pay(f"day {habits.today()}", DAY)
             moment = "day done" if moment == "step done" else moment
     if moment == "week done":
         pay(f"week {week.monday()}", WEEK)

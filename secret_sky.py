@@ -1,4 +1,4 @@
-"""What's behind the Moon: every big goal is a star sign, and he sits and looks at it.
+"""What's behind the Moon: what you want from life, in stars, and he looks at it.
 
 You get here by clicking the Moon. He'd rather that you didn't. (He'd love it.)
 """
@@ -40,14 +40,14 @@ SIGNS = [
 
 
 class Sky(Land):
-    """The night from up there. Click a star sign to open that big goal."""
+    """The night from up there. Click a star sign to read about it."""
 
     picked_star = Signal(str)
     stands_at = 68
 
     def __init__(self):
         super().__init__()
-        self.signs = []  # each big goal: its tag, its name, and how far it is
+        self.signs = []  # each life goal: its tag, its name, and how far it is
         self.now = None
         self.he_is_at = self.going_to = 12
 
@@ -133,5 +133,5 @@ class Sky(Land):
         painter.setPen(CREAM)
         words = "The far side. Everything you're really after"
         if not self.signs:
-            words = "Nothing up here yet. Add a big goal, and it gets a star sign"
+            words = "Nothing up here yet. Write one down, and it gets a star sign"
         painter.drawText(strip, Qt.AlignmentFlag.AlignCenter, words)

@@ -293,24 +293,44 @@ MAP = {
     ],
     "big": [
         "The big ones. You don't do these. You do pieces of them.",
-        "All the way up here, everything looks possible. It's the air.",
+        "A year is a long road. I've packed for it. Mostly buns.",
     ],
     "on the moon": [
         "I said not to click it. Well, you're here now. Sit. Look at that.",
         "You found it. Nobody finds it. This is where I come to think about you.",
         "Quiet, isn't it? They're yours. I only come up to polish them.",
     ],
+    "life": [
+        "I can see it from my bed. It's the first thing I read in the morning.",
+        "No deadlines on this one. It's only here so that we know which way is up.",
+    ],
+    "edit life": [
+        "Change it. I've got a pencil with a very big rubber on it.",
+    ],
+    "new life goal": [
+        "It's on my wall. I pressed the pin in with my forehead.",
+        "Oh, I like that one. I'm going to look at it tonight.",
+    ],
+    "note is full": [
+        "The note's full. Eight dreams. That's more than I have in a week.",
+    ],
+    "moved to the year": [
+        "It came down off the wall. It's happening, then. I need a minute.",
+    ],
+    "moved to the note": [
+        "On my wall. It doesn't have to hurry up there.",
+    ],
     "no big goals": [
-        "Tell me something you want. Say it like nobody's going to check.",
+        "A whole year, with nothing in it. I'm not nervous. You're nervous.",
     ],
     "new big goal": [
         "That's a proper one. Now let's cut it up, before it sees us coming.",
     ],
     "made big": [
-        "Moved upstairs. It was never going to fit in a month. It's not its fault.",
+        "It's for the year now. It was never going to fit in a month. It's not its fault.",
     ],
     "big is full": [
-        "Eight big goals. That's a lot of life. Put one away first.",
+        "Eight goals for one year. That's a lot of year. Put one away first.",
     ],
     "break down": [
         "Nobody eats a whole cake. Well. Nobody admits it. Pick a slice.",
@@ -601,6 +621,7 @@ SEE_CARD = "I sent you a postcard >"
 NEW_LOOK_BACK = "Your days have pictures now. Tick habits, and they grow into something enormous."
 NEW_LETTERS = "I've written you a letter. There's a page for them now. It's got a flap."
 NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into months."
+NEW_YEAR = "I've put what you want from life on my wall, where I can see it from bed."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
 ON_THE_MOVE = "Can't stop, I'm walking. Ask me again when I've stood still for a bit."
 NEW_LUCK = "Two new pages: Luck, and Him. I'm Him. Start wherever you like."

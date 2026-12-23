@@ -5,9 +5,10 @@ from datetime import date
 import adventure
 import coins
 import diary
+import goals
 import house
 import your_books
-from house_map import BED
+from house_map import BED, NOTE
 from map_rows import Entry
 from shop_pages import KEPT
 from shop_things import THINGS, looks_of, part_of
@@ -37,6 +38,12 @@ class HousePages:
                 name, side = self.words_for(thing)
                 row = Entry(name, side, thing == self.at_home)
                 row.picked.connect(lambda thing=thing: self.go_to_thing(thing))
+                rows.append(row)
+            if corner == "bed":
+                count = len(goals.life_goals())
+                side = f"{count} >" if count else "add >"
+                row = Entry("What you want from life", side, False)
+                row.picked.connect(lambda: self.look_at("life"))
                 rows.append(row)
             if corner == "books":
                 count = len(your_books.on_the_shelf())
@@ -88,6 +95,9 @@ class HousePages:
 
     def go_to_thing(self, thing):
         """You clicked it. If it's his bed, he gets in."""
+        if thing == NOTE:
+            self.look_at("life")
+            return
         if self.view != "home" and thing[1] != "yours":
             self.look_at("home")  # you were on the page about your books
         if thing == BED and not self.house.is_bedtime:
@@ -125,7 +135,7 @@ class HousePages:
                 top += here.index(thing) * ROW
                 break
             top += len(here) * ROW
-            if corner == "books" or is_bare(corner, here):
+            if corner in ("bed", "books") or is_bare(corner, here):
                 top += ROW  # a line that isn't a thing
         self.scrolled = max(top + ROW - LIST, min(self.scrolled, top - HEADING), 0)
 

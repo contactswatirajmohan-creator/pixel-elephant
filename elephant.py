@@ -84,6 +84,7 @@ from lines import (
     NEW_TASK,
     NEW_WEEK,
     NEW_WORLD,
+    NEW_YEAR,
     NEWS_IS_HERE,
     NOT_TODAY,
     ON_THE_MOVE,
@@ -530,8 +531,8 @@ class Elephant(QWidget):
         self.meeting.deleteLater()
         self.meeting = None
         self.answers = about_you.read()
-        if not goals.start_big(self.answers.get("goals") or []):
-            goals.match_big(self.answers.get("goals") or [])
+        if not goals.start_life(self.answers.get("goals") or []):
+            goals.match_life(self.answers.get("goals") or [])
         QTimer.singleShot(1000, self.show_new_map)
 
     # --- Your habits ---
@@ -634,7 +635,7 @@ class Elephant(QWidget):
         if ticked:
             story.for_habit(habit, day)
             world.after_habit(day)
-            self.earn(lambda: coins.pay_for_habits(day, len(done)))
+            self.earn(lambda: coins.pay_for_habits(day))
         if not ticked:
             return self.untick_lines.draw()
         if set(all_habits) <= set(done):
@@ -693,14 +694,19 @@ class Elephant(QWidget):
         """Which goals is it for? If you have no goals, there's nothing to ask."""
         what, tag = self.asking
         if what == "habit":
-            groups = [("This month", goals.open_goals()), ("Big", goals.big_goals())]
-            chosen = [goal["id"] for goal in goals.habit_homes(tag)]
+            homes = week.habit_homes(tag)
+            groups = [("This week", week.choices(homes))]
+            chosen = [goal["id"] for goal in homes]
+        elif not week.is_goal(tag):
+            homes = week.homes_of(goals.find(tag))
+            groups = [("This week", week.choices(homes, but=tag))]
+            chosen = [goal["id"] for goal in homes]
         else:
             groups = [("This month", goals.open_goals())]
             chosen = goals.homes_of(tag)
         in_week = None
         if what == "task" and week.plan():
-            in_week = tag in [step["id"] for step in week.plan()]
+            in_week = week.is_goal(tag)
         if in_week is None and not any(choices for _, choices in groups):
             self.show_today(words)
         else:
@@ -712,8 +718,11 @@ class Elephant(QWidget):
         """Tick a goal that it's for, or untick it. Three is plenty."""
         what, tag = self.asking
         if what == "habit":
-            chosen = [home["id"] for home in goals.habit_homes(tag)]
+            chosen = [home["id"] for home in week.habit_homes(tag)]
             save = goals.set_habit_homes
+        elif not week.is_goal(tag):
+            chosen = [home["id"] for home in week.homes_of(goals.find(tag))]
+            save = goals.set_helps
         else:
             chosen, save = goals.homes_of(tag), goals.set_homes
         if goal in chosen:
@@ -847,7 +856,7 @@ class Elephant(QWidget):
             self.habit_list.close()
         story.begin()
         letters.arrive()
-        goals.start_big(self.answers.get("goals") or [])
+        goals.start_life(self.answers.get("goals") or [])
         coins.wrap_gift()
         if self.map is None:
             self.map = map_window.MapWindow()
@@ -859,7 +868,7 @@ class Elephant(QWidget):
             self.map.asked_for_old_news.connect(self.open_old_news)
         self.map.appear(take_keyboard, view)
         known = "weeks,luck,buttons,big goals,letters,calendar,shops,"
-        known += "looking back,his world,his house,progress"
+        known += "looking back,his world,his house,progress,the year"
         known = known.split(",")
         map_window.remember(**{f"knows about {thing}": True for thing in known})
 
@@ -921,6 +930,9 @@ class Elephant(QWidget):
         elif not map_window.knows_about_house():
             self.open_map(take_keyboard=False, view="home")
             self.map.words.setText(NEW_HOUSE)
+        elif not map_window.knows_about_the_year():
+            self.open_map(take_keyboard=False, view="life")
+            self.map.words.setText(NEW_YEAR)
         elif not map_window.knows_about_progress():
             self.open_map(take_keyboard=False, view="progress")
             self.map.words.setText(NEW_PROGRESS)
@@ -987,7 +999,7 @@ class Elephant(QWidget):
 
     def notice_changes(self):
         """You changed something on the map, so the list and his memory should agree."""
-        self.answers["goals"] = [goal["name"] for goal in goals.big_goals()]
+        self.answers["goals"] = [goal["name"] for goal in goals.life_goals()]
         self.answers["habits"] = about_you.read().get("habits") or []
         self.pick_up_book()
         self.refresh_list()

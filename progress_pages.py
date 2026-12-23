@@ -54,7 +54,12 @@ class ProgressPages:
                 "none yet",
                 lambda: self.look_at_month(month),
             ),
-            ("Big goals", goals.count(pieces), "in pieces >", self.opens("big")),
+            (
+                f"Goals for {months.goal_year()}",
+                goals.count(pieces),
+                "in pieces >",
+                self.opens("big"),
+            ),
             (*lanterns, "", self.opens("world")),
         ]
 

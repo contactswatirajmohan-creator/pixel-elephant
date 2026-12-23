@@ -41,6 +41,7 @@ from house_map import House
 from house_pages import HousePages
 from land import Land
 from letter_pages import LetterPages
+from life_pages import LIFE_PAGES, LifePages
 from lines import HOW_LUCK_WORKS, LUCK_ENDING, MAP, NO_DOORS_BEFORE
 from look_pages import LookPages, WeekSky
 from mac_desktop import app_in_use, give_back_focus, invite_typing, show_quietly
@@ -81,7 +82,7 @@ WAIT = 600  # milliseconds after your last letter, before half-typed words are k
 GROUPS = {
     "Progress": {"progress": "Progress"},
     "Day": {"day": "Day"},
-    "Goals": {"week": "This week", "goals": "This month", "big": "Big goals"},
+    "Goals": {"week": "This week", "goals": "This month", "big": "The year"},
     "Pookie pie": {
         "letters": "Letters",
         "luck": "Luck",
@@ -99,6 +100,8 @@ OPENS = {"Goals": "goals"}  # the others open on their first page
 TABS = {view: words for pages in GROUPS.values() for view, words in pages.items()}
 # Pages with no button of their own, and the button that lights up for them
 INSIDE = {
+    "life": "home",
+    "edit life": "home",
     "one big": "big",
     "edit big": "big",
     "break down": "big",
@@ -127,7 +130,9 @@ INSIDE = {
 }
 # What the top left corner calls the pages that have no button
 NAMES = {
-    "one big": "One big goal",
+    "life": "What you want from life",
+    "edit life": "Change the note",
+    "one big": "One goal",
     "edit big": "Change a goal",
     "break down": "Breaking it down",
     "away": "Put away",
@@ -138,6 +143,7 @@ NAMES = {
     "link goal": "What's it for?",
     "link step": "What's it for?",
     "link habit": "What's it for?",
+    "link big": "What's it for?",
     "calendar": "Calendar",
     "month": "Calendar",
     "waiting goal": "Calendar",
@@ -146,7 +152,7 @@ NAMES = {
     "one day": "The whole day",
     "link day": "Which day?",
     "planning": "Plan my week",
-    "sorting": "Change steps",
+    "sorting": "Change goals",
     "habits": "Change habits",
     "why": "Your note",
     "talk": "A book",
@@ -156,7 +162,7 @@ NAMES = {
     "question": "His question",
 }
 NEEDS_A_GOAL = ("goal", "step ideas", "edit goal")
-NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
+NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down", "link big")
 # These have their own page on the right, instead of the story
 LETTER_PAGES = ("letters", "write", "question")
 SHOP_PAGES = ("shops", "presents", "why")
@@ -168,6 +174,7 @@ OWN_PAGES = (
     *SHOP_PAGES,
     "talk",
     *BOOK_PAGES,
+    *LIFE_PAGES,
     *LOOK_PAGES,
     "world",
 )
@@ -206,6 +213,10 @@ def was_open_at():
 
 def knows_about_buttons():
     return bool(safe_file.read(FILE).get("knows about buttons"))
+
+
+def knows_about_the_year():
+    return bool(safe_file.read(FILE).get("knows about the year"))
 
 
 def knows_about_big_goals():
@@ -256,6 +267,7 @@ class MapWindow(
     LetterPages,
     ShopPages,
     WorldPages,
+    LifePages,
     HousePages,
     PlannerPages,
     ProgressPages,
@@ -286,6 +298,7 @@ class MapWindow(
         self.bought = None  # the thing he's asking about
         self.book = None  # and the book you're talking about
         self.your_book = None  # which of your own books is open
+        self.life_open = None  # and which line of the note on his wall
         self.is_on_moon = False  # shh
         self.new_book = None  # one that isn't on the shelf yet
         self.book_question = 0
@@ -385,7 +398,7 @@ class MapWindow(
         self.land.picked_goal.connect(self.choose)
         self.land.picked_moon.connect(self.click_moon)
         self.sky = Sky()
-        self.sky.picked_star.connect(self.open_big)
+        self.sky.picked_star.connect(self.read_note)
         self.sky.hide()
         self.street = Street()
         self.street.picked_shop.connect(self.go_to_shop)
@@ -576,6 +589,8 @@ class MapWindow(
             self.read_book_question(self.book_question)
         elif self.view == "about":
             self.read_about(self.section)
+        elif self.view in LIFE_PAGES:
+            self.read_note()
         elif self.view in LOOK_PAGES:
             self.read_look(self.reading)
         elif self.view == "world":
@@ -614,6 +629,8 @@ class MapWindow(
             self.view = "home"
         if self.view == "edit book" and your_books.find(self.your_book) is None:
             self.view = "books"
+        if self.view == "edit life" and not goals.life_goals():
+            self.view = "life"
         if self.view == "link day" and goals.find(self.dating) is None:
             self.view = self.after_dating
         asks_about_one = self.view in ("link goal", "link step")
@@ -637,6 +654,9 @@ class MapWindow(
             "step ideas": self.show_step_ideas,
             "edit goal": self.show_edit_goal,
             "link goal": self.show_link_goal,
+            "link big": self.show_link_big,
+            "life": self.show_life,
+            "edit life": self.show_edit_life,
             "link step": self.show_link_step,
             "sorting": self.show_sorting,
             "habits": self.show_habits,
@@ -765,7 +785,7 @@ class MapWindow(
             return self.item + 1, len(self.for_sale())
         if self.view == "presents":
             return self.present + 1, len(self.presents())
-        if self.view in ("question", "why", "talk"):
+        if self.view in ("question", "why", "talk", *LIFE_PAGES):
             return 0, 0
         if self.view == "world":
             return self.place_in_world()
@@ -970,14 +990,19 @@ class MapWindow(
         skies = WeekSky(look_back.week_from(week.monday()))
         skies.picked.connect(self.open_day)
         self.rows.addWidget(skies)
-        rows = [self.heading("Steps for this week. Click \"day?\" to give one a day")]
+        rows = [self.heading("Goals for this week. Click \"day?\" to give one a day")]
         others = [
             step
             for day in range(7)
             for step in goals.tasks_on(look_back.add_days(week.monday(), day))
             if step not in steps
         ]
-        for step in goals.by_day(steps) + others:
+        in_order = []
+        for step in goals.by_day(steps):  # each goal, with its tasks under it
+            under = [t for t in week.tasks_for(step["id"]) if t not in in_order + steps]
+            others = [task for task in others if task not in under]
+            in_order += [step, *({**t, "name": f"   {t['name']}"} for t in under)]
+        for step in in_order + others:
             row = Step(step, LEFT - 12)
             row.ticked.connect(self.tick_step)
             row.planned.connect(self.plan_step)
@@ -986,7 +1011,7 @@ class MapWindow(
         self.add_scroll(rows + self.habit_rows(), 166)
         self.add_buttons(
             ("Change my week", lambda: self.look_at("planning")),
-            ("Edit steps", lambda: self.look_at("sorting")),
+            ("Edit goals", lambda: self.look_at("sorting")),
             ("My habits >", lambda: self.open_week(week.monday())),
         )
 
