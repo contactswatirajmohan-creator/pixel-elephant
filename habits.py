@@ -2,6 +2,7 @@
 
 from datetime import date, timedelta
 
+import about_you
 import diary
 import safe_file
 import timeline
@@ -83,6 +84,16 @@ def this_week(monday):
         else None
         for day in days
     ]
+
+
+def add(name):
+    """Start a new habit. False if you have it already, or if there's no room."""
+    answers = about_you.read()
+    mine = answers.get("habits") or []
+    if not name or name in mine or len(mine) >= MOST:
+        return False
+    about_you.write({**answers, "habits": [*mine, name]})
+    return True
 
 
 def rename(old, new):

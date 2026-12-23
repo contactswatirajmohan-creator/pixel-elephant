@@ -65,11 +65,6 @@ class HousePages:
             self.add_buttons((words, lambda: self.change_clothes(name)), yellow=True)
         elif kind == "from you" and house.corner_of(name) == "books":
             self.add_book_buttons(name)
-        else:
-            self.add_buttons(
-                ("< Go outside", lambda: self.look_at("presents")),
-                ("The shops", lambda: self.look_at("shops")),
-            )
 
     def open_home(self):
         """Start with whatever he brought back from his last trip, if it's new."""

@@ -1,0 +1,71 @@
+"""The Progress page: everything you're doing, on one page. It opens first."""
+
+import about_you
+import goals
+import habits
+import look_back
+import months
+import week
+import world
+from map_rows import Progress
+
+TALL = 42  # how tall each line is, so that all seven fit without scrolling
+
+
+class ProgressPages:
+    """MapWindow is built on top of this, so "self" is the window."""
+
+    def show_progress(self):
+        """From today to the big things. Click a line to open its page."""
+        for words, (done, total), about, action in self.all_progress():
+            row = Progress(words, done, total, about if not total else "")
+            row.setFixedHeight(TALL)
+            row.picked.connect(action)
+            self.rows.addWidget(row)
+
+    def all_progress(self):
+        """For each line: its name, how far you are, and what to say if it's empty."""
+        month = months.this_month()
+        days = look_back.days_between(f"{month}-01", look_back.last_day(month))
+        pieces = [p for big in goals.big_goals() for p in goals.pieces_of(big["id"])]
+        name = months.name(month)
+        lanterns = ("Lanterns for the next place", world.to_next())
+        if lanterns[1] is None:
+            lanterns = ("Lanterns: every place is open", (1, 1))
+        fine = "none, and that's fine"
+        return [
+            ("Today's tasks", count_done(goals.for_today()), fine, self.open_today),
+            ("Today's habits", self.ticked_habits(), "none yet", self.open_today),
+            (
+                "This week's steps",
+                count_done(week.plan()),
+                "pick a few >",
+                self.opens("week"),
+            ),
+            (
+                f"{name}'s goals",
+                goals.count(self.goals),
+                "none yet",
+                self.opens("goals"),
+            ),
+            (
+                f"{name}'s habits",
+                look_back.add_up(days),
+                "none yet",
+                lambda: self.look_at_month(month),
+            ),
+            ("Big goals", goals.count(pieces), "in pieces >", self.opens("big")),
+            (*lanterns, "", self.opens("world")),
+        ]
+
+    def opens(self, view):
+        return lambda: self.look_at(view)
+
+    def ticked_habits(self):
+        mine = about_you.read().get("habits") or []
+        ticked = habits.done_on(habits.today())
+        return sum(1 for habit in mine if habit in ticked), len(mine)
+
+
+def count_done(steps):
+    return sum(1 for step in steps if step.get("done")), len(steps)

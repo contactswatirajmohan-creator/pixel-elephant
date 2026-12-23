@@ -3,6 +3,7 @@
 from datetime import date
 
 import diary
+import goals
 import world
 from calendar_pages import tick_icon
 from map_rows import Entry
@@ -25,7 +26,9 @@ class WorldPages:
         ):
             is_lit = world.is_lit(what)
             row = Entry(words, f"+{worth}", is_lit, tick_icon(is_lit))
-            row.picked.connect(self.asked_for_list.emit)
+            row.picked.connect(lambda: self.open_today())
+            if what == "tasks" and not is_lit and not goals.for_today():
+                row = self.free_day_row()
             self.rows.addWidget(row)
         rows = []
         cards = world.cards()

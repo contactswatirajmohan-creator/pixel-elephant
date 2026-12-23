@@ -35,6 +35,7 @@ def read():
         },
         "cards": [c for c in safe_file.list_in(notes, "cards") if is_card(c)],
         "seen": seen if type(seen) is int else 0,  # how many places you've been shown
+        "free": notes.get("free"),  # the last day you said there were no tasks
     }
 
 
@@ -105,6 +106,21 @@ def after_task(tag):
 def is_lit(what):
     """Have you earned today's lantern for "habits", or for "tasks"?"""
     return f"{what} {habits.today()}" in read()["lit"]
+
+
+# --- A day with no tasks ---
+
+
+def is_free():
+    """Did you say there's nothing to do today? Adding a task undoes it."""
+    return read()["free"] == habits.today() and not goals.for_today()
+
+
+def tick_free():
+    """No tasks today, or some after all. No lantern for it, and nothing lost."""
+    begin()
+    write({**read(), "free": None if is_free() else habits.today()})
+    return is_free()
 
 
 # --- Places ---

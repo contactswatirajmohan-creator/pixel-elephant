@@ -326,16 +326,18 @@ class CalendarPages:
         self.add_words("Which goals does this help this month? Up to three, or none.")
         open_goals = [goal for goal in self.goals if not goal.get("done")]
         linked = goals.homes_of(self.linking)
-        self.add_links(open_goals, linked, goals.set_homes)
+        buttons = self.buttons_for_task(self.linking)
+        self.add_links(open_goals, linked, goals.set_homes, buttons=buttons)
 
-    def add_links(self, choices, linked, save):
+    def add_links(self, choices, linked, save, about=None, buttons=()):
+        """The goals to choose from. "about" is what they're for."""
         rows = []
 
         def change(tags):
             if len(tags) > goals.MOST_LINKS:
                 self.say("three is plenty")
                 return
-            save(self.linking, tags)
+            save(about or self.linking, tags)
             self.refresh()
             self.tell_the_others()
 
@@ -350,7 +352,7 @@ class CalendarPages:
         row.picked.connect(lambda: change([]))
         rows.append(row)
         self.add_scroll(rows, 190)
-        self.add_buttons(("Done", self.finish_linking), yellow=True)
+        self.add_buttons(("Done", self.finish_linking), *buttons, yellow=True)
 
     def finish_linking(self):
         self.look_at(self.after_linking)
@@ -373,7 +375,7 @@ class CalendarPages:
     # --- Habits ---
 
     def habit_rows(self):
-        """General habits, beside the week's goals. They don't belong to anything."""
+        """Your habits, beside the week's goals."""
         rows = [self.heading("Habits (click one to tick it for today)")]
         days = look_back.week_from(week.monday())
         for habit in about_you.read().get("habits") or []:
@@ -390,7 +392,7 @@ class CalendarPages:
         self.add_scroll(rows, 186)
         if len(mine) < habits.MOST:
             self.add_field("Add a habit", self.add_habit)
-        self.add_buttons(("Done", lambda: self.open_week(week.monday())), yellow=True)
+        self.add_buttons(("Done", self.open_today), yellow=True)
 
     def habit_field(self, place, habit):
         field = QLineEdit(habit)
@@ -413,12 +415,17 @@ class CalendarPages:
         self.tell_the_others()
 
     def add_habit(self, name):
+        """Something for every day. Then he asks which goals it's for."""
         self.keep_habit_names()
-        names = about_you.read().get("habits") or []
-        if name in names or len(names) >= habits.MOST:
+        if not habits.add(name):
+            self.say("no new habit")
             return None
-        self.save_habits([*names, name])
-        self.refresh()
+        self.tell_the_others()
+        if goals.habit_choices():
+            then = "habits" if self.view == "habits" else "day"
+            self.ask_habit_goal(name, then)
+        else:
+            self.refresh()
         self.say("new habit")
         return name
 
@@ -432,6 +439,7 @@ class CalendarPages:
         for place, name in new_names.items():
             if name and name not in self.habit_names:
                 habits.rename(self.habit_names[place], name)
+                goals.rename_habit(self.habit_names[place], name)
                 self.habit_names[place] = name
                 self.save_habits(list(self.habit_names))
 

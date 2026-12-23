@@ -6,6 +6,7 @@ One thing can belong to up to three bigger goals, or to none.
 """
 
 import uuid
+from datetime import date, timedelta
 
 import about_you
 import diary
@@ -142,7 +143,40 @@ def tick(tag):
 
 def plan_for_today(tag):
     """Put a step on today's list, or take it off again."""
-    return change(tag, "today", lambda old: not old)
+    is_on = day_of(find(tag)) == habits.today()
+    set_day(tag, None if is_on else habits.today())
+    return not is_on
+
+
+def day_of(step):
+    """The day a step is for, or None. If that day has gone by, it's for today."""
+    day = step.get("day")
+    if step.get("today"):
+        return habits.today()
+    return max(day, habits.today()) if isinstance(day, str) else None
+
+
+def set_day(tag, day):
+    """Say which day a step is for. On that day, it joins today's list by itself."""
+    is_now = day is not None and day <= habits.today()
+    change(tag, "today", lambda old: is_now)
+    change(tag, "day", lambda old: None if is_now else day)
+    if day and day > habits.today():  # if it's in a week's plan, it goes to that week
+        when = date.fromisoformat(day)
+        monday = (when - timedelta(days=when.weekday())).isoformat()
+        change(tag, "week", lambda old: monday if old else old)
+
+
+def tasks_on(day):
+    """Everything for this day, if it's today or one still to come."""
+    if day == habits.today():
+        return for_today()
+    return in_order([s for s in live_steps() if day_of(s) == day]) if day else []
+
+
+def by_day(steps):
+    """The ones with a day come first, in order. The others can be any day."""
+    return sorted(steps, key=lambda step: day_of(step) or "9")
 
 
 def change(tag, what, how):
@@ -158,7 +192,7 @@ def change(tag, what, how):
 def for_today():
     """Steps on today's list. An unfinished one stays until you do it."""
     today = habits.today()
-    steps = [step for step in live_steps() if step.get("today")]
+    steps = [step for step in live_steps() if day_of(step) == today]
     return in_order([step for step in steps if step.get("done") in (None, today)])
 
 
@@ -237,9 +271,58 @@ def set_homes(tag, homes):
     write(goals)
 
 
+def open_goals():
+    """This month's goals that you haven't reached yet."""
+    return [goal for goal in on_the_map() if not goal.get("done")]
+
+
+def live_homes(tag):
+    """The goals a step is for, as goals."""
+    homes = homes_of(tag)
+    return [goal for goal in read() if goal["id"] in homes]
+
+
 def unlink(tag, goal_id):
     """This goal doesn't need that step any more, but another one still does."""
     set_homes(tag, [home for home in homes_of(tag) if home != goal_id])
+
+
+# --- What a habit is for ---
+# A habit never finishes, so it doesn't move a goal's bar. It only says what it's for.
+
+
+def habit_choices():
+    """This month's goals and your big ones, because a habit can outlive a month."""
+    return open_goals() + big_goals()
+
+
+def habit_links():
+    links = safe_file.read(FILE).get("habit goals")
+    return links if isinstance(links, dict) else {}
+
+
+def habit_homes(name):
+    """The goals this habit is for, leaving out any that are finished or put away."""
+    tags = safe_file.list_in(habit_links(), name)
+    return [goal for goal in habit_choices() if goal["id"] in tags]
+
+
+def set_habit_homes(name, tags):
+    save(**{"habit goals": {**habit_links(), name: tags}})
+
+
+def rename_habit(old, new):
+    """Better words for a habit. What it's for comes along."""
+    links = habit_links()
+    if old in links:
+        links[new] = links.pop(old)
+        save(**{"habit goals": links})
+
+
+def habits_for(tag):
+    """The habits you have now that help this goal."""
+    mine = about_you.read().get("habits") or []
+    return [name for name in mine if tag in safe_file.list_in(habit_links(), name)]
 
 
 # --- Waiting for a later month ---

@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QVBoxLayout, QWidget
 
 from company import LENGTHS
 from dares import COLOURS
+from habits import MOST
 from mac_desktop import bring_to_front, invite_typing
 from meeting import STYLE
 from month_art import WIDE
@@ -26,6 +27,7 @@ TICKED = QColor("#f6c844")
 HOVER = QColor("#f6ecd0")
 FONT = QFont("Menlo", 12)
 SMALL = QFont("Menlo", 10)
+BOLD = QFont("Menlo", 11, QFont.Weight.Bold)
 
 # The tick, drawn like the elephant: one letter for each pixel
 TICK = [
@@ -108,15 +110,18 @@ class Heading(QWidget):
 
     ticked = None  # there's nothing to tick
 
-    def __init__(self, text):
+    def __init__(self, text, is_big=False):
         super().__init__()
         self.text = text
-        self.setFixedSize(WIDTH - 2 * MARGIN, 20)
+        self.is_big = is_big  # it begins a new part, with a line above it
+        self.setFixedSize(WIDTH - 2 * MARGIN, 28 if is_big else 20)
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.setFont(SMALL)
-        painter.setPen(LINK)
+        if self.is_big:
+            painter.fillRect(0, 3, self.width(), PIXEL, INK)
+        painter.setFont(BOLD if self.is_big else SMALL)
+        painter.setPen(INK if self.is_big else LINK)
         painter.drawText(self.rect().adjusted(4, 4, 0, 0), MIDDLE, self.text)
 
 
@@ -213,6 +218,8 @@ class Week(QWidget):
 def count_up(name, finished, everything):
     """Such as "Habits: 2 of 5", or "Habits: all done"."""
     total = len(everything)
+    if not total:
+        return name
     return f"{name}: " + ("all done" if finished == total else f"{finished} of {total}")
 
 
@@ -242,6 +249,11 @@ class HabitList(QWidget):
     asked_for_world = Signal()
     asked_to_add = Signal()  # a task for today
     add_task = Signal(str)
+    asked_to_add_habit = Signal()
+    add_habit = Signal(str)
+    ticked_free = Signal()  # there are no tasks today
+    picked_home = Signal(str)  # a goal that the new task or habit is for
+    picked_week = Signal()  # it belongs in this week's plan
     drop_task = Signal(str)  # take it off today's list
     asked_to_edit = Signal()  # to add, change or put away habits
     asked_to_look_back = Signal()
@@ -297,23 +309,36 @@ class HabitList(QWidget):
             self.add_link(links["letter"], self.asked_for_letters.emit)
         if "him" in links:
             self.add_link(links["him"], self.asked_for_him.emit)
-        if steps:
-            finished = sum(1 for step in steps if step.get("done"))
-            self.rows.addWidget(Heading(count_up("Today's tasks", finished, steps)))
+        finished = sum(1 for step in steps if step.get("done"))
+        title = count_up("TASKS, just today", finished, steps)
+        self.rows.addWidget(Heading(title, is_big=True))
+        if not steps:
+            row = Row("No tasks today", ticked="free" in links)
+            row.clicked.connect(lambda _: self.ticked_free.emit())
+            self.rows.addWidget(row)
         for step in steps:
             row = Row(step["name"], ticked=bool(step.get("done")))
             row.clicked.connect(lambda _, tag=step["id"]: self.picked_step.emit(tag))
             self.rows.addWidget(row)
-        self.add_link("+ Add a task for today", self.asked_to_add.emit)
+        self.add_link("+ Add a task", self.asked_to_add.emit)
         if "plan" in links:
             self.add_link(links["plan"], self.asked_for_plan.emit)
-        if habits:
-            finished = sum(1 for habit in habits if habit in done)
-            self.rows.addWidget(Heading(count_up("Habits", finished, habits)))
+        finished = sum(1 for habit in habits if habit in done)
+        title = count_up("HABITS, every day", finished, habits)
+        self.rows.addWidget(Heading(title, is_big=True))
         for habit in habits:
             row = Row(habit, ticked=habit in done)
             row.clicked.connect(self.picked)
             self.rows.addWidget(row)
+        if len(habits) < MOST:
+            self.add_link("+ Add a habit", self.asked_to_add_habit.emit)
+        if habits:
+            self.add_pair(
+                ("Edit habits >", self.asked_to_edit.emit),
+                ("This week >", self.asked_for_week.emit),
+            )
+        else:
+            self.add_link("Choose some habits >", self.asked_for_habits.emit)
         if brave:
             row = BraveThing(brave)
             row.clicked.connect(self.ticked_brave)
@@ -321,11 +346,6 @@ class HabitList(QWidget):
             self.rows.addWidget(row)
         if "door" in links:
             self.add_link(links["door"], self.asked_for_door.emit)
-        if not habits:
-            self.add_link("Choose some habits >", self.asked_for_habits.emit)
-        else:
-            self.add_link("Edit my habits >", self.asked_to_edit.emit)
-        self.add_link("Habits this week >", self.asked_for_week.emit)
         self.add_pair(
             ("Your map >", self.asked_for_map.emit),
             ("Today's news >", self.asked_for_news.emit),
@@ -378,15 +398,7 @@ class HabitList(QWidget):
         """A box for a new task, and a way to take one off today's list."""
         self.clear()
         self.rows.addWidget(Words(words))
-        field = self.add_field("Such as: call the bank")
-
-        def add():
-            name = " ".join(field.text().split())
-            if name:
-                self.add_task.emit(name)
-
-        field.returnPressed.connect(add)
-        self.add_link("Add it", add)
+        field = self.add_box("Such as: call the bank", self.add_task)
         waiting = [step for step in steps if not step.get("done")]
         if waiting:
             self.rows.addWidget(Heading("Not today after all? Click it."))
@@ -397,7 +409,48 @@ class HabitList(QWidget):
         self.finish()
         self.start_typing(field)
 
+    def show_adding_habit(self, words):
+        self.clear()
+        self.rows.addWidget(Words(words))
+        field = self.add_box("Such as: read ten pages", self.add_habit)
+        self.add_link("< Today", self.asked_for_today.emit)
+        self.finish()
+        self.start_typing(field)
+
+    def show_asking(self, words, groups, chosen, in_week=None):
+        """What is it for? Tick one goal, a few, or none of them."""
+        self.clear()
+        self.rows.addWidget(Words(words))
+        for title, choices in groups:
+            if choices:
+                self.rows.addWidget(Heading(title))
+            for goal in choices:
+                row = Row(goal["name"], ticked=goal["id"] in chosen)
+                row.clicked.connect(lambda _, t=goal["id"]: self.picked_home.emit(t))
+                self.rows.addWidget(row)
+        if in_week is not None:  # None means that you haven't planned this week
+            self.rows.addWidget(Heading("And this week?"))
+            row = Row("Part of my week's plan", ticked=in_week)
+            row.clicked.connect(lambda _: self.picked_week.emit())
+            self.rows.addWidget(row)
+        words = "Done >" if chosen or in_week else "None, and that's fine >"
+        self.add_link(words, self.asked_for_today.emit)
+        self.finish()
+
     # --- Building a page ---
+
+    def add_box(self, example, signal):
+        """A box to type in, and a line to click when you've finished."""
+        field = self.add_field(example)
+
+        def add():
+            name = " ".join(field.text().split())
+            if name:
+                signal.emit(name)
+
+        field.returnPressed.connect(add)
+        self.add_link("Add it", add)
+        return field
 
     def add_field(self, example):
         field = QLineEdit()

@@ -144,7 +144,9 @@ class Street(Land):
             wide = (HOME if name == "home" else SHOP) * ZOOM
             wide = min(wide, self.width() - left)
             box = QRect(left, top, wide, LABELS)
-            painter.setPen(YELLOW if name == self.shop else CREAM)
+            if name == self.shop:  # you are here
+                painter.fillRect(box.adjusted(6, 2, -6, -2), YELLOW)
+            painter.setPen(DARK if name == self.shop else CREAM)
             painter.drawText(box, Qt.AlignmentFlag.AlignCenter, words)
             left += wide
 

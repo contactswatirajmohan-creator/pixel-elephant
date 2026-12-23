@@ -58,6 +58,9 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `goals.py`: the rules for goals and steps
 - `week.py`: the rules for planning your week
 - `map_window.py`: the map window
+- `progress_pages.py`: the first page, with everything summed up
+- `planner_pages.py`: the Day page, with tasks on the left and habits on the right
+- `days_picture.py`: the road with seven days that he walks along
 - `goal_pages.py`: its goal pages: big goals, this month, and putting things away
 - `calendar_pages.py`: the calendar, what belongs to what, and the page for habits
 - `look_back.py`: adds up a week or a month

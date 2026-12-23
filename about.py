@@ -2,6 +2,8 @@
 
 # One line at the bottom of each page
 IN_ONE_LINE = {
+    "progress": "Progress: everything on one page. Click any line to open it.",
+    "day": "Day: click any day, and I'll walk there. A day with no tasks is fine.",
     "big": "Big goals: what you want from life. Too big for a month. That's the point.",
     "goals": "This month: up to four pieces of your big goals, made of small steps.",
     "calendar": "Calendar: look back at this month, or plan a later one.",
@@ -41,7 +43,8 @@ SECTIONS = [
         "THIS MONTH: pieces of those. Up to four.\n"
         "STEPS: what each piece is made of. Up to six.\n"
         "THIS WEEK: the steps you pick. Up to seven.\n"
-        "TODAY: the ones you put on today's list.\n\n"
+        "DAY: click \"day?\" on a step to say which day it's for. When that day comes, "
+        "it's on your list.\n\n"
         "If something has a time, write it at the end: \"call the bank 3pm\". I'll "
         "tell you when it's time, once.\n\n"
         "Change your mind whenever you like. \"Edit\" changes the words. \"Put away\" "
@@ -56,7 +59,8 @@ SECTIONS = [
         "once in the month. Otherwise you'd be doing sums, and I'd be impressed for "
         "the wrong reasons.\n\n"
         "To change a goal, use \"Edit\" and then \"What for?\". To change a step, use "
-        "\"Edit\" on This week.",
+        "\"Edit\" on This week, or \"what for?\" on Day. Habits can be for a goal too. "
+        "They don't move its bar, because a habit never finishes.",
     ),
     (
         "The pictures of your days",
@@ -103,9 +107,9 @@ SECTIONS = [
         "you did.\n\n"
         "Every third tick turns up a clue in the story. Do most of them on five days "
         "of a week, and it's a really good week.\n\n"
-        "They don't belong to a goal. They have their own place under This week, with "
-        "a square for each day. To change them, click \"Habits\" there. If you change "
-        "the words, the old ticks come along.\n\n"
+        "A task is for one day, and a habit is for every day. On the Day page, tasks "
+        "are on the left and habits are on the right. Add either one there. "
+        "\"Change or put away\" is for the words, and the old ticks come along.\n\n"
         "My day ends at three in the morning, so a late night still counts.",
     ),
     (
@@ -114,6 +118,7 @@ SECTIONS = [
         "don't go into the dark without a lantern.\n\n"
         "Finish everything on today's list: two lanterns.\n"
         "Do most of today's habits: one lantern.\n\n"
+        "No tasks today? Tick \"No tasks today\". You lose nothing.\n\n"
         "That's once a day for each. Lanterns are never spent, and never taken away. "
         "Miss a day, and they'll wait. Habits will get us there on their own, but it's "
         "the scenic route.\n\n"

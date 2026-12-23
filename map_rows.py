@@ -1,10 +1,13 @@
 """The rows on the left of the map: goals, steps and progress bars."""
 
+from datetime import date
+
 from PySide6.QtCore import QRect, Qt, Signal
 from PySide6.QtGui import QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 import goals
+import habits
 import week
 from habit_list import BOX, HOVER, TICKED, draw_box
 from pixels import INK, LINK, PIXEL, draw_door, draw_thing
@@ -20,9 +23,19 @@ BAR_HEIGHT = 10
 MOST_BLOCKS = 14  # with more steps than this, a block stands for a few of them
 
 
+def when_words(day):
+    """Such as "today", "Thu" or "3 Jan". A question mark means it has no day yet."""
+    if day is None:
+        return "day?"
+    if day == habits.today():
+        return "today"
+    when = date.fromisoformat(day)
+    is_near = (when - date.fromisoformat(habits.today())).days < 7
+    return f"{when:%a}" if is_near else f"{when.day} {when:%b}"
+
 
 class Step(QWidget):
-    """One step. Tick it on the left, or put it on today's list on the right."""
+    """One step. Tick it on the left, or give it a day on the right."""
 
     ticked = Signal(str)
     planned = Signal(str)
@@ -44,7 +57,7 @@ class Step(QWidget):
     def side_words(self):
         if self.step.get("done"):
             return ""
-        return "today *" if self.step.get("today") else "today?"
+        return when_words(goals.day_of(self.step))
 
     def buttons_start(self):
         return self.width() - TODAY - REMOVE
@@ -101,7 +114,10 @@ class Choice(Step):
         return self.step.get("week") == week.monday()
 
     def side_words(self):
-        return "last time" if week.is_left_over(self.step) else ""
+        if week.is_left_over(self.step):
+            return "last time"
+        day = goals.day_of(self.step)
+        return when_words(day) if day else ""
 
     def mousePressEvent(self, event):
         if self.can_remove and event.position().x() >= self.width() - REMOVE:

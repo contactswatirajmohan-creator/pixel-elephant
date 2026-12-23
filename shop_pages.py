@@ -49,15 +49,18 @@ class ShopPages(BookPages):
             self.street.show_street(at)
             if self.street.going_to != self.street.spot_of(at):
                 self.street.walk_to(at)
+        is_days = self.tabs["day"].isChecked()
+        if is_days:
+            self.show_days()
+        self.days.setVisible(is_days)
         self.street.setVisible(is_street)
         self.world.setVisible(is_world)
         self.house.setVisible(is_home)
-        self.land.setVisible(not is_street and not is_world and not is_home)
+        self.land.setVisible(not (is_street or is_world or is_home or is_days))
 
     def go_to_shop(self, shop):
-        if shop == "home":  # the first click is his front door, and the next goes in
-            is_there = self.view == "presents" and not coins.has_gift()
-            self.look_at("home" if is_there else "presents")
+        if shop == "home":  # go in, unless there's a present on the step
+            self.look_at("presents" if coins.has_gift() else "home")
             return
         self.shop = shop
         self.item = 0
@@ -121,7 +124,7 @@ class ShopPages(BookPages):
             (what["door"], lambda shop=shop: self.go_to_shop(shop))
             for shop, what in SHOPS.items()
         ]
-        self.add_buttons(*doors, ("Home", lambda: self.look_at("presents")))
+        self.add_buttons(*doors)
 
     def read_item(self, number):
         self.item = max(0, min(number, len(self.for_sale()) - 1))
@@ -208,7 +211,6 @@ class ShopPages(BookPages):
         self.add_buttons(
             *first,
             ("Go inside", lambda: self.look_at("home")),
-            ("The shops", lambda: self.look_at("shops")),
             yellow=True,
         )
         for number, (who, what, note) in enumerate(self.presents()):
@@ -226,6 +228,9 @@ class ShopPages(BookPages):
     def read_present(self, number, slowly=False):
         presents = self.presents()
         if not presents:
+            text = "Nothing here yet. There's one for you at the end of every week. "
+            text += "Whatever you buy for him in the shops turns up here too."
+            self.show_page({"kind": "help", "title": "Gifts", "text": text}, False)
             return
         self.present = max(0, min(number, len(presents) - 1))
         who, what, note = presents[self.present]

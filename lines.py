@@ -420,6 +420,19 @@ MAP = {
     "unwrapped": [
         "You opened it! I watched the whole thing. I didn't blink.",
     ],
+    "day": [
+        "Tasks on the left are for one day. Habits on the right are for every day.",
+    ],
+    "new task": [
+        "It's on today's list. I've sharpened a pencil for the tick.",
+    ],
+    "free day": [
+        "No tasks today. That's not laziness. That's a gap in the traffic.",
+        "A day with no tasks. Finished before breakfast. Very efficient.",
+    ],
+    "no new habit": [
+        "We've got that one already, or there's no room. Eight is a lot of every day.",
+    ],
     "new habit": [
         "A new habit. I'll pretend we've always done this. That helps.",
     ],
@@ -473,10 +486,10 @@ MAP = {
         "Everything you picked, you did. Nobody's stealing this week. Let them try.",
     ],
     "planned": [
-        "On today's list. It'll be next to your habits. They'll be nice to it.",
+        "It's got a day now. When that day comes, it'll be on your list. I'll see to it.",
     ],
     "not today": [
-        "Not today, then. It'll still be here. It's a stone. It's very patient.",
+        "No day for that one, then. It'll still be here. It's very patient.",
     ],
     "undone": [
         "Not done yet? Fine. The story stays where it is. No refunds, no returns.",
@@ -618,6 +631,21 @@ TIME_FOR_TASK = [
     "\"{task}\". It's now o'clock.",
     "A message from this morning's you: \"{task}\". They seemed very sure.",
 ]
+ASK_FOR_HABIT = "What would you like to do every day? Small enough for a bad day, too."
+HAVE_HABIT = "We've got that one already. I like that you're keen."
+WHAT_FOR = "What's it for?"
+THREE_IS_PLENTY = "Three is plenty. Untick one first."
+WEEK_IS_FULL = "That's seven for this week already. It'll keep."
+NEW_HABIT = [
+    "A new habit. I'll pretend we've always done this. That helps.",
+    "Every day, then. I'll be here. I'm always here. I live here.",
+]
+FREE_DAY = [
+    "No tasks today. That's not laziness. That's a gap in the traffic.",
+    "Nothing on the list. Good. I've cleared my schedule to admire it.",
+    "A day with no tasks. Finished before breakfast. Very efficient.",
+]
+NEW_PROGRESS = "Everything on one page, and five buttons, not eleven. Click any line to open it."
 NOT_TODAY = "Not today, then. It's still in your week, or in your odds and ends."
 STEP_DONE = [
     "A step! On the actual road! Come and see where we are.",

@@ -77,6 +77,13 @@ class GoalPages:
             rows.append(row)
         if not rows:
             rows.append(self.heading("Nothing here yet. Let's cut off a piece."))
+        helpers = goals.habits_for(goal["id"])
+        if helpers:
+            rows.append(self.heading("Habits that help"))
+        for habit in helpers:
+            row = Entry(habit, "habit >", is_chosen=False)
+            row.picked.connect(self.open_today)
+            rows.append(row)
         self.add_scroll(rows, 122)
         self.add_field(f"A piece of it for {this_month()}", self.add_piece)
         self.add_buttons(("Help me break it down >", self.break_down), yellow=True)
@@ -205,7 +212,9 @@ class GoalPages:
     def show_goal(self):
         goal = self.goal()
         self.show_way_round()
-        about = self.for_words(goal)
+        helpers = len(goals.habits_for(goal["id"]))
+        about = f"{helpers} habit{'s' * (helpers > 1)}" if helpers else ""
+        about = ", ".join(words for words in (about, self.for_words(goal)) if words)
         bar = Progress(goal["name"], *goals.count([goal]), about, can_click=False)
         self.rows.addWidget(bar)
         steps = goals.steps_of(goal)
