@@ -286,6 +286,13 @@ NAP_2[4:28] = [
     "ogoogggggogggoooooybyogggggggggo",
 ]
 
+# The same two in bed. There, his Zs are drawn over the bed instead
+IN_BED_1, IN_BED_2 = (
+    [row.replace("w", ".") if number < 16 else row for number, row in enumerate(rows)]
+    for rows in (NAP_1, NAP_2)
+)
+QUILT = ["#c8505a", "#f6c844", "#9fd3c7", "#b9a2dc", "#e8b0b8"]
+
 # Being carried, with dangling legs
 CARRIED_1 = [
     "................................",
@@ -392,6 +399,8 @@ FRAMES = {
     "sit blink": SIT_BLINK,
     "nap 1": NAP_1,
     "nap 2": NAP_2,
+    "nap in bed 1": IN_BED_1,
+    "nap in bed 2": IN_BED_2,
     "carried 1": CARRIED_1,
     "carried 2": CARRIED_2,
     "work 1": WORK_1,
@@ -412,6 +421,8 @@ HAT_SPOTS = {
     "sit blink": (16, 4),
     "nap 1": (21, 14),
     "nap 2": (21, 14),
+    "nap in bed 1": (21, 14),
+    "nap in bed 2": (21, 14),
     "carried 1": (21, 4),  # pulled down, because he's holding on to it
     "carried 2": (21, 4),
     "work 1": (16, 4),

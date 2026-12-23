@@ -25,6 +25,16 @@ LINES = {
         "Is this a social call? I'm asking because I'd like to have tidied.",
         "Present.",
     ],
+    "off to bed": [
+        "Goodnight. I've brought my own blanket. I bring it everywhere.",
+        "Bed? I thought you'd never ask. Wake me if something's on fire, or on offer.",
+        "Night. You should go too, you know. I'm only saying it because I'm right.",
+        "I'll dream about us finishing everything. Then I'll dream about soup.",
+    ],
+    "morning": [
+        "I slept so well that I've forgotten what I was worried about. Don't remind me.",
+        "I'm up! I've folded the blanket. I've rolled the blanket. I've hidden it.",
+    ],
     "woken up": [
         "I was resting my eyes. There's a difference, and you know it.",
         "I was in the middle of a dream. There was soup. Now there's no soup.",
@@ -479,6 +489,16 @@ MAP = {
         "Come in, come in. Shoes off. All of them.",
         "This is where I keep everything you've given me. And the toaster.",
         "Please don't touch the jar. You can touch the jar. Gently.",
+    ],
+    "into bed": [
+        "Oh. Oh, that's the good side. Leave the door open a bit. Bit more. Perfect.",
+        "I'm only getting in to keep it warm. For later. For me.",
+        "Goodnight. If you hear a trombone, it's a dream, or I've bought one.",
+        "Tuck in the corner. No, the other one. You're very good at this.",
+    ],
+    "out of bed": [
+        "I'm up. I was up. I was up on the inside.",
+        "Five more minutes. That was a statement, but I'll take it as a question.",
     ],
     "luck": [
         "Your luck. I don't make it. I just hold the doors.",

@@ -6,6 +6,8 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 import coins
 import diary
 import house
+from bedtime import draw_in_bed
+from elephant_art import QUILT
 from house import CORNERS, HIS_OWN
 from land import (
     ACROSS,
@@ -20,7 +22,7 @@ from land import (
     Land,
     blocks,
 )
-from pixels import draw_elephant, draw_thing
+from pixels import WEARING, draw_elephant, draw_thing
 from shop_things import THINGS, small_picture
 from your_books import on_the_shelf, picture_of
 
@@ -28,7 +30,6 @@ FLOOR = 77  # where the wall stops
 WALL, STRIPE = "#e9d6bd", "#e2cbae"
 WOOD, DARK_WOOD, EDGE = "#a8794f", "#8a6444", "#3e3c4e"
 BUMBLEBEE = {"y": "#f6c844", "b": "#262432"}
-QUILT = ["#c8505a", "#f6c844", "#9fd3c7", "#b9a2dc", "#e8b0b8"]
 FLAMES = [(3, 5, 9), (5, 8, 4), (4, 9, 6)]  # three heights, and they take turns
 HATS_ACROSS = 3
 JEWELS_ACROSS = 3
@@ -36,6 +37,9 @@ SOUVENIRS_ACROSS = 4
 BOOKS_ACROSS = 8
 BOOKS = 2 * BOOKS_ACROSS  # how many of yours there's room for
 
+BED = ("bed", "his", "bed")
+ZS = [(8, 47, 3), (12, 41, 4), (17, 37, 5)]  # from the left, the top, and how wide
+IN_BED = (7, 38)  # where his picture goes: from the left, and from the top
 YOUR_SHELVES = ("books", "yours", None)  # what you click when there's no book there
 
 
@@ -75,12 +79,15 @@ class House(Land):
     def __init__(self):
         super().__init__()
         self.chosen_thing = None
+        self.is_bedtime = False  # have you sent him to bed?
         self.boxes = []  # what you can click: the box, and the thing in it
 
     def show_house(self, thing):
         """Draw it again, because there may be something new in it."""
         self.chosen_thing = thing
         corner = thing[0]
+        if thing != BED:
+            self.is_bedtime = False  # there's something to look at, so he's up
         if self.isHidden():
             self.put_him_at(corner)
         elif self.going_to != self.spot_of(corner):
@@ -224,6 +231,27 @@ class House(Land):
             for y, up in ((box.top(), 1), (box.bottom(), -1)):
                 painter.fillRect(min(x, x + 3 * way), y, 4, 1, QColor("#d9553f"))
                 painter.fillRect(x, min(y, y + 3 * up), 1, 4, QColor("#d9553f"))
+
+    def is_in_bed(self):
+        return self.is_bedtime and not self.is_walking()
+
+    def draw_him(self, painter):
+        """In bed he lies the other way round, with his head on the pillow."""
+        if not self.is_in_bed():
+            super().draw_him(painter)
+            return
+        breath = self.beat // 5 % 2
+        painter.save()
+        painter.translate(*IN_BED)
+        frame = f"nap in bed {breath + 1}"
+        draw_in_bed(painter, frame, 1, mirrored=True, wearing=WEARING)
+        painter.restore()
+        blocks(painter, EDGE, (41, 58, 3, 19))  # the end of the bed is in front
+        for number in range(self.beat // 4 % 4):  # up to three Zs, one by one
+            x, y, wide = ZS[number]
+            blocks(painter, "#7a5aa8", (x, y, wide, 1), (x, y + wide - 1, wide, 1))
+            for step in range(wide):
+                blocks(painter, "#7a5aa8", (x + wide - 1 - step, y + step, 1, 1))
 
     def draw_snow(self, painter):
         """No snow indoors. There's a fire, though."""

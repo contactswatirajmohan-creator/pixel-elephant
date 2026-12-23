@@ -391,7 +391,7 @@ class MapWindow(
         self.days.picked_day.connect(self.go_to_day)
         self.days.hide()
         self.house = House()
-        self.house.picked_thing.connect(self.visit_thing)
+        self.house.picked_thing.connect(self.go_to_thing)
         self.house.hide()
 
         self.side = QWidget()

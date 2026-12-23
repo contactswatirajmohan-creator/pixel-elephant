@@ -34,6 +34,7 @@ SECTIONS = [
         "go exploring because of it.\n\n"
         "Double click me for today's list. Right click me for everything else. If you "
         "can't find me, use my icon in the Dock.\n\n"
+        "\"Send him to bed\" tucks me in until morning. Tap me, and I'm up.\n\n"
         "I nap, and I tease, and I'm never ill or cross with you. There are no "
         "streaks to break. A quiet week is only a quiet week. I'll put the kettle on.",
     ),

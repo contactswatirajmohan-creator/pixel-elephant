@@ -175,17 +175,20 @@ class Land(QWidget):
         painter.scale(ZOOM, ZOOM)
         self.draw_snow(painter)
 
-        painter.save()
-        painter.translate(self.he_is_at, self.stands_at - 30)
-        frame = WALK[self.beat % len(WALK)] if self.is_walking() else self.resting()
-        draw_elephant(painter, frame, 1, self.facing_left and self.is_walking())
-        painter.restore()
+        self.draw_him(painter)
 
         painter.resetTransform()
         self.draw_fog(painter)
         for x, y, _, _, colour in self.confetti:
             painter.fillRect(int(x), int(y), 6, 6, colour)
         self.draw_labels(painter)
+
+    def draw_him(self, painter):
+        painter.save()
+        painter.translate(self.he_is_at, self.stands_at - 30)
+        frame = WALK[self.beat % len(WALK)] if self.is_walking() else self.resting()
+        draw_elephant(painter, frame, 1, self.facing_left and self.is_walking())
+        painter.restore()
 
     def resting(self):
         return "blink" if self.beat % 11 == 0 else "stand"

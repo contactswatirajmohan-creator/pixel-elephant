@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 import about_you
 import adventure
+import bedtime
 import clock_words
 import coins
 import copies
@@ -123,7 +124,7 @@ from mac_desktop import (
 )
 from meeting import Meeting
 from news_window import NewsWindow
-from pixels import INK, draw_elephant, draw_paper, draw_thing
+from pixels import INK, WEARING, draw_elephant, draw_paper, draw_thing
 from shop_art import COIN
 
 GRID = 32  # the drawing is 32 pixels wide and tall
@@ -253,6 +254,7 @@ class Elephant(QWidget):
         self.change_mood("standing")
 
         # A joke book with one shuffled pile for each kind of moment
+        self.gets_up = None  # when you send him to bed, this is when he wakes up
         self.lines = {moment: Deck(lines) for moment, lines in LINES.items()}
         self.away_lines = {length: Deck(lines) for length, lines in AWAY.items()}
         self.found_lines = Deck(FOUND)
@@ -431,8 +433,10 @@ class Elephant(QWidget):
         away = diary.minutes_since(self.last_entry)
         self.write_diary()
         if away is not None and away >= AWAY_AFTER and not self.is_occupied():
-            self.welcome_back(away)
+            if not self.is_in_bed() or diary.now() >= self.gets_up:
+                self.welcome_back(away)
         else:
+            self.think_about_getting_up()
             self.think_about_the_time()
             self.think_about_month()
             self.think_about_adventure()
@@ -935,6 +939,24 @@ class Elephant(QWidget):
     def open_house(self):
         self.open_map(view="home")
 
+    def go_to_bed(self):
+        """He sleeps where he is, under a quilt, until you tap him or it's morning."""
+        if self.is_occupied() or self.grab_point is not None:
+            return
+        if self.habit_list.isVisible():
+            self.habit_list.close()
+        self.gets_up = bedtime.wakes_at()
+        self.change_mood("napping")
+        self.say(self.lines["off to bed"].draw())
+
+    def is_in_bed(self):
+        return self.gets_up is not None
+
+    def think_about_getting_up(self):
+        if self.is_in_bed() and diary.now() >= self.gets_up:
+            self.change_mood("standing")
+            self.say(self.lines["morning"].draw())
+
     def open_about(self):
         self.open_map(view="about")
 
@@ -1035,6 +1057,8 @@ class Elephant(QWidget):
             is_time = clock_words.is_time_for(step["name"])
             if step.get("done") or told in self.times_said or not is_time:
                 continue
+            if self.is_in_bed():
+                self.change_mood("standing")  # he gets up for this
             if not self.busy():
                 self.times_said.add(told)
                 words = self.time_lines.draw().format(task=step["name"])
@@ -1097,7 +1121,7 @@ class Elephant(QWidget):
         using = self.habit_list.isVisible() or self.bubble.isVisible()
         if using or self.trip or self.sitting or self.picked_up or self.meeting:
             return
-        if self.is_reading():
+        if self.is_reading() or self.is_in_bed():
             return
         if self.away:
             if adventure.minutes_left() == 0:
@@ -1249,6 +1273,8 @@ class Elephant(QWidget):
         if mood in ("walking", "napping") and self.habit_list.isVisible():
             mood = "sitting"  # it stays beside the list while you use it
         self.mood = mood
+        if mood != "napping":
+            self.gets_up = None
         if mood == "walking":
             self.start_stroll()
         else:
@@ -1278,7 +1304,7 @@ class Elephant(QWidget):
         self.timer.start(HOLD[name])
 
     def fidget(self):
-        if self.mood in PATIENCE:
+        if self.mood in PATIENCE and not self.is_in_bed():
             self.fidgets_left -= 1
         self.show_picture(pick(FIDGETS[self.mood]))
 
@@ -1397,6 +1423,9 @@ class Elephant(QWidget):
         if self.away:
             draw_thing(painter, things_art.SIGN, SCALE)
             return
+        if self.is_in_bed():
+            bedtime.draw_in_bed(painter, self.frame, SCALE, wearing=WEARING)
+            return
         draw_elephant(painter, self.frame, SCALE, mirrored=self.facing == LEFT)
         if self.book_in_hand and self.frame.startswith("sit"):
             painter.save()
@@ -1507,6 +1536,7 @@ class Elephant(QWidget):
         menu.addAction("Letters", self.open_letters)
         menu.addAction("The shops", self.open_shops)
         menu.addAction("His home", self.open_house)
+        menu.addAction("Send him to bed", self.go_to_bed)
         menu.addAction("Your luck", self.open_luck)
         menu.addAction("What he's been up to", self.open_his_life)
         menu.addAction("Today's news", self.open_news)

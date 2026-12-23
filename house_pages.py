@@ -7,6 +7,7 @@ import coins
 import diary
 import house
 import your_books
+from house_map import BED
 from map_rows import Entry
 from shop_pages import KEPT
 from shop_things import THINGS, looks_of, part_of
@@ -35,7 +36,7 @@ class HousePages:
             for thing in here:
                 name, side = self.words_for(thing)
                 row = Entry(name, side, thing == self.at_home)
-                row.picked.connect(lambda thing=thing: self.visit_thing(thing))
+                row.picked.connect(lambda thing=thing: self.go_to_thing(thing))
                 rows.append(row)
             if corner == "books":
                 count = len(your_books.on_the_shelf())
@@ -66,7 +67,11 @@ class HousePages:
     def add_home_buttons(self):
         """What you can do with the thing you're looking at."""
         _, kind, name = self.at_home
-        if kind == "from you" and part_of(name):
+        if self.at_home == BED and self.house.is_bedtime:
+            self.add_buttons(("Wake him up", self.wake_him), yellow=True)
+        elif self.at_home == BED:
+            self.add_buttons(("Send him to bed", self.send_to_bed), yellow=True)
+        elif kind == "from you" and part_of(name):
             words = "Take it off" if coins.is_wearing(name) else "Put it on him"
             self.add_buttons((words, lambda: self.change_clothes(name)), yellow=True)
         elif kind == "from you" and house.is_book(name):
@@ -80,6 +85,23 @@ class HousePages:
             self.visit_thing(("souvenirs", "souvenir", newest), slowly=True)
         else:
             self.visit_thing(self.at_home)
+
+    def go_to_thing(self, thing):
+        """You clicked it. If it's his bed, he gets in."""
+        if thing == BED and not self.house.is_bedtime:
+            self.send_to_bed()
+        else:
+            self.visit_thing(thing)
+
+    def send_to_bed(self):
+        self.house.is_bedtime = True
+        self.visit_thing(BED)
+        self.say("into bed")
+
+    def wake_him(self):
+        self.house.is_bedtime = False
+        self.visit_thing(BED)
+        self.say("out of bed")
 
     def visit_thing(self, thing, slowly=False):
         """Read about one thing. If it's gone, start at the bed again."""
