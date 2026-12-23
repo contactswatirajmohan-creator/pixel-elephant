@@ -99,8 +99,8 @@ SECTIONS = [
         "Habits",
         "Your habits are on today's list. Double click me to see it, and tick what "
         "you did.\n\n"
-        "Every third tick turns up a clue in the story. Habits ticked on four days of "
-        "a week make it a really good week.\n\n"
+        "Every third tick turns up a clue in the story. Do most of them on five days "
+        "of a week, and it's a really good week.\n\n"
         "They don't belong to a goal. They have their own place under This week, with "
         "a square for each day. To change them, click \"Habits\" there. If you change "
         "the words, the old ticks come along.\n\n"
