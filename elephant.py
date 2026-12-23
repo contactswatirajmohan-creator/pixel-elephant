@@ -13,6 +13,7 @@ import habits
 import login
 import safe_file
 from bubble import Bubble
+from company import Sitting
 from deck import Deck
 from habit_list import HabitList
 from lines import (
@@ -20,6 +21,7 @@ from lines import (
     ALL_DONE,
     AWAY,
     BOOKS,
+    COMPANY,
     DAY,
     FACTS,
     FIRST_MEETING,
@@ -57,6 +59,8 @@ HOLD = {
     "nap 2": 1400,
     "carried 1": 200,
     "carried 2": 200,
+    "work 1": 2200,
+    "work 2": 1600,
 }
 
 # The main picture for each mood
@@ -65,6 +69,7 @@ MAIN_PICTURE = {
     "sitting": "sit",
     "napping": "nap 1",
     "carried": "carried 1",
+    "working": "work 1",
 }
 
 # The little movements in each mood. A bigger number means more often.
@@ -73,6 +78,7 @@ FIDGETS = {
     "sitting": {"sit breathe": 6, "sit blink": 2},
     "napping": {"nap 2": 1},
     "carried": {"carried 2": 1},
+    "working": {"work 2": 1},
 }
 
 # How many fidgets before it changes mood: at least, at most
@@ -109,6 +115,9 @@ VISIT = 10_000  # how long it stays in front of your windows (1000 is one second
 # Three happy hops when every habit is ticked: how high it is at each moment
 HOPS = [4, 8, 10, 8, 4, 0] * 3
 
+# "Sit with me"
+LAST_WORD = 20_000  # how long its bubble stays when time is up, so you don't miss it
+
 RIGHT = 1
 LEFT = -1
 
@@ -129,6 +138,7 @@ class Elephant(QWidget):
         self.height_now = 0  # how far off the ground it is, in the middle of a hop
         self.hops_left = []
         self.in_front = False
+        self.sitting = None  # the stretch of work you are doing together
         self.setFixedSize(GRID * SCALE, GRID * SCALE)
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -162,6 +172,13 @@ class Elephant(QWidget):
         self.habit_list.picked.connect(self.tick_habit)
         self.habit_list.asked_for_habits.connect(self.meet)
         self.habit_list.closed.connect(self.finish_list)
+
+        self.company_lines = {when: Deck(lines) for when, lines in COMPANY.items()}
+        self.habit_list.asked_for_company.connect(self.ask_about_work)
+        self.habit_list.start_company.connect(self.start_sitting)
+        self.habit_list.stop_company.connect(self.stop_sitting)
+        self.sitting_timer = QTimer(self)
+        self.sitting_timer.timeout.connect(self.check_sitting)
 
         self.tap_timer = QTimer(self)  # waits to see if a second tap is coming
         self.tap_timer.setSingleShot(True)
@@ -229,7 +246,7 @@ class Elephant(QWidget):
             self.open_list()  # a new day has started: a fresh list
         away = diary.minutes_since(self.last_entry)
         self.write_diary()
-        if away is not None and away >= AWAY_AFTER:
+        if away is not None and away >= AWAY_AFTER and self.sitting is None:
             self.welcome_back(away)
 
     def greet(self):
@@ -273,6 +290,9 @@ class Elephant(QWidget):
         if self.habit_list.isVisible():
             bring_to_front(self.habit_list)
             return
+        if self.sitting:
+            self.say_time_left()
+            return
         self.change_mood("standing")
         if not self.greet():
             self.say(self.found_lines.draw())
@@ -285,7 +305,7 @@ class Elephant(QWidget):
     def go_back(self):
         """Return behind the windows, once you have finished with it."""
         talking = self.bubble.isVisible() or self.habit_list.isVisible()
-        if self.grab_point is not None or talking:
+        if self.grab_point is not None or talking or self.sitting:
             self.visit_timer.start(1000)
             return
         self.in_front = False
@@ -295,7 +315,8 @@ class Elephant(QWidget):
 
     def meet(self):
         """Open the introductions, or bring them forward if they are open."""
-        self.habit_list.close()
+        if self.habit_list.isVisible():
+            self.habit_list.close()
         if self.meeting is None:
             self.meeting = Meeting()
             self.meeting.finished.connect(self.finish_meeting)
@@ -325,7 +346,9 @@ class Elephant(QWidget):
             when = "some"
         else:
             when = "all"
-        self.habit_list.show_today(self.list_lines[when].draw(), all_habits, done)
+        words = self.list_lines[when].draw()
+        together = self.sitting is not None
+        self.habit_list.show_today(words, all_habits, done, together)
         self.step_forward()
         self.habit_list.open_beside(self)
         self.change_mood("sitting")
@@ -343,7 +366,8 @@ class Elephant(QWidget):
         else:
             words = self.line_for(habit)
         done = habits.done_on(self.list_day)
-        self.habit_list.show_today(words, all_habits, done)
+        together = self.sitting is not None
+        self.habit_list.show_today(words, all_habits, done, together)
         self.habit_list.stay_beside(self)
 
     def line_for(self, habit):
@@ -384,6 +408,7 @@ class Elephant(QWidget):
         self.habit_list.stay_beside(self)
 
     def finish_list(self):
+        give_back_focus(app_in_use())  # you may have clicked or typed in the list
         if not self.picked_up:
             self.change_mood("standing")
 
@@ -403,9 +428,53 @@ class Elephant(QWidget):
         self.hops_left = []
         self.hop()
 
+    # --- Sitting with you ---
+
+    def ask_about_work(self):
+        self.habit_list.show_company(self.company_lines["asking"].draw())
+        self.habit_list.stay_beside(self)
+
+    def start_sitting(self, task, minutes):
+        self.sitting = Sitting(task, minutes)
+        self.sitting_timer.start(1000)
+        self.step_forward()
+        self.say_about_work("start with task" if task else "start")
+        self.change_mood("working")
+
+    def check_sitting(self):
+        """Is time up? If you are away or holding it, it waits to tell you."""
+        if self.sitting.is_over() and someone_is_here() and not self.picked_up:
+            self.finish_sitting("finished")
+            self.start_hopping()
+            self.bubble.timer.start(LAST_WORD)
+
+    def stop_sitting(self):
+        self.finish_sitting("stopped")
+
+    def finish_sitting(self, how):
+        self.sitting_timer.stop()
+        self.step_forward()
+        self.say_about_work(how)
+        self.sitting = None
+        self.change_mood("standing")
+
+    def say_time_left(self):
+        self.say_about_work("time left")
+
+    def say_about_work(self, moment):
+        words = self.company_lines[moment].draw()
+        time = diary.in_words(self.sitting.minutes_left())
+        length = self.sitting.length
+        words = words.replace("{Time}", time.capitalize())
+        words = words.replace("{Length}", length.capitalize())
+        words = words.replace("{length}", length)
+        self.say(words.replace("{task}", self.sitting.task))
+
     # --- What it does next ---
 
     def change_mood(self, mood):
+        if self.sitting and mood != "carried":
+            mood = "working"  # it stays at its desk until you are done
         if mood in ("walking", "napping") and self.habit_list.isVisible():
             mood = "sitting"  # it stays beside the list while you use it
         self.mood = mood
@@ -416,7 +485,7 @@ class Elephant(QWidget):
             self.timer.start(HOLD[self.frame])
         if mood in PATIENCE:
             self.fidgets_left = random.randint(*PATIENCE[mood])
-        if mood in ("sitting", "napping"):
+        if mood in ("sitting", "napping", "working"):
             self.facing = RIGHT  # keeps the "z" the right way round
         self.update()
 
@@ -425,7 +494,7 @@ class Elephant(QWidget):
             self.take_step()
         elif self.frame != MAIN_PICTURE[self.mood]:
             self.show_picture(MAIN_PICTURE[self.mood])
-        elif self.mood == "carried" or self.fidgets_left > 0:
+        elif self.mood not in PATIENCE or self.fidgets_left > 0:
             self.fidget()
         else:
             self.change_mood(pick(NEXT_MOODS[self.mood]))
@@ -436,7 +505,8 @@ class Elephant(QWidget):
         self.timer.start(HOLD[name])
 
     def fidget(self):
-        self.fidgets_left -= 1
+        if self.mood in PATIENCE:
+            self.fidgets_left -= 1
         self.show_picture(pick(FIDGETS[self.mood]))
 
     # --- Walking ---
@@ -484,6 +554,7 @@ class Elephant(QWidget):
             or self.bubble.isVisible()
             or self.meeting is not None
             or self.habit_list.isVisible()
+            or self.sitting is not None
         )
 
     def make_remark(self):
@@ -563,7 +634,7 @@ class Elephant(QWidget):
         self.tap_timer.stop()
         moment = "woken up" if self.mood == "napping" else "picked up"
         self.change_mood("carried")
-        if not self.habit_list.isVisible():
+        if not self.habit_list.isVisible() and self.sitting is None:
             self.say(self.lines[moment].draw())
 
     def mouseReleaseEvent(self, event):
@@ -579,7 +650,7 @@ class Elephant(QWidget):
         self.picked_up = False
         self.home_x = self.x()  # wherever you put it is its new patch
         self.write_diary()
-        if self.habit_list.isVisible():
+        if self.habit_list.isVisible() or self.sitting:
             self.change_mood("sitting")
             return
         self.change_mood("standing")
@@ -588,6 +659,9 @@ class Elephant(QWidget):
 
     def answer_tap(self):
         if self.habit_list.isVisible():
+            return
+        if self.sitting:
+            self.say_time_left()
             return
         moment = "woken up" if self.mood == "napping" else "tapped"
         self.change_mood("standing")

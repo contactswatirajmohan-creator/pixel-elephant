@@ -38,10 +38,10 @@ LINES = {
         "I'm not going anywhere. I just like to look like I might.",
     ],
     "sitting": [
-        "I nodded at a magpie this morning. Nothing. Not even a blink. So that's how it is.",
+        "I nodded at a cloud this morning. Nothing. It just drifted off. So that's how it is.",
         "You're doing fine, by the way. I'm only saying it once.",
         "If someone says 'no rush', how long is that? A day? I waited a day. There was a rush.",
-        "My family lent a ladder once. That's all I'm going to say about it.",
+        "I lent someone a pen in 2016. I think about that pen.",
         "Have you had any water? I'm asking for a friend. The friend is your head.",
         "I like sitting with you. Don't make it a whole thing.",
     ],
@@ -50,7 +50,7 @@ LINES = {
         "I made a list of everything I need to do. Now I need to do the list.",
         "Someone waved, and I waved back. They were waving at someone else. I've moved on. It was 2019.",
         "You can start badly, you know. Nobody checks the first five minutes.",
-        "The magpies say they returned it. Returned it to whom? There's no paperwork.",
+        "'I'm five minutes away.' Nobody has ever been five minutes away. It's a feeling, not a distance.",
     ],
 }
 
@@ -141,7 +141,7 @@ UNTICKED = [
 
 ALL_DONE = [
     "That's all of them. ALL of them. I'd throw my hat in the air. Get me a hat.",
-    "The whole list! I'm telling the magpies. They won't be happy for you. I am.",
+    "The whole list! I'm telling everyone. I don't know anyone. I'm telling the folder.",
     "Everything. Done. I did a little hop. If anyone asks, it was a big hop.",
 ]
 
@@ -161,7 +161,7 @@ WEEK = {
     ],
     "6 to 7 days": [
         "Look at this. LOOK at it. I'd frame it, but you'd have to buy the frame.",
-        "Nearly every day. I told a magpie. It changed the subject. That's how you know.",
+        "Nearly every day. I've run out of eyebrows to raise. I never had any. Still.",
     ],
 }
 
@@ -180,11 +180,42 @@ DAY = {
     ],
 }
 
+# "Sit with me". {task} is what you typed, {Time} is how long is left, and
+# {length} is how long you chose, or {Length} at the start of a sentence.
+COMPANY = {
+    "asking": [
+        "I've got paperwork anyway. What are you working on?",
+        "I'll bring my papers. What's yours? You can leave it blank. I won't pry.",
+    ],
+    "start": [
+        "Right. {Length}. You do yours, I'll do mine.",
+        "{Length}. I'm opening the file. It's a thick file. Off we go.",
+    ],
+    "start with task": [
+        "\"{task}\". Good. {Length}. You do yours, I'll do mine.",
+        "\"{task}\". {Length}. I'll be right here, pretending to understand this form.",
+    ],
+    "time left": [
+        "{Time} to go. I'm on page one. It's a good page.",
+        "{Time} left. I wasn't watching the clock. I was near the clock.",
+        "{Time}. Go on. I've just found a mistake in section four. It's mine.",
+    ],
+    "finished": [
+        "{Length}. I filed one leaf. We don't have to compare.",
+        "That's {length}. You did that. I witnessed it. I can sign something.",
+        "{Length}, done. Stand up. Stretch. I'd join you, but I'm already magnificent.",
+    ],
+    "stopped": [
+        "Stopping. Fine. That's fine. *sigh* No, that was a yawn.",
+        "We'll call it there. Some of it is more than none of it.",
+    ],
+}
+
 # Every few remarks, it says something about you instead.
 # A line is only used if you gave that answer.
 ABOUT_YOU = [
     "{you}. No, nothing. I was just checking it still works.",
-    "I told a magpie about you, {you}. Only good things. It didn't ask.",
+    "I told the wallpaper about you, {you}. Only good things. It didn't ask.",
     "You look like you're thinking, {you}. Don't let me stop you. I just wanted to be included.",
     "{me}. I say it to myself sometimes. It holds up.",
     "You said \"{goal}\". I wrote it down in pen.",
@@ -205,7 +236,7 @@ AWAY = {
         "{Time}. I reorganised the desktop in my head. It's much better in there.",
         "{Time}. I ate a cloud. It was fine. It needed salt.",
         "You were gone {time}. I wasn't counting. The clock was counting. I was near the clock.",
-        "{Time}. A magpie came by. We both pretended to be busy. Exhausting.",
+        "{Time}. A pop-up came by. We both pretended to be busy. Exhausting.",
         "Oh, you're back. I found the good corner while you were out. I'll show you when I'm ready.",
     ],
     "days": [
@@ -215,7 +246,7 @@ AWAY = {
     ],
     "weeks": [
         "No, no, sit. I only planned a whole dinner.",
-        "{Time}. I told the magpies you were travelling. Very glamorous. Play along.",
+        "{Time}. I told everyone you were travelling. Very glamorous. Play along.",
         "{Time}. I practised being casual about this. How am I doing?",
     ],
 }

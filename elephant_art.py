@@ -336,6 +336,50 @@ CARRIED_2[20:29] = [
     "....oooo..oooooo..ooo...........",
 ]
 
+# Doing paperwork, eyes on the page
+WORK_1 = SIT.copy()
+WORK_1[10:30] = [
+    ".ogggpppoggggggggggggggopppgggo.",
+    ".ogggpppogoooggggggooogopppgggo.",
+    ".oggppppogeeeggggggeeegoppppggo.",
+    ".ogggpppogWWeggggggWWegopppgggo.",
+    ".ogggpppoggggggggggggggopppgggo.",
+    "..ogggpppppggoggggoggpppppgggo..",
+    "..oggggpgppggogddgoggppgpggggo..",
+    "...ooggggooggoggggoggooggggoo...",
+    ".....oooo.oooogddgoooo.oooo.....",
+    ".........oyyboggggoyybo.........",
+    "........oooooooooooooooo........",
+    "........oWWWWWWWWWWWWWWo........",
+    "........oWdddddddddddWWo........",
+    "......ooooWWWWWWWWWWWWoooo......",
+    "......oggoddddddddddddoggo......",
+    "......owwoWWWWWWWWWWWWowwo......",
+    "......oooodddddWWWWWWWoooo......",
+    ".......ooWWWWWWWWWWWWWWoo.......",
+    ".......ooWWWWWWWWWWWWWWoo.......",
+    "........oooooooooooooooo........",
+]
+
+# Doing paperwork, one line later
+WORK_2 = WORK_1.copy()
+WORK_2[13:27] = [
+    ".ogggpppogeWWggggggeWWgopppgggo.",
+    ".ogggpppoggggggggggggggopppgggo.",
+    "..ogggpppppggoggggoggpppppgggo..",
+    "..oggggpgppggogddgoggppgpggggo..",
+    "...ooggggooggoggggoggooggggoo...",
+    ".....oooo.oooogddgoooo.oooo.....",
+    ".........oyyboggggoyybo.........",
+    "........oooooooooooooooo........",
+    "........oWWWWWWWWWWWWWWo........",
+    "........oWdddddddddddWWo........",
+    "......ooooWWWWWWWWWWWWoooo......",
+    "......oggoddddddddddddoggo......",
+    "......owwoWWWWWWWWWWWWowwo......",
+    "......ooooddddddddddWWoooo......",
+]
+
 FRAMES = {
     "stand": STAND,
     "breathe": BREATHE,
@@ -350,4 +394,6 @@ FRAMES = {
     "nap 2": NAP_2,
     "carried 1": CARRIED_1,
     "carried 2": CARRIED_2,
+    "work 1": WORK_1,
+    "work 2": WORK_2,
 }

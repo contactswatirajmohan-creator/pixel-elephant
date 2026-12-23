@@ -37,8 +37,8 @@ def invite_typing(widget):
 
 
 def app_in_use():
-    """The app you are working in right now."""
-    return AppKit.NSWorkspace.sharedWorkspace().frontmostApplication()
+    """The app whose menus are at the top of the screen. That is never the elephant."""
+    return AppKit.NSWorkspace.sharedWorkspace().menuBarOwningApplication()
 
 
 def give_back_focus(app):

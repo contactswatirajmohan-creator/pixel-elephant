@@ -4,9 +4,11 @@ from datetime import date
 
 from PySide6.QtCore import QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
-from PySide6.QtWidgets import QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLineEdit, QVBoxLayout, QWidget
 
-from mac_desktop import bring_to_front
+from company import LENGTHS
+from mac_desktop import bring_to_front, invite_typing
+from meeting import STYLE
 from pixels import INK, LINK, PIXEL, draw_paper, wrap_for
 
 WIDTH = 270
@@ -164,6 +166,9 @@ class HabitList(QWidget):
     asked_for_week = Signal()
     asked_for_today = Signal()
     picked_day = Signal(str)
+    asked_for_company = Signal()
+    start_company = Signal(str, int)  # what you are working on, and for how long
+    stop_company = Signal()
     closed = Signal()
 
     def __init__(self):
@@ -179,7 +184,7 @@ class HabitList(QWidget):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.close_if_forgotten)
 
-    def show_today(self, words, habits, done):
+    def show_today(self, words, habits, done, has_company=False):
         self.clear()
         self.rows.addWidget(Words(words))
         for habit in habits:
@@ -189,6 +194,10 @@ class HabitList(QWidget):
         if not habits:
             self.add_link("Choose some habits >", self.asked_for_habits.emit)
         self.add_link("This week >", self.asked_for_week.emit)
+        if has_company:
+            self.add_link("Stop sitting with me", self.stop_company.emit)
+        else:
+            self.add_link("Sit with me >", self.asked_for_company.emit)
         self.finish()
 
     def show_week(self, words, days, chosen=None):
@@ -204,6 +213,30 @@ class HabitList(QWidget):
                     self.rows.addWidget(Row(habit, ticked=True, can_click=False))
         self.add_link("< Today", self.asked_for_today.emit)
         self.finish()
+
+    def show_company(self, words):
+        """Ask what you are working on, and for how long."""
+        self.clear()
+        self.rows.addWidget(Words(words))
+        field = QLineEdit()
+        field.setStyleSheet(STYLE)
+        field.setPlaceholderText("Such as: the hard email")
+        field.setMaxLength(60)
+        field.setFixedSize(WIDTH - 2 * MARGIN, 34)
+        field.textChanged.connect(lambda: self.timer.start(STAYS_OPEN))
+        self.rows.addWidget(field)
+
+        def start(minutes):
+            self.start_company.emit(" ".join(field.text().split()), minutes)
+
+        field.returnPressed.connect(lambda: start(25))
+        for minutes in LENGTHS:
+            self.add_link(f"{minutes} minutes", lambda m=minutes: start(m))
+        self.add_link("< Today", self.asked_for_today.emit)
+        self.finish()
+        invite_typing(self)
+        self.activateWindow()  # so that Qt knows about it too
+        field.setFocus()
 
     # --- Building a page ---
 
