@@ -6,6 +6,7 @@ from PySide6.QtCore import QRect, Qt, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 
 import coins
+import reading
 from land import (
     ACROSS,
     CREAM,
@@ -25,7 +26,7 @@ from pixels import draw_thing
 from shop_art import WRAPPED
 from shop_things import SHOPS, THINGS
 
-HOME = 66  # how much of the street is his house
+HOME = 61  # how much of the street is his house
 SHOP = 54  # how wide a shop is, with the gap after it
 WALL = 48  # and without the gap
 SKY = ["#2b2a4f", "#3a3464", "#524478", "#72568a", "#98698f", "#c08890", "#e0ab92"]
@@ -37,6 +38,7 @@ LOOKS = {
     "treats": ("#a8707a", "#8a5562", "#c8505a", "#fdf8ec"),
     "plants": ("#5f8a78", "#4a7062", "#3f7a56", "#d9ecd4"),
     "clothes": ("#6f619a", "#584b80", "#5a3f8a", "#d8caf0"),
+    "books": ("#a98a5e", "#8f7249", "#2f6f86", "#f6e3b4"),
 }
 
 
@@ -55,7 +57,7 @@ class Street(Land):
         """Draw it again: there may be a new plant, or a present on the step."""
         self.shop = shop
         self.has_gift = coins.has_gift()
-        self.treat = coins.treat_of_the_day()
+        self.beside_him = coins.treat_of_the_day() or reading.reading_now()
         self.background = self.draw_background()
         self.update()
 
@@ -72,8 +74,6 @@ class Street(Land):
             self.picked_shop.emit(list(SHOPS)[number])
         elif x < HOME:
             self.picked_shop.emit("home")
-        else:
-            event.ignore()  # the bookshop is shut, so you can drag the window
 
     # --- Drawing ---
 
@@ -99,10 +99,6 @@ class Street(Land):
             painter.translate(HOME + number * SHOP, 0)
             draw_shop(painter, shop)
             painter.restore()
-        painter.save()
-        painter.translate(HOME + len(SHOPS) * SHOP, 0)
-        draw_bookshop(painter)
-        painter.restore()
         draw_lights(painter)
 
         painter.fillRect(0, 0, ACROSS, DOWN, ROAD_EDGE)
@@ -123,16 +119,16 @@ class Street(Land):
             painter.restore()
 
     def draw_snow(self, painter):
-        """No snow here. But there may be a present, or something you fed him."""
+        """No snow here. But there may be a present, or what you gave him."""
         if self.has_gift:
             painter.save()
             painter.translate(1, GROUND - 8)
             draw_thing(painter, WRAPPED, 1)
             painter.restore()
-        if self.treat and not self.is_walking():
+        if self.beside_him and not self.is_walking():
             painter.save()
             painter.translate(self.he_is_at + 29, GROUND - 10)
-            draw_thing(painter, THINGS[self.treat]["picture"], 1)
+            draw_thing(painter, THINGS[self.beside_him]["picture"], 1)
             painter.restore()
 
     def draw_fog(self, painter):
@@ -146,6 +142,7 @@ class Street(Land):
         left = 0
         for name, words in signs.items():
             wide = (HOME if name == "home" else SHOP) * ZOOM
+            wide = min(wide, self.width() - left)
             box = QRect(left, top, wide, LABELS)
             painter.setPen(YELLOW if name == self.shop else CREAM)
             painter.drawText(box, Qt.AlignmentFlag.AlignCenter, words)
@@ -203,18 +200,6 @@ def draw_shop(painter, shop):
     blocks(painter, light, (8, -48, WALL - 16, 7))
     for letter in range(6):  # writing, from this far away
         blocks(painter, dark, (12 + letter * 4, -46, 3, 3))
-
-
-def draw_bookshop(painter):
-    """The bookshop. It opens when the books are ready."""
-    blocks(painter, "#5f5a72", (0, -50, WALL, 50))
-    blocks(painter, "#3e3c4e", (-1, -53, WALL + 2, 3), (3, -34, 26, 30))
-    blocks(painter, "#3e3c4e", (32, -28, 13, 28))
-    for line in range(9):  # shutters
-        blocks(painter, "#7d7890", (4, -33 + line * 3, 24, 2))
-    blocks(painter, "#4a465c", (33, -27, 11, 27))
-    blocks(painter, "#fdf8ec", (9, -24, 14, 9))
-    blocks(painter, "#3e3c4e", (11, -22, 10, 1), (11, -20, 7, 1), (11, -18, 9, 1))
 
 
 def draw_lights(painter):

@@ -29,6 +29,8 @@ KINDS = {
     "prompt": "FOR YOUR LETTER",
     "question": "HIS QUESTION",
     "for sale": "FOR SALE",
+    "reading": "HE'S READING IT",
+    "finished": "HE'S READ IT",
     "given": "YOU GAVE ME THIS",
     "gift": "A GIFT FOR YOU",
 }

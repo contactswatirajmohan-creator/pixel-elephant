@@ -94,6 +94,7 @@ INSIDE = {
     "habits": "week",
     "presents": "shops",
     "why": "shops",
+    "talk": "shops",
     "ideas": "luck",
     "write": "letters",
     "question": "letters",
@@ -102,7 +103,7 @@ NEEDS_A_GOAL = ("goal", "step ideas", "edit goal")
 NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
 # These have their own page on the right, instead of the story
 LETTER_PAGES = ("letters", "write", "question")
-SHOP_PAGES = ("shops", "presents", "why")
+SHOP_PAGES = ("shops", "presents", "why", "talk")
 OWN_PAGES = (
     *("shelf", "luck", "him", "ideas", "break down", "about"),
     *LETTER_PAGES,
@@ -157,6 +158,10 @@ def knows_about_shops():
     return bool(safe_file.read(FILE).get("knows about shops"))
 
 
+def knows_about_books():
+    return bool(safe_file.read(FILE).get("knows about books"))
+
+
 def knows_about_calendar():
     return bool(safe_file.read(FILE).get("knows about calendar"))
 
@@ -189,6 +194,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
         self.shop = "treats"  # which one you're in
         self.item = 0  # and what you're looking at
         self.bought = None  # the thing he's asking about
+        self.book = None  # and the book you're talking about
         self.present = 0  # which present you are looking at
         self.coins_shown = coins.have()
         self.coin_timer = QTimer(self)
@@ -419,6 +425,8 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
             self.read_present(0)
         elif self.view == "why":
             self.read_why()
+        elif self.view == "talk":
+            self.show_page(self.book_page(self.book), slowly=False)
         elif self.view == "about":
             self.read_about(self.section)
         elif self.view == "break down":
@@ -450,6 +458,8 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
             self.view = "month"
         if self.view == "why" and self.bought_thing() is None:
             self.view = "shops"
+        if self.view == "talk" and self.talking_about() is None:
+            self.view = "shops"
         if self.view.startswith("link") and goals.find(self.linking) is None:
             self.view = self.after_linking
         if self.view in NEEDS_A_GOAL + ("goals",) and not self.goals:
@@ -477,6 +487,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
             "shops": self.show_shops,
             "presents": self.show_presents,
             "why": self.show_why,
+            "talk": self.show_talk,
             "luck": self.show_luck,
             "ideas": self.show_ideas,
             "letters": self.show_letters,
@@ -524,7 +535,8 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
         if view == "week" and not week.plan():
             view = "planning"  # there's nothing to show until you've picked some
         is_new = view != self.view or big not in (None, self.chosen_big)
-        is_passing = self.view.startswith(("edit", "link", "why"))  # don't go back here
+        passing = ("edit", "link", "why", "talk")  # pages that you don't go back to
+        is_passing = self.view.startswith(passing)
         if is_new and not is_back and not is_passing:
             self.trail.append(self.where_you_are())
         self.chosen_big = big or self.chosen_big
@@ -586,7 +598,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
             return self.item + 1, len(self.for_sale())
         if self.view == "presents":
             return self.present + 1, len(self.presents())
-        if self.view in ("question", "why"):
+        if self.view in ("question", "why", "talk"):
             return 0, 0
         if self.view in LETTER_PAGES:
             return self.part + 1, len(self.parts)
@@ -1018,6 +1030,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
         chosen["month"] = self.month_open
         chosen["waiting goal"] = self.waiting_open
         chosen["why"] = self.bought
+        chosen["talk"] = self.book
         return f"{self.view} {chosen.get(self.view, '')}".strip()
 
     def write_draft(self, name, text):

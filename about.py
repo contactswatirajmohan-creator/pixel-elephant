@@ -12,6 +12,7 @@ IN_ONE_LINE = {
     "letters": "Letters: one from me every day. One from you, whenever you like.",
     "shops": "The shops: coins come from things you finish. They never go away.",
     "presents": "Gifts: what we've given each other. I have a present for you every week.",
+    "talk": "Books: read it too, and he'd love to know what you thought.",
     "why": "Your note stays with the present, on this computer.",
     "him": "Him: my own life. It carries on, whatever you tick.",
     "shelf": "Shelf: what I bring back from trips. A really good week earns one.",
@@ -118,6 +119,7 @@ SECTIONS = [
         "Everything you planned for the week: 10. A goal: 25.\n\n"
         "Click your coins at the top to go to the shops. I'll wear a hat, eat a bun, "
         "or put a plant by my door. If it was a big day, write me a note about why.\n\n"
+        "Books take me a few days. If you read one too, tell me. It earns 10.\n\n"
         "On Sundays, around four, I have a small present for you. It's not a prize. "
         "You get it whatever kind of week it was.",
     ),

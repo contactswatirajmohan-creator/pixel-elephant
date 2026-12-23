@@ -4,19 +4,28 @@ Every thing has a name, a price in coins, a picture, and what he says about it.
 """
 
 import shop_art as art
+from book_things import BOOKS
 
 SHOPS = {
     "treats": {
         "name": "Crumbs",
+        "door": "Crumbs",
         "words": "A badger runs it. She says the hole in a doughnut is extra.",
     },
     "plants": {
         "name": "Roots",
+        "door": "Roots",
         "words": "The plants here are listening. Say something nice on your way out.",
     },
     "clothes": {
         "name": "The Cloakroom",
+        "door": "Cloakroom",
         "words": "Somebody left all this behind in 1974. They've stopped waiting.",
+    },
+    "books": {
+        "name": "Spines",
+        "door": "Books",
+        "words": "The owner is a moth. He says he's given it up. Mostly.",
     },
 }
 
@@ -161,12 +170,15 @@ THINGS = {
         "it up.",
     },
 }
+for name, book in BOOKS.items():
+    THINGS[name] = {**book, "shop": "books"}
 
 # What he says when he gets one, by the kind of shop it came from
 THANKS = {
     "treats": "It's gone. I'd like to say I savoured it. I was there, and I didn't.",
     "plants": "I've put it by my front door. I said good morning to it. We'll see.",
     "clothes": "I'm wearing it now. I'm never taking it off. I might take it off.",
+    "books": "I've smelled it already. I'm starting tonight. I won't spoil it.",
 }
 
 # One for every week, in this order. They're yours whatever kind of week it was.

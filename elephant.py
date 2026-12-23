@@ -22,10 +22,13 @@ import luck
 import map_window
 import months
 import news
+import reading
 import safe_file
 import story
 import things_art
 import week
+from book_art import open_book
+from book_things import BOOKS as SHOP_BOOKS
 from bubble import Bubble
 from company import Sitting
 from deck import Deck
@@ -34,6 +37,7 @@ from lines import (
     ABOUT_YOU,
     ALL_DONE,
     ASK_ABOUT_LUCK,
+    BOOK_NEWS,
     ASK_ABOUT_WEEK,
     AWAY,
     BOOKS,
@@ -49,12 +53,14 @@ from lines import (
     GIFT_WAITING,
     GOODBYE,
     HE_HAS_NEWS,
+    HEAR_ABOUT_IT,
     HOME_AGAIN,
     LETTER_CAME,
     LINES,
     LIST_OPENS,
     MONTH_CAME,
     NEW_BIG_GOALS,
+    NEW_BOOKS,
     NEW_BUTTONS,
     NEW_CALENDAR,
     NEW_LETTERS,
@@ -100,6 +106,7 @@ from shop_art import COIN
 GRID = 32  # the drawing is 32 pixels wide and tall
 SCALE = 2  # each pixel is drawn 2 times bigger
 COIN_FONT = QFont("Menlo", 11)
+BOOK_SPOT = (8, 21)  # in his lap, counted from the left and the top
 COINS_STAY = 2500  # milliseconds that "+5" stays over his head
 
 # How long each drawing stays up, in milliseconds (1000 = one second)
@@ -232,6 +239,8 @@ class Elephant(QWidget):
         self.answers = about_you.read()
         coins.begin()
         coins.get_dressed()
+        self.book_in_hand = None  # a picture, when he is in the middle of one
+        self.pick_up_book()
         self.coins_earned = 0  # shown over his head for a moment
         self.coin_timer = QTimer(self)
         self.coin_timer.setSingleShot(True)
@@ -277,6 +286,7 @@ class Elephant(QWidget):
         self.own_news_lines = Deck(HE_HAS_NEWS)
         self.letter_lines = Deck(LETTER_CAME)
         self.gift_lines = Deck(GIFT_WAITING)
+        self.book_lines = Deck(BOOK_NEWS)
         self.habit_list.asked_for_gifts.connect(self.open_gifts)
         self.luck_questions = Deck(ASK_ABOUT_LUCK)
         self.habit_list.ticked_brave.connect(self.tick_brave_thing)
@@ -367,6 +377,7 @@ class Elephant(QWidget):
         if self.habit_list.isVisible() and self.list_day != habits.today():
             self.open_list()  # a new day has started: a fresh list
         copies.make()
+        self.pick_up_book()
         away = diary.minutes_since(self.last_entry)
         self.write_diary()
         if away is not None and away >= AWAY_AFTER and not self.is_occupied():
@@ -674,7 +685,8 @@ class Elephant(QWidget):
             self.map.asked_for_list.connect(self.open_list)
             self.map.asked_for_news.connect(self.open_news)
         self.map.appear(take_keyboard, view)
-        known = "weeks,luck,buttons,big goals,letters,calendar,shops".split(",")
+        known = "weeks,luck,buttons,big goals,letters,calendar,shops,books"
+        known = known.split(",")
         map_window.remember(**{f"knows about {thing}": True for thing in known})
 
     def open_plan(self):
@@ -710,6 +722,9 @@ class Elephant(QWidget):
         elif not map_window.knows_about_shops():
             self.open_map(take_keyboard=False, view="shops")
             self.map.words.setText(NEW_SHOPS)
+        elif not map_window.knows_about_books():
+            self.open_books(take_keyboard=False)
+            self.map.words.setText(NEW_BOOKS)
         elif was_open_at:  # you were using it, so carry on where you were
             self.open_map(take_keyboard=False, view=was_open_at)
 
@@ -730,6 +745,14 @@ class Elephant(QWidget):
 
     def open_shops(self):
         self.open_map(view="shops")
+
+    def open_books(self, name=None, take_keyboard=True):
+        """The bookshop. If he wants to talk about one of them, that one."""
+        self.open_map(take_keyboard, view="shops")
+        self.map.go_to_shop("books")
+        if name:
+            reading.mark_as_told(name)
+            self.map.read_item(self.map.for_sale().index(name))
 
     def open_gifts(self):
         self.open_map(view="presents")
@@ -752,7 +775,14 @@ class Elephant(QWidget):
         """You changed something on the map, so the list and his memory should agree."""
         self.answers["goals"] = [goal["name"] for goal in goals.big_goals()]
         self.answers["habits"] = about_you.read().get("habits") or []
+        self.pick_up_book()
         self.refresh_list()
+
+    def pick_up_book(self):
+        """If you gave him one, he reads it whenever he sits down."""
+        name = reading.reading_now()
+        self.book_in_hand = open_book(SHOP_BOOKS[name]["picture"]) if name else None
+        self.update()
 
     def refresh_list(self):
         if self.habit_list.isVisible():
@@ -825,6 +855,11 @@ class Elephant(QWidget):
         if letters.should_tell() and self.can_visit():
             letters.mark_as_told()
             self.visit(self.letter_lines.draw(), (OPEN_LETTER, self.open_letters))
+            return
+        book = reading.something_to_tell()
+        if book and self.can_visit():
+            offer = (HEAR_ABOUT_IT, lambda: self.open_books(book))
+            self.visit(self.book_lines.draw(), offer)
             return
         life.live()
         if diary.now().hour < STORY_TIME or not self.can_visit():
@@ -1143,6 +1178,11 @@ class Elephant(QWidget):
             draw_thing(painter, things_art.SIGN, SCALE)
             return
         draw_elephant(painter, self.frame, SCALE, mirrored=self.facing == LEFT)
+        if self.book_in_hand and self.frame.startswith("sit"):
+            painter.save()
+            painter.translate(*(spot * SCALE for spot in BOOK_SPOT))
+            draw_thing(painter, self.book_in_hand, SCALE)
+            painter.restore()
         if self.has_bag:
             across, down = things_art.BAG_SPOT
             if self.facing == LEFT:

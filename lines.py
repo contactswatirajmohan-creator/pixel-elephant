@@ -373,6 +373,16 @@ MAP = {
     "why": [
         "For me? You didn't have to. I'm glad that you did.",
     ],
+    "talk": [
+        "You've read it as well! Sit down. No, there. Start from the beginning.",
+    ],
+    "heard your answer": [
+        "I hadn't thought of that. I've written it in the front of my copy.",
+        "Yes. That. I knew there was a word for it, and it was all of yours.",
+    ],
+    "off to the library": [
+        "It's opening in your browser. Take your time. I'm a slow reader too.",
+    ],
     "not enough coins": [
         "Not quite yet. It'll wait. I've asked it to look unpopular.",
         "A few more. I've put it behind the scarves, where nobody looks.",
@@ -484,6 +494,13 @@ SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
 NEW_SHOPS = "There are shops now. You have coins, from before. I counted. And there's a gift."
+NEW_BOOKS = "The shutters are up! It's a bookshop. I've been stood here since breakfast."
+BOOK_NEWS = [
+    "I've read a bit more. I've got something to say, and I'd like you sitting down.",
+    "About that book you gave me. I have feelings. They're in order.",
+    "I stayed up reading. I regret nothing. I regret some of it.",
+]
+HEAR_ABOUT_IT = "Hear about it >"
 GIFT_WAITING = [
     "I got you something. It's small. Don't get excited. Get a bit excited.",
     "There's a present on my front step. It's not for me. I checked the label twice.",

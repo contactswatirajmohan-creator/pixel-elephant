@@ -59,6 +59,10 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `shop_pages.py`: the pages for the shops and presents
 - `street.py`: draws the street with the shops
 - `shop_art.py`: pictures of treats, plants, hats and gifts
+- `book_things.py`: the books, and what he thinks of them (add your own!)
+- `reading.py`: how far he has got, and what you thought
+- `book_pages.py`: the pages for the bookshop
+- `book_art.py`: pictures of the books
 - `map_rows.py`: the rows on its left side, and the progress bars
 - `map_page.py`: the page on its right side
 - `breakdown.py`: ideas for breaking a big goal down, easy to edit

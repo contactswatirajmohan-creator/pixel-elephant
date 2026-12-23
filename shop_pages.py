@@ -6,11 +6,15 @@ import coins
 import diary
 import habits
 import shop_art
+from book_pages import BookPages
+from book_things import BOOKS
 from map_rows import Entry
 from pixels import draw_thing
 from shop_things import SHOPS, THANKS, THINGS
 
 SHORT_NOTE = 160  # letters
+LIST = 158  # how tall the list in a shop is
+ROW = 29  # and one line in it
 
 # What he says under a present, once he has had it for a while
 KEPT = "I've still got it. I look at it when it's raining."
@@ -25,16 +29,16 @@ def in_coins(number):
     return "1 coin" if number == 1 else f"{number} coins"
 
 
-class ShopPages:
+class ShopPages(BookPages):
     """MapWindow is built on top of this, so "self" is the window."""
 
     # --- The street ---
 
     def show_the_right_picture(self):
         """The street when you're shopping, and the land everywhere else."""
-        is_street = self.view in ("shops", "presents", "why")
+        is_street = self.view in ("shops", "presents", "why", "talk")
         if is_street:
-            at = self.shop if self.view == "shops" else "home"
+            at = self.shop if self.view in ("shops", "talk") else "home"
             if self.street.isHidden():
                 self.street.put_him_at(at)
             self.street.show_street(at)
@@ -85,10 +89,12 @@ class ShopPages:
             side = in_coins(THINGS[name]["price"])
             if self.shop != "treats" and coins.owns(name):
                 side = "wearing" if coins.is_wearing(name) else "his"
+                if self.shop == "books":
+                    side = self.book_side(name)
             row = Entry(THINGS[name]["name"], side, number == self.item)
             row.picked.connect(lambda number=number: self.read_item(number))
             rows.append(row)
-        self.add_scroll(rows, 158)
+        self.add_scroll(rows, LIST)
         name = for_sale[self.item]
         price = THINGS[name]["price"]
         short = price - coins.have()
@@ -97,6 +103,8 @@ class ShopPages:
                 words = "Take it off" if coins.is_wearing(name) else "Put it on him"
                 change = (words, lambda: self.change_clothes(name))
                 self.add_buttons(change, yellow=True)
+            elif self.shop == "books":
+                self.add_book_buttons(name)
             else:
                 self.add_buttons(("It's by his door", lambda: self.look_at("presents")))
         elif short > 0:
@@ -106,14 +114,20 @@ class ShopPages:
             words = f"Buy it for him ({price})"
             self.add_buttons((words, lambda: self.buy(name)), yellow=True)
         doors = [
-            (what["name"], lambda shop=shop: self.go_to_shop(shop))
+            (what["door"], lambda shop=shop: self.go_to_shop(shop))
             for shop, what in SHOPS.items()
         ]
         self.add_buttons(*doors, ("Gifts", lambda: self.look_at("presents")))
 
     def read_item(self, number):
         self.item = max(0, min(number, len(self.for_sale()) - 1))
-        thing = THINGS[self.for_sale()[self.item]]
+        top = self.item * ROW  # scroll, if it's above or below what you can see
+        self.scrolled = max(top + ROW - LIST, min(self.scrolled, top))
+        name = self.for_sale()[self.item]
+        thing = THINGS[name]
+        if name in BOOKS:
+            self.show_page(self.book_page(name), slowly=False)
+            return
         page = {"kind": "for sale", "title": thing["name"], "text": thing["words"]}
         self.show_page({**page, **looks_of(thing)}, slowly=False)
 
