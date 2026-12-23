@@ -76,10 +76,10 @@ def tidy(words):
     return " ".join(unescape(words or "").split())
 
 
-def shorten(words, longest=LONGEST):
-    if len(words) <= longest:
+def shorten(words):
+    if len(words) <= LONGEST:
         return words
-    return words[:longest].rsplit(" ", 1)[0] + "..."
+    return words[:LONGEST].rsplit(" ", 1)[0] + "..."
 
 
 def safe_link(address):

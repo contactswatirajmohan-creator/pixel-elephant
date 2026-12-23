@@ -14,7 +14,6 @@ import copies
 import diary
 import doorbell
 import goals
-import gossip
 import habits
 import letters
 import life
@@ -53,7 +52,6 @@ from lines import (
     FOUND_PAGE,
     GIFT_WAITING,
     GOODBYE,
-    GOSSIP_IS_HERE,
     HE_HAS_NEWS,
     HEAR_ABOUT_IT,
     HOME_AGAIN,
@@ -280,7 +278,6 @@ class Elephant(QWidget):
 
         self.news_window = None  # made when you first open it
         self.news_lines = Deck(NEWS_IS_HERE)
-        self.gossip_lines = Deck(GOSSIP_IS_HERE)
         self.paper_round = news.PaperRound()
         self.paper_round.came_back.connect(self.refresh_news)
         self.habit_list.asked_for_news.connect(self.open_news)
@@ -831,11 +828,7 @@ class Elephant(QWidget):
                 self.paper_round.go()
         elif not news.was_announced() and self.can_visit():
             news.mark_as_announced()
-            subject = gossip.juiciest(news.todays())
-            words = self.news_lines.draw()
-            if subject:
-                words = self.gossip_lines.draw().format(subject=subject)
-            self.visit(words, (READ_NEWS, self.open_news))
+            self.visit(self.news_lines.draw(), (READ_NEWS, self.open_news))
 
     def open_news(self):
         if self.habit_list.isVisible():

@@ -484,21 +484,13 @@ NEWS_IS_HERE = [
     "Ten headlines, folded neatly. You're allowed to read just one.",
     "Your news is here. Read one properly and you're ahead of everyone I know.",
 ]
-# When one of the headlines is safe to gossip about
-GOSSIP_IS_HERE = [
-    "Psst. I've heard ten things today. One's about {subject}. I've said too much.",
-    "I'm not one to gossip. It's about {subject}. Sit down.",
-    "You didn't hear it from me. You did. It's about {subject}. Come and look.",
-    "I've been holding this in since breakfast. There's one about {subject}.",
-    "Don't tell anyone I told you. It's in all the papers. It's about {subject}.",
-]
-READ_NEWS = "Go on, tell me >"
+READ_NEWS = "Read the news >"
 NEWS = {
     "here": [
-        "Here's everything I heard. The headlines are the BBC's. The whispering is mine.",
+        "Pick one and read it properly. That's the whole assignment.",
         "Ten. Not eleven. When you get to the end, you're done.",
         "You don't have to carry all of it. You only have to know about it.",
-        "I shouldn't be telling you any of this. Pull up a chair. Start anywhere.",
+        "I read them all. I have follow-up questions. I'll wait.",
     ],
     "fetching": ["I've gone to get it. Stand there. Look casual."],
     "nothing": [

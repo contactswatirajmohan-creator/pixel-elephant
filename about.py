@@ -179,9 +179,7 @@ SECTIONS = [
         "The news",
         "Ten headlines from the BBC, once a day, each with a line about it. Then it "
         "stops. There's no more to scroll. That's my favourite thing about it.\n\n"
-        "The slanted line on top is me, passing it on. The headline and the words under "
-        "it are the BBC's own. If something looks sad, I don't joke about it.\n\n"
-        "Click one to read the whole story in your browser.",
+        "Click a headline to read the whole story in your browser.",
     ),
     (
         "Sit with me",
