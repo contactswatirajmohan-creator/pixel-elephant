@@ -224,7 +224,7 @@ class GoalPages:
         big = goals.big_of(goal)
         self.add_buttons(
             ("Done", lambda: self.look_at("goal")),
-            ("Move it" if big else "Join to a big goal", self.start_moving),
+            ("Move it" if big else "Join a big goal", self.start_moving),
             ("Make it a big goal", self.make_big),
             yellow=True,
         )
