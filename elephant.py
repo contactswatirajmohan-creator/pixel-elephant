@@ -361,8 +361,11 @@ def main():
 
     elephant = Elephant()
     app.aboutToQuit.connect(elephant.write_diary)
+    spot = elephant.pos()
     elephant.show()
     send_to_desktop(elephant)
+    if elephant.home_x is not None:
+        elephant.move(spot)  # appearing nudges it up a little, so put it back
     QTimer.singleShot(3000, elephant.greet)
     app.exec()
 
