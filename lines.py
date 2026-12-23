@@ -244,6 +244,9 @@ MAP = {
         "It's on the map now. That makes it a place. We can walk to a place.",
         "Good one. Now make the first step small. Embarrassingly small.",
     ],
+    "map is full": [
+        "That's four on the map already. Finish one, or take one off. Four is plenty.",
+    ],
     "new step": [
         "One more stone in the road. I tested it. It holds.",
         "That's a step. I like a step. You know where you are with a step.",
