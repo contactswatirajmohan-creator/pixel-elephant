@@ -108,9 +108,9 @@ class NewsWindow(QWidget):
         self.again = QPushButton("Try again")
         self.again.setObjectName("next")  # the yellow one
         self.again.clicked.connect(self.asked_again)
-        self.credit = QLabel()
-        self.credit.setText(f"World news from {news.SOURCE}. Click one to read it all.")
+        self.credit = QPushButton(f"World news from {news.SOURCE} >")
         self.credit.setStyleSheet("color: #a06a00;")
+        self.credit.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(news.HOME)))
 
         everything = QVBoxLayout(self)
         everything.setContentsMargins(MARGIN, 10, MARGIN, 14)
@@ -118,7 +118,7 @@ class NewsWindow(QWidget):
         everything.addLayout(top)
         everything.addWidget(self.page)
         everything.addWidget(self.again, alignment=Qt.AlignmentFlag.AlignLeft)
-        everything.addWidget(self.credit)
+        everything.addWidget(self.credit, alignment=Qt.AlignmentFlag.AlignLeft)
         self.setFixedWidth(2 * COLUMN + BETWEEN + 2 * MARGIN)
 
     def appear(self, is_fetching):

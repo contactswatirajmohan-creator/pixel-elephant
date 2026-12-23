@@ -13,6 +13,7 @@ import safe_file
 # A feed is a page made for programs: headlines and summaries, with no pictures or ads
 FEED = "https://feeds.bbci.co.uk/news/world/rss.xml"
 SOURCE = "BBC News"
+HOME = "https://www.bbc.co.uk/news/world"
 SITES = ("bbc.co.uk", "bbc.com")  # the only places a headline may take you
 NOT_FOR_READING = ("/videos/", "/av/", "/sounds/", "/iplayer/")
 
