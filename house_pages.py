@@ -1,0 +1,124 @@
+"""The pages for his house: everything in it, and what he says about each thing."""
+
+from datetime import date
+
+import adventure
+import coins
+import diary
+import house
+from map_rows import Entry
+from shop_pages import KEPT
+from shop_things import THINGS, looks_of, part_of
+
+LIST = 232  # how tall the list is
+
+
+class HousePages:
+    """MapWindow is built on top of this, so "self" is the window."""
+
+    def show_home(self):
+        things = house.everything()
+        if self.at_home not in things:
+            self.at_home = things[0]
+        rows = []
+        for corner, (title, _, _) in house.CORNERS.items():
+            rows.append(self.heading(title))
+            here = [thing for thing in things if thing[0] == corner]
+            for thing in here:
+                name, side = self.words_for(thing)
+                row = Entry(name, side, thing == self.at_home)
+                row.picked.connect(lambda thing=thing: self.visit_thing(thing))
+                rows.append(row)
+            if corner in house.EMPTY and all(kind == "his" for _, kind, _ in here):
+                row = Entry(house.EMPTY[corner], "", False)
+                row.stay_still()
+                rows.append(row)
+        self.add_scroll(rows, LIST)
+        self.add_home_buttons()
+
+    def words_for(self, thing):
+        """Its name in the list, and the word beside it."""
+        _, kind, name = thing
+        if kind == "his":
+            return house.HIS_OWN[name]["name"], ""
+        if kind == "souvenir":
+            return house.souvenirs()[name]["name"], "trip"
+        side = "his"
+        if coins.is_wearing(name):
+            side = "wearing"
+        elif house.corner_of(name) == "books":
+            side = self.book_side(name)
+        return THINGS[name]["name"], side
+
+    def add_home_buttons(self):
+        """What you can do with the thing you're looking at."""
+        _, kind, name = self.at_home
+        if kind == "from you" and part_of(name):
+            words = "Take it off" if coins.is_wearing(name) else "Put it on him"
+            self.add_buttons((words, lambda: self.change_clothes(name)), yellow=True)
+        elif kind == "from you" and house.corner_of(name) == "books":
+            self.add_book_buttons(name)
+        else:
+            self.add_buttons(
+                ("The shops", lambda: self.look_at("shops")),
+                ("Gifts and notes", lambda: self.look_at("presents")),
+            )
+
+    def open_home(self):
+        """Start with whatever he brought back from his last trip, if it's new."""
+        if adventure.has_something_new():
+            adventure.mark_as_seen()
+            newest = len(house.souvenirs()) - 1
+            self.visit_thing(("souvenirs", "souvenir", newest), slowly=True)
+        else:
+            self.visit_thing(self.at_home)
+
+    def visit_thing(self, thing, slowly=False):
+        """Read about one thing. If it's gone, start at the bed again."""
+        things = house.everything()
+        self.at_home = thing if thing in things else things[0]
+        self.scroll_to(self.at_home)
+        self.show_page(self.page_about(self.at_home), slowly)
+
+    def scroll_to(self, thing):
+        """Move the list, if this line is above or below what you can see."""
+        top, corner = 0, None
+        for one in house.everything():
+            if one[0] != corner:
+                corner = one[0]
+                top += 29  # the heading
+            if one == thing:
+                break
+            top += 29
+        self.scrolled = max(top + 58 - LIST, min(self.scrolled, top - 29), 0)
+
+    def page_about(self, thing):
+        _, kind, name = thing
+        if kind == "his":
+            about = house.HIS_OWN[name]
+            return {"kind": "home", "title": about["name"], "text": about["words"]}
+        if kind == "souvenir":
+            return self.souvenir_page(name)
+        if house.corner_of(name) == "books":
+            return self.book_page(name)
+        what, note = THINGS[name], house.note_on(name)
+        why = f"You wrote: \"{note['note']}\"" if note.get("note") else KEPT
+        when = f"You gave me this. {diary.in_full(note['day'])}."
+        text = f"{what['words']}\n\n{when}\n\n{why}"
+        return {"kind": "home", "title": what["name"], "text": text, **looks_of(what)}
+
+    def souvenir_page(self, number):
+        """Where he found it, and what you did that week to earn it."""
+        thing, trip = adventure.shelf()[number]
+        day = date.fromisoformat(trip["home"][:10])
+        where = f"{thing['place']}, {day.day} {day:%B %Y}."
+        text = "\n\n".join([where, thing["story"], trip["why"], thing["note"]])
+        return {"kind": "souvenir", "title": thing["name"], "text": text}
+
+    def leaf_home(self, by):
+        things = house.everything()
+        self.visit_thing(things[things.index(self.at_home) + by])
+
+    def place_in_house(self):
+        things = house.everything()
+        return things.index(self.at_home) + 1, len(things)

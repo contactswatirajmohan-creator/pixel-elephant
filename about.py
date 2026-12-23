@@ -15,11 +15,11 @@ IN_ONE_LINE = {
     "letters": "Letters: one from me every day. One from you, whenever you like.",
     "shops": "The shops: coins come from things you finish. They never go away.",
     "presents": "Gifts: what we've given each other. There's one for you every week.",
-    "talk": "Books: read it too, and he'd love to know what you thought.",
+    "talk": "His books: read one too, and he'd love to know what you thought.",
     "why": "Your note stays with the present, on this computer.",
     "him": "Him: my own life. It carries on, whatever you tick.",
     "world": "World: finish your day to earn lanterns. Lanterns open new places.",
-    "shelf": "Shelf: what I bring back from trips. A really good week earns one.",
+    "home": "His house: everything you gave him, and everything he found.",
     "about": "About: how it all works. No exam.",
 }
 
@@ -131,7 +131,7 @@ SECTIONS = [
     (
         "Souvenirs",
         "They're presents, from me to you. I bring one home from every trip and put "
-        "it on the shelf.\n\n"
+        "it on the shelf in my house.\n\n"
         "Each one comes from a place in the story, so it might mean something later. "
         "I'm not saying which.\n\n"
         "Each one says what you did that week to earn it, and has a little note from "
@@ -145,8 +145,10 @@ SECTIONS = [
         "A habit: 1. A brave thing: 3. A step: 5.\n"
         "Everything you planned for the week: 10. A goal: 25.\n\n"
         "Click your coins at the top to go to the shops. I'll wear a hat, eat a bun, "
-        "or put a plant by my door. If it was a big day, write me a note about why.\n\n"
-        "Books take me a few days. If you read one too, tell me. It earns 10.\n\n"
+        "or put a plant in the hall. The jewels cost a lot. That's the point of them. "
+        "If it was a big day, write me a note about why.\n\n"
+        "Click \"House\" to see everything you've given me. Click a thing in the "
+        "picture to hear about it.\n\n"
         "On Sundays, around four, I have a small present for you. It's not a prize. "
         "You get it whatever kind of week it was.",
     ),

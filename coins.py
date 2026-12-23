@@ -14,7 +14,7 @@ import pixels
 import safe_file
 import week
 import world
-from shop_things import GIFTS, POUCH, POUCH_HOLDS, THINGS
+from shop_things import GIFTS, POUCH, POUCH_HOLDS, THINGS, part_of
 
 FILE = diary.FOLDER / "coins.json"
 
@@ -145,7 +145,7 @@ def buy(name):
     new = {"id": tag, "thing": name, "day": habits.today(), "price": thing["price"]}
     notes["things"].append(new)
     write(notes)
-    if thing["shop"] == "clothes":
+    if part_of(name):
         wear(name)
     return tag
 
@@ -185,10 +185,6 @@ def treat_of_the_day():
 
 
 # --- Clothes ---
-
-
-def part_of(name):
-    return "hat" if "hat" in THINGS[name] else "scarf"
 
 
 def is_wearing(name):

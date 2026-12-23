@@ -438,12 +438,10 @@ MAP = {
         "We're here. We're actually here. Don't talk to me, I've got fog in my eye.",
         "You said you would, and then you did. Do you know how rare that is?",
     ],
-    "shelf": [
-        "The shelf. Every one of these is something that you did.",
+    "home": [
+        "Come in, come in. Shoes off. All of them.",
+        "This is where I keep everything you've given me. And the toaster.",
         "Please don't touch the jar. You can touch the jar. Gently.",
-    ],
-    "empty shelf": [
-        "An empty shelf. I dusted it anyway. I believe in us.",
     ],
     "luck": [
         "Your luck. I don't make it. I just hold the doors.",
@@ -514,7 +512,7 @@ SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
 NEW_SHOPS = "There are shops now. You have coins, from before. I counted. And there's a gift."
-NEW_BOOKS = "The shutters are up! It's a bookshop. I've been stood here since breakfast."
+NEW_HOUSE = "This is my house. I've tidied. Don't open anything that's closed."
 BOOK_NEWS = [
     "I've read a bit more. I've got something to say, and I'd like you sitting down.",
     "About that book you gave me. I have feelings. They're in order.",

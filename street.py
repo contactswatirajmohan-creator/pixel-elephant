@@ -24,7 +24,7 @@ from land import (
 )
 from pixels import draw_thing
 from shop_art import WRAPPED
-from shop_things import SHOPS, THINGS
+from shop_things import SHOPS, THINGS, small_picture
 
 HOME = 61  # how much of the street is his house
 SHOP = 54  # how wide a shop is, with the gap after it
@@ -38,7 +38,7 @@ LOOKS = {
     "treats": ("#a8707a", "#8a5562", "#c8505a", "#fdf8ec"),
     "plants": ("#5f8a78", "#4a7062", "#3f7a56", "#d9ecd4"),
     "clothes": ("#6f619a", "#584b80", "#5a3f8a", "#d8caf0"),
-    "books": ("#a98a5e", "#8f7249", "#2f6f86", "#f6e3b4"),
+    "jewels": ("#3f6f78", "#315a62", "#2b2a4f", "#a9e0e0"),
 }
 
 
@@ -186,8 +186,13 @@ def draw_shop(painter, shop):
         blocks(painter, "#8a6444", (4, -12, 12, 1), (16, -7, 12, 1))
     else:
         painter.save()
-        painter.translate(8, -22)
-        draw_thing(painter, in_window[2]["picture"], 1)
+        if shop == "jewels":  # the crown, on a cushion
+            blocks(painter, "#7a5aa8", (8, -10, 16, 4))
+            painter.translate(10, -17)
+            draw_thing(painter, small_picture(in_window[-1]), 1)
+        else:
+            painter.translate(8, -22)
+            draw_thing(painter, in_window[2]["picture"], 1)
         painter.restore()
     blocks(painter, "#3e3c4e", (32, -28, 13, 28))
     blocks(painter, dark, (33, -27, 11, 27))

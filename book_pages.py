@@ -1,4 +1,4 @@
-"""The bookshop: what he thinks of a book, and what you think of it."""
+"""The books on his shelf: what he thinks of one, and what you think of it."""
 
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
@@ -34,13 +34,13 @@ class BookPages:
 
     def finish_book(self, name):
         reading.you_read(name)
-        self.street.celebrate()
+        self.house.celebrate()
         self.talk_about_it()
         self.show_coins()
         self.changed.emit()
 
     def talk_about_it(self):
-        self.book = self.for_sale()[self.item]
+        _, _, self.book = self.at_home
         self.look_at("talk")
 
     def talking_about(self):
@@ -56,28 +56,25 @@ class BookPages:
         example = "Say it again, better" if said else "I think..."
         self.add_field(example, self.answer_him, longest=SHORT_ANSWER)
         self.add_buttons(
-            ("< Books", lambda: self.look_at("shops")),
+            ("< His house", lambda: self.look_at("home")),
             ("I haven't finished it", self.unfinish_book),
         )
 
     def answer_him(self, words):
         reading.say(self.book, words)
-        self.look_at("shops")
+        self.look_at("home")
         self.say("heard your answer")
         return True
 
     def unfinish_book(self):
         reading.not_yet(self.book)
-        self.look_at("shops")
+        self.look_at("home")
 
     def book_page(self, name):
-        """What it says on the right: about the book, or what you both think."""
+        """What it says on the right: what he thinks so far, and what you think."""
         book = reading.find(name)
         about = BOOKS[name]
         page = {"title": about["name"], "picture": about["picture"]}
-        if book is None:
-            text = f"by {about['by']}\n\n{about['words']}\n\nIt's free for you to read."
-            return {**page, "kind": "for sale", "text": text}
         reading.mark_as_told(name)  # you're looking at it now
         parts = reading.thoughts(book)
         said = reading.what_you_said(book)

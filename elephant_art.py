@@ -417,3 +417,44 @@ HAT_SPOTS = {
     "work 1": (16, 4),
     "work 2": (16, 4),
 }
+
+# Where the jewels go: the left end and the top of each picture, counted on STAND
+JEWEL_SPOTS = {
+    "trunk": (26, 22),
+    "ear": (9, 17),
+    "eyes": (18, 10),
+    "ankle": (4, 26),
+    "tail": (0, 17),
+}
+# His head goes up and down, so they move with it. This is how far down
+HEAD_MOVES = {
+    "stand": 0,
+    "breathe": 1,
+    "blink": 0,
+    "ear": 0,
+    "step 1": 1,
+    "step 2": 1,
+    "carried 1": -4,
+    "carried 2": -4,
+}
+# When he sits he looks right at you, and when he naps he lies on half of it
+SITTING_SPOTS = {"trunk": (13, 21), "ear": (2, 16), "eyes": (9, 10), "ankle": (7, 26)}
+WORKING_SPOTS = {"ear": (2, 16), "eyes": (9, 10)}
+NAPPING_SPOTS = {"ear": (12, 25), "eyes": (18, 20)}
+
+
+def jewel_spots(frame):
+    """Where each jewel goes in this picture of him. Some don't show in all of them."""
+    if frame.startswith("sit"):
+        spots, down = SITTING_SPOTS, frame == "sit breathe"
+        moves = {part: down for part in ("trunk", "ear", "eyes")}
+    elif frame.startswith("work"):
+        spots, moves = WORKING_SPOTS, {}
+    elif frame.startswith("nap"):
+        spots, moves = NAPPING_SPOTS, {}
+    else:
+        down = HEAD_MOVES[frame]
+        spots, moves = JEWEL_SPOTS, dict.fromkeys(("trunk", "ear", "eyes"), down)
+        if frame.startswith("carried"):
+            moves.update(ankle=-1, tail=down)
+    return {part: (x, y + moves.get(part, 0)) for part, (x, y) in spots.items()}

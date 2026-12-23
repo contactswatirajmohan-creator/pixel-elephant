@@ -7,10 +7,9 @@ import diary
 import habits
 import shop_art
 from book_pages import BookPages
-from book_things import BOOKS
 from map_rows import Entry
 from pixels import draw_thing
-from shop_things import SHOPS, THANKS, THINGS
+from shop_things import SHOPS, THANKS, THINGS, looks_of, part_of
 
 SHORT_NOTE = 160  # letters
 LIST = 158  # how tall the list in a shop is
@@ -39,9 +38,12 @@ class ShopPages(BookPages):
         is_world = self.view == "world"
         if is_world:
             self.show_where_he_is()
-        is_street = self.view in ("shops", "presents", "why", "talk")
+        is_street = self.view in ("shops", "presents", "why")
+        is_home = self.view in ("home", "talk")
+        if is_home:
+            self.house.show_house(self.at_home)
         if is_street:
-            at = self.shop if self.view in ("shops", "talk") else "home"
+            at = self.shop if self.view == "shops" else "home"
             if self.street.isHidden():
                 self.street.put_him_at(at)
             self.street.show_street(at)
@@ -49,11 +51,12 @@ class ShopPages(BookPages):
                 self.street.walk_to(at)
         self.street.setVisible(is_street)
         self.world.setVisible(is_world)
-        self.land.setVisible(not is_street and not is_world)
+        self.house.setVisible(is_home)
+        self.land.setVisible(not is_street and not is_world and not is_home)
 
     def go_to_shop(self, shop):
         if shop == "home":
-            self.look_at("presents")
+            self.look_at("presents" if coins.has_gift() else "home")
             return
         self.shop = shop
         self.item = 0
@@ -93,8 +96,6 @@ class ShopPages(BookPages):
             side = in_coins(THINGS[name]["price"])
             if self.shop != "treats" and coins.owns(name):
                 side = "wearing" if coins.is_wearing(name) else "his"
-                if self.shop == "books":
-                    side = self.book_side(name)
             row = Entry(THINGS[name]["name"], side, number == self.item)
             row.picked.connect(lambda number=number: self.read_item(number))
             rows.append(row)
@@ -103,14 +104,12 @@ class ShopPages(BookPages):
         price = THINGS[name]["price"]
         short = price - coins.have()
         if self.shop != "treats" and coins.owns(name):
-            if self.shop == "clothes":
+            if part_of(name):
                 words = "Take it off" if coins.is_wearing(name) else "Put it on him"
                 change = (words, lambda: self.change_clothes(name))
                 self.add_buttons(change, yellow=True)
-            elif self.shop == "books":
-                self.add_book_buttons(name)
             else:
-                self.add_buttons(("It's by his door", lambda: self.look_at("presents")))
+                self.add_buttons(("It's in his house", lambda: self.look_at("home")))
         elif short > 0:
             words = f"{in_coins(short)} to go"
             self.add_buttons((words, lambda: self.say("not enough coins")))
@@ -129,9 +128,6 @@ class ShopPages(BookPages):
         self.scrolled = max(top + ROW - LIST, min(self.scrolled, top))
         name = self.for_sale()[self.item]
         thing = THINGS[name]
-        if name in BOOKS:
-            self.show_page(self.book_page(name), slowly=False)
-            return
         page = {"kind": "for sale", "title": thing["name"], "text": thing["words"]}
         self.show_page({**page, **looks_of(thing)}, slowly=False)
 
@@ -218,7 +214,10 @@ class ShopPages(BookPages):
                 row.picked.connect(lambda number=number: self.read_present(number))
             rows.append(row)
         self.add_scroll(rows, 170 if coins.has_gift() else 208)
-        self.add_buttons(("< The shops", lambda: self.look_at("shops")))
+        self.add_buttons(
+            ("< The shops", lambda: self.look_at("shops")),
+            ("His house", lambda: self.look_at("home")),
+        )
 
     def read_present(self, number, slowly=False):
         presents = self.presents()
@@ -255,11 +254,3 @@ class ShopPages(BookPages):
         self.read_present(newest[0] if newest else 0, slowly=True)
         self.say("unwrapped")
         QTimer.singleShot(0, self, self.changed.emit)
-
-
-def looks_of(thing):
-    """Its picture. If it's something to wear, show it on him."""
-    if "picture" in thing:
-        return {"picture": thing["picture"]}
-    part = "hat" if "hat" in thing else "scarf"
-    return {"wearing": {part: thing[part]}}

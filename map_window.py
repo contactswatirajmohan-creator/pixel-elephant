@@ -15,7 +15,6 @@ from PySide6.QtWidgets import (
 )
 
 import about
-import adventure
 import breakdown
 import coins
 import dares
@@ -36,6 +35,8 @@ from calendar_pages import CalendarPages
 from day_pages import DayPages
 from deck import Deck
 from goal_pages import GoalPages
+from house_map import House
+from house_pages import HousePages
 from land import Land
 from letter_pages import LetterPages
 from lines import HOW_LUCK_WORKS, LUCK_ENDING, MAP, NO_DOORS_BEFORE
@@ -47,7 +48,6 @@ from map_rows import (
     Choice,
     Entry,
     Progress,
-    Shelf,
     Step,
     door_icon,
     elided,
@@ -78,7 +78,7 @@ TABS = {
     "letters": "Letters",
     "him": "Him",
     "world": "World",
-    "shelf": "Shelf",
+    "home": "House",
 }
 # Pages with no button of their own, and the button that lights up for them
 INSIDE = {
@@ -103,7 +103,7 @@ INSIDE = {
     "habits": "week",
     "presents": "shops",
     "why": "shops",
-    "talk": "shops",
+    "talk": "home",
     "ideas": "luck",
     "write": "letters",
     "question": "letters",
@@ -112,12 +112,13 @@ NEEDS_A_GOAL = ("goal", "step ideas", "edit goal")
 NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
 # These have their own page on the right, instead of the story
 LETTER_PAGES = ("letters", "write", "question")
-SHOP_PAGES = ("shops", "presents", "why", "talk")
+SHOP_PAGES = ("shops", "presents", "why")
 LOOK_PAGES = ("look back", "one week", "one day")
 OWN_PAGES = (
-    *("shelf", "luck", "him", "ideas", "break down", "about"),
+    *("home", "luck", "him", "ideas", "break down", "about"),
     *LETTER_PAGES,
     *SHOP_PAGES,
+    "talk",
     *LOOK_PAGES,
     "world",
 )
@@ -170,12 +171,12 @@ def knows_about_shops():
     return bool(safe_file.read(FILE).get("knows about shops"))
 
 
-def knows_about_books():
-    return bool(safe_file.read(FILE).get("knows about books"))
-
-
 def knows_about_world():
     return bool(safe_file.read(FILE).get("knows about his world"))
+
+
+def knows_about_house():
+    return bool(safe_file.read(FILE).get("knows about his house"))
 
 
 def knows_about_looking_back():
@@ -202,6 +203,7 @@ class MapWindow(
     LetterPages,
     ShopPages,
     WorldPages,
+    HousePages,
     QWidget,
 ):
     closed = Signal()
@@ -218,7 +220,7 @@ class MapWindow(
         self.view = "goals"  # all of them. Or "goal" for one, or any other page.
         self.trail = []  # the pages you came from, so that you can go back
         self.reading = 0  # which line of your luck or his life you are reading
-        self.souvenir = 0  # which one you are looking at on the shelf
+        self.at_home = ("bed", "his", "bed")  # what you're looking at in his house
         self.number = 0  # and which page of the story
         self.idea = 0  # which idea for luck you are looking at
         self.section = 0  # and which part of the About page
@@ -311,6 +313,9 @@ class MapWindow(
         self.world = World()
         self.world.picked_place.connect(self.read_place)
         self.world.hide()
+        self.house = House()
+        self.house.picked_thing.connect(self.visit_thing)
+        self.house.hide()
 
         self.side = QWidget()
         self.side.setFixedSize(LEFT, BELOW)
@@ -359,6 +364,7 @@ class MapWindow(
         everything.addWidget(self.land)
         everything.addWidget(self.street)
         everything.addWidget(self.world)
+        everything.addWidget(self.house)
         everything.addLayout(below)
         everything.addLayout(foot)
         height = 38 + BAR + self.land.height() + BELOW + FOOT + 6 * 8
@@ -438,9 +444,7 @@ class MapWindow(
         self.words.setText(self.lines[moment].draw())
 
     def greet(self):
-        if self.view == "shelf":
-            self.say("shelf" if adventure.shelf() else "empty shelf")
-        elif self.view in ("planning", *OWN_PAGES):
+        if self.view in ("planning", *OWN_PAGES):
             self.say(self.view)
         elif self.view == "big":
             self.say("big" if goals.big_goals() else "no big goals")
@@ -448,8 +452,8 @@ class MapWindow(
             self.say("opens" if self.goals else "no goals")
 
     def show_own_page(self):
-        if self.view == "shelf":
-            self.show_newest()
+        if self.view == "home":
+            self.open_home()
         elif self.view == "luck":
             self.read_luck(self.reading)
         elif self.view == "ideas":
@@ -507,7 +511,7 @@ class MapWindow(
         if self.view == "why" and self.bought_thing() is None:
             self.view = "shops"
         if self.view == "talk" and self.talking_about() is None:
-            self.view = "shops"
+            self.view = "home"
         if self.view.startswith("link") and goals.find(self.linking) is None:
             self.view = self.after_linking
         if self.view in NEEDS_A_GOAL + ("goals",) and not self.goals:
@@ -546,7 +550,7 @@ class MapWindow(
             "question": self.show_question,
             "him": self.show_him,
             "world": self.show_world,
-            "shelf": self.show_shelf,
+            "home": self.show_home,
             "about": self.show_about,
         }
         self.show_the_right_picture()
@@ -607,30 +611,6 @@ class MapWindow(
         self.reading = 0
         self.scrolled = 0
 
-    def show_shelf(self):
-        shelf = Shelf(adventure.shelf(), self.souvenir)
-        shelf.picked.connect(self.show_souvenir)
-        self.rows.addWidget(shelf)
-        if not adventure.shelf():
-            self.add_words("Have a really good week, and I'll go and find something.")
-
-    def show_newest(self):
-        things = adventure.shelf()
-        if things:
-            is_new = adventure.has_something_new()
-            adventure.mark_as_seen()
-            self.show_souvenir(len(things) - 1, slowly=is_new)
-
-    def show_souvenir(self, number, slowly=False):
-        self.souvenir = number
-        thing, trip = adventure.shelf()[number]
-        day = date.fromisoformat(trip["home"][:10])
-        when = f"{day.day} {day.strftime('%B %Y')}"
-        where = f"{thing['place']}, {when}."
-        text = "\n\n".join([where, thing["story"], trip["why"], thing["note"]])
-        page = {"kind": "souvenir", "title": thing["name"], "text": text}
-        self.show_page(page, slowly)
-
     def show_page(self, page, slowly):
         """A page that isn't part of the story, so there's nothing to turn."""
         self.page.turn_to(page, slowly)
@@ -639,9 +619,9 @@ class MapWindow(
         self.show_side()
 
     def place_on_page(self):
-        """Which souvenir, door or episode this is, counting from the oldest."""
-        if self.view == "shelf":
-            return self.souvenir + 1, len(adventure.shelf())
+        """Which thing, door or episode this is, counting from the oldest."""
+        if self.view == "home":
+            return self.place_in_house()
         if self.view == "ideas":
             return self.idea + 1, len(luck.ideas())
         if self.view == "about":
@@ -673,8 +653,8 @@ class MapWindow(
 
     def leaf(self, by):
         """One page earlier or later, whatever you are reading."""
-        if self.view == "shelf":
-            self.show_souvenir(self.souvenir + by)
+        if self.view == "home":
+            self.leaf_home(by)
         elif self.view == "luck":
             self.read_luck(self.reading - by)  # these lists have the newest first
         elif self.view == "him":

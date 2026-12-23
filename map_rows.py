@@ -1,14 +1,13 @@
-"""The rows on the left of the map: goals, steps, progress bars and the shelf."""
+"""The rows on the left of the map: goals, steps and progress bars."""
 
 from PySide6.QtCore import QRect, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
+from PySide6.QtGui import QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 import goals
 import week
 from habit_list import BOX, HOVER, TICKED, draw_box
 from pixels import INK, LINK, PIXEL, draw_door, draw_thing
-from souvenirs import SOUVENIRS
 from things_art import STAR
 
 LEFT = 372  # how wide this side is
@@ -20,9 +19,6 @@ BAR_WIDTH = 170
 BAR_HEIGHT = 10
 MOST_BLOCKS = 14  # with more steps than this, a block stands for a few of them
 
-SLOTS = 4  # souvenirs on each plank of the shelf
-PLANK = 112  # how tall each part of the shelf is
-WOOD = QColor("#c99b6b")
 
 
 class Step(QWidget):
@@ -112,48 +108,6 @@ class Choice(Step):
             self.removed.emit(self.step["id"])
         else:
             self.ticked.emit(self.step["id"])
-
-
-class Shelf(QWidget):
-    """Two planks, with a space for every souvenir. Click one for its story."""
-
-    picked = Signal(int)
-
-    def __init__(self, things, chosen):
-        super().__init__()
-        self.things = things
-        self.chosen = chosen
-        self.across = LEFT // SLOTS
-        rows = -(-len(SOUVENIRS) // SLOTS)  # divide, and round up
-        self.setFixedSize(LEFT, rows * PLANK)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        for number in range(len(SOUVENIRS)):
-            x = number % SLOTS * self.across
-            y = number // SLOTS * PLANK
-            if number == self.chosen and number < len(self.things):
-                painter.fillRect(x, y, self.across, PLANK - 10, HOVER)
-            if number < len(self.things):
-                souvenir, _ = self.things[number]
-                painter.save()
-                painter.translate(x + (self.across - 64) // 2, y + PLANK - 74)
-                draw_thing(painter, souvenir["picture"], 4)
-                painter.restore()
-            else:
-                painter.setFont(FONT)
-                painter.setPen(LINK)
-                spot = QRect(x, y, self.across, PLANK - 10)
-                painter.drawText(spot, Qt.AlignmentFlag.AlignCenter, "?")
-            painter.fillRect(x, y + PLANK - 10, self.across, 6, INK)
-            painter.fillRect(x, y + PLANK - 8, self.across, 2, WOOD)
-
-    def mousePressEvent(self, event):
-        x, y = int(event.position().x()), int(event.position().y())
-        number = y // PLANK * SLOTS + min(x // self.across, SLOTS - 1)
-        if number < len(self.things):
-            self.picked.emit(number)
 
 
 class Entry(QWidget):

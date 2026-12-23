@@ -65,7 +65,7 @@ from lines import (
     LIST_OPENS,
     MONTH_CAME,
     NEW_BIG_GOALS,
-    NEW_BOOKS,
+    NEW_HOUSE,
     NEW_BUTTONS,
     NEW_CALENDAR,
     NEW_LETTERS,
@@ -292,7 +292,7 @@ class Elephant(QWidget):
         self.new_task_lines = Deck(NEW_TASK)
         self.week_questions = Deck(ASK_ABOUT_WEEK)
         self.habit_list.asked_for_plan.connect(self.open_plan)
-        self.habit_list.asked_for_shelf.connect(self.open_shelf)
+        self.habit_list.asked_for_shelf.connect(self.open_house)
         self.goodbyes = Deck(GOODBYE)
         self.sign_lines = Deck(SIGN_SAYS)
         self.home_lines = Deck(HOME_AGAIN)
@@ -754,8 +754,8 @@ class Elephant(QWidget):
             self.map.asked_for_list.connect(self.open_list)
             self.map.asked_for_news.connect(self.open_news)
         self.map.appear(take_keyboard, view)
-        known = "weeks,luck,buttons,big goals,letters,calendar,shops,books"
-        known = [*known.split(","), "looking back", "his world"]
+        known = "weeks,luck,buttons,big goals,letters,calendar,shops"
+        known = [*known.split(","), "looking back", "his world", "his house"]
         map_window.remember(**{f"knows about {thing}": True for thing in known})
 
     def open_world(self):
@@ -807,15 +807,15 @@ class Elephant(QWidget):
         elif not map_window.knows_about_shops():
             self.open_map(take_keyboard=False, view="shops")
             self.map.words.setText(NEW_SHOPS)
-        elif not map_window.knows_about_books():
-            self.open_books(take_keyboard=False)
-            self.map.words.setText(NEW_BOOKS)
         elif not map_window.knows_about_looking_back():
             self.look_back(take_keyboard=False)
             self.map.words.setText(NEW_LOOK_BACK)
         elif not map_window.knows_about_world():
             self.open_map(take_keyboard=False, view="world")
             self.map.words.setText(NEW_WORLD)
+        elif not map_window.knows_about_house():
+            self.open_map(take_keyboard=False, view="home")
+            self.map.words.setText(NEW_HOUSE)
         elif was_open_at:  # you were using it, so carry on where you were
             self.open_map(take_keyboard=False, view=was_open_at)
 
@@ -828,8 +828,8 @@ class Elephant(QWidget):
     def open_month(self):
         self.open_map(view="goals")
 
-    def open_shelf(self):
-        self.open_map(view="shelf")
+    def open_house(self):
+        self.open_map(view="home")
 
     def open_about(self):
         self.open_map(view="about")
@@ -837,12 +837,10 @@ class Elephant(QWidget):
     def open_shops(self):
         self.open_map(view="shops")
 
-    def open_books(self, name=None, take_keyboard=True):
-        """The bookshop. If he wants to talk about one of them, that one."""
-        self.open_map(take_keyboard, view="shops")
-        self.map.go_to_shop("books")
-        if name:
-            self.map.read_item(self.map.for_sale().index(name))
+    def open_book(self, name):
+        """He wants to talk about one of the books on his shelf."""
+        self.open_map(view="home")
+        self.map.visit_thing(("books", "from you", name))
 
     def open_gifts(self):
         self.open_map(view="presents")
@@ -949,7 +947,7 @@ class Elephant(QWidget):
         book = reading.something_to_tell()
         if book and self.can_visit():
             reading.mark_as_told(book)  # once is enough, even if you're busy
-            offer = (HEAR_ABOUT_IT, lambda: self.open_books(book))
+            offer = (HEAR_ABOUT_IT, lambda: self.open_book(book))
             self.visit(self.book_lines.draw(), offer)
             return
         life.live()
@@ -1382,7 +1380,7 @@ class Elephant(QWidget):
         menu.addAction("Today's list", self.open_list)
         menu.addAction("Letters", self.open_letters)
         menu.addAction("The shops", self.open_shops)
-        menu.addAction("The shelf", self.open_shelf)
+        menu.addAction("His house", self.open_house)
         menu.addAction("Your luck", self.open_luck)
         menu.addAction("What he's been up to", self.open_his_life)
         menu.addAction("Today's news", self.open_news)

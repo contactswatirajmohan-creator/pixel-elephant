@@ -41,6 +41,7 @@ KINDS = {
     "world": "HIS WORLD",
     "card": "A POSTCARD",
     "for real": "FOR REAL",
+    "home": "AT HOME",
 }
 
 

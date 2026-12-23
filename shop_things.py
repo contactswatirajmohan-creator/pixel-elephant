@@ -3,8 +3,12 @@
 Every thing has a name, a price in coins, a picture, and what he says about it.
 """
 
+import jewel_art as jewels
 import shop_art as art
 from book_things import BOOKS
+
+# What he can put on, one of each: on his head, round his neck, and so on
+PARTS = ("hat", "scarf", "trunk", "ear", "eyes", "ankle", "tail", "nails")
 
 SHOPS = {
     "treats": {
@@ -22,10 +26,10 @@ SHOPS = {
         "door": "Cloakroom",
         "words": "Somebody left all this behind in 1974. They've stopped waiting.",
     },
-    "books": {
-        "name": "Spines",
-        "door": "Books",
-        "words": "The owner is a moth. He says he's given it up. Mostly.",
+    "jewels": {
+        "name": "Glint",
+        "door": "Jewels",
+        "words": "A tortoise runs it. You'll have time to think about it.",
     },
 }
 
@@ -169,16 +173,128 @@ THINGS = {
         "words": "It isn't real gold. I'm not a real king. We've agreed not to bring "
         "it up.",
     },
+    # Jewels: for every part of him. They cost a lot, so that they mean something
+    "nails": {
+        "shop": "jewels",
+        "name": "Red nail varnish",
+        "price": 80,
+        "nails": {"w": "#e2607a"},
+        "picture": jewels.VARNISH,
+        "words": "I've got a lot of toes. It'll take a whole evening. Then I walk "
+        "past people slowly, and I wait.",
+    },
+    "bow": {
+        "shop": "jewels",
+        "name": "A bow for his tail",
+        "price": 90,
+        "tail": jewels.BOW,
+        "words": "I can't see it. I can only be told about it. So you'll have to say "
+        "something. Regularly.",
+    },
+    "anklet": {
+        "shop": "jewels",
+        "name": "A gold anklet",
+        "price": 110,
+        "ankle": jewels.ANKLET,
+        "words": "It makes a tiny noise when I walk. I used to sneak up on people. "
+        "Now I arrive.",
+    },
+    "hoop": {
+        "shop": "jewels",
+        "name": "One gold earring",
+        "price": 120,
+        "ear": jewels.HOOP,
+        "words": "Only one. Two is jewellery. One is a story, and I'm not telling it.",
+    },
+    "trunk ring": {
+        "shop": "jewels",
+        "name": "A trunk piercing",
+        "price": 150,
+        "trunk": jewels.TRUNK_RING,
+        "words": "I didn't cry. My eyes did something, but I wasn't involved. Don't "
+        "ask me to sneeze.",
+    },
+    "hearts": {
+        "shop": "jewels",
+        "name": "Heart sunglasses",
+        "price": 160,
+        "eyes": jewels.HEARTS,
+        "words": "Everything looks pink, and everybody looks like they mean well. "
+        "I'm keeping them on indoors.",
+    },
+    "flower crown": {
+        "shop": "jewels",
+        "name": "A crown of flowers",
+        "price": 180,
+        "hat": jewels.FLOWER_CROWN,
+        "words": "They never wilt. I asked how. The tortoise said \"slowly\", and "
+        "looked at the door.",
+    },
+    "pearl": {
+        "shop": "jewels",
+        "name": "A pearl earring",
+        "price": 220,
+        "ear": jewels.PEARL,
+        "words": "An oyster had something annoying in its house for years, and made "
+        "this out of it. I think about that a lot.",
+    },
+    "monocle": {
+        "shop": "jewels",
+        "name": "A gold monocle",
+        "price": 260,
+        "eyes": jewels.MONOCLE,
+        "words": "There's nothing wrong with my eye. There's something wrong with "
+        "how seriously people take me.",
+    },
+    "trunk diamond": {
+        "shop": "jewels",
+        "name": "A trunk diamond",
+        "price": 400,
+        "trunk": jewels.TRUNK_DIAMOND,
+        "words": "When I point at things now, they feel chosen. I've pointed at a "
+        "lot of things this morning.",
+    },
+    "diamond crown": {
+        "shop": "jewels",
+        "name": "The diamond crown",
+        "price": 800,
+        "hat": jewels.DIAMOND_CROWN,
+        "words": "It was in the window with no price on it. I've walked past it every "
+        "day. I never said anything. I'm saying it now.",
+    },
 }
+# The bookshop has closed. The books that you gave him are still his, in his house.
 for name, book in BOOKS.items():
     THINGS[name] = {**book, "shop": "books"}
+
+
+
+def part_of(name):
+    """Which part of him it's for, or None if he can't wear it."""
+    return next((part for part in PARTS if part in THINGS[name]), None)
+
+
+def looks_of(thing):
+    """What to show on a page. If it's something to wear, show it on him."""
+    worn = {part: thing[part] for part in PARTS if part in thing}
+    return {"wearing": worn} if worn else {"picture": thing["picture"]}
+
+
+def small_picture(thing):
+    """Just the thing itself, or None for a scarf, which is only two colours."""
+    if "picture" in thing:
+        return thing["picture"]
+    parts = [part for part in PARTS if part in thing and part != "scarf"]
+    rows = thing[parts[0]] if parts else None
+    return rows["side"] if isinstance(rows, dict) else rows
+
 
 # What he says when he gets one, by the kind of shop it came from
 THANKS = {
     "treats": "It's gone. I'd like to say I savoured it. I was there, and I didn't.",
     "plants": "I've put it by my front door. I said good morning to it. We'll see.",
     "clothes": "I'm wearing it now. I'm never taking it off. I might take it off.",
-    "books": "I've smelled it already. I'm starting tonight. I won't spoil it.",
+    "jewels": "Don't look at me. Look at me. Is it too much? It's too much. I love it.",
 }
 
 # One for every week, in this order. They're yours whatever kind of week it was.

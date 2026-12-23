@@ -53,6 +53,7 @@ SPECKLE = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 class Land(QWidget):
     picked_goal = Signal(str)
     stride = STRIDE
+    stands_at = GROUND + 3  # where his feet are
 
     def __init__(self):
         super().__init__()
@@ -175,7 +176,7 @@ class Land(QWidget):
         self.draw_snow(painter)
 
         painter.save()
-        painter.translate(self.he_is_at, GROUND + 3 - 30)
+        painter.translate(self.he_is_at, self.stands_at - 30)
         frame = WALK[self.beat % len(WALK)] if self.is_walking() else self.resting()
         draw_elephant(painter, frame, 1, self.facing_left and self.is_walking())
         painter.restore()

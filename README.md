@@ -76,7 +76,11 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `shop_art.py`: pictures of treats, plants, hats and gifts
 - `book_things.py`: the books, and what he thinks of them (add your own!)
 - `reading.py`: how far he has got, and what you thought
-- `book_pages.py`: the pages for the bookshop
+- `jewel_art.py`: pictures of the jewels
+- `book_pages.py`: the pages for the books on his shelf
+- `house.py`: what's in his house
+- `house_map.py`: draws the inside of it
+- `house_pages.py`: the page for each thing in it
 - `book_art.py`: pictures of the books
 - `map_rows.py`: the rows on its left side, and the progress bars
 - `map_page.py`: the page on its right side
