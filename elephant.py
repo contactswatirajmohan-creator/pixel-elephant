@@ -4,11 +4,12 @@ import sys
 from datetime import date, timedelta
 
 from PySide6.QtCore import QLockFile, QPoint, Qt, QTimer
-from PySide6.QtGui import QPainter
+from PySide6.QtGui import QFont, QPainter
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 import about_you
 import adventure
+import coins
 import copies
 import diary
 import doorbell
@@ -45,6 +46,7 @@ from lines import (
     FIRST_MEETING,
     FOUND,
     FOUND_PAGE,
+    GIFT_WAITING,
     GOODBYE,
     HE_HAS_NEWS,
     HOME_AGAIN,
@@ -58,14 +60,17 @@ from lines import (
     NEW_LETTERS,
     NEW_LUCK,
     NEW_MAP,
+    NEW_SHOPS,
     NEW_WEEK,
     NEWS_IS_HERE,
     ON_THE_MOVE,
+    OPEN_GIFT,
     OPEN_LETTER,
     PICK_TODAY,
     PLAN_WEEK,
     READ_NEWS,
     SEE_DOOR,
+    SEE_GIFT,
     SEE_HIM,
     SEE_LETTER,
     SEE_MONTH,
@@ -89,10 +94,13 @@ from mac_desktop import (
 )
 from meeting import Meeting
 from news_window import NewsWindow
-from pixels import draw_elephant, draw_thing
+from pixels import INK, draw_elephant, draw_paper, draw_thing
+from shop_art import COIN
 
 GRID = 32  # the drawing is 32 pixels wide and tall
 SCALE = 2  # each pixel is drawn 2 times bigger
+COIN_FONT = QFont("Menlo", 11)
+COINS_STAY = 2500  # milliseconds that "+5" stays over his head
 
 # How long each drawing stays up, in milliseconds (1000 = one second)
 HOLD = {
@@ -222,6 +230,12 @@ class Elephant(QWidget):
         self.meeting = None  # the window where you introduce yourselves
         copies.make()  # before anything has a chance to change
         self.answers = about_you.read()
+        coins.begin()
+        coins.get_dressed()
+        self.coins_earned = 0  # shown over his head for a moment
+        self.coin_timer = QTimer(self)
+        self.coin_timer.setSingleShot(True)
+        self.coin_timer.timeout.connect(self.put_coins_away)
         self.last_words = None
         self.bubble = Bubble()
 
@@ -262,6 +276,8 @@ class Elephant(QWidget):
         self.swap_lines = Deck(DOOR_SWAPPED)
         self.own_news_lines = Deck(HE_HAS_NEWS)
         self.letter_lines = Deck(LETTER_CAME)
+        self.gift_lines = Deck(GIFT_WAITING)
+        self.habit_list.asked_for_gifts.connect(self.open_gifts)
         self.luck_questions = Deck(ASK_ABOUT_LUCK)
         self.habit_list.ticked_brave.connect(self.tick_brave_thing)
         self.habit_list.swapped_brave.connect(self.swap_brave_thing)
@@ -495,6 +511,8 @@ class Elephant(QWidget):
         links = {}
         if map_window.has_news():
             links["found"] = FOUND_PAGE
+        if coins.has_gift():
+            links["gift"] = SEE_GIFT
         if letters.has_new():
             links["letter"] = SEE_LETTER
         if luck.has_new_door():
@@ -520,6 +538,8 @@ class Elephant(QWidget):
         ticked = habits.tick(habit, all_habits)
         if ticked:
             story.for_habit(habit)
+            done = habits.done_on(self.list_day)
+            self.earn(lambda: coins.pay_for_habits(self.list_day, len(done)))
         if not ticked:
             words = self.untick_lines.draw()
         elif set(all_habits) <= set(habits.done_on(self.list_day)):
@@ -533,7 +553,7 @@ class Elephant(QWidget):
 
     def tick_step(self, tag):
         """You finished a step from your map, on today's list."""
-        moment, _ = week.finish_step(tag)
+        moment, _ = self.earn(lambda: coins.finish_step(tag))
         if moment == "undone":
             words = self.untick_lines.draw()
         else:
@@ -550,6 +570,8 @@ class Elephant(QWidget):
             self.open_list()  # a new day has just started, so show it first
             return
         if luck.tick():
+            tag = f"brave {self.list_day}"
+            self.earn(lambda: coins.pay(tag, coins.BRAVE_THING))
             words = self.door_lines.draw()
             self.start_hopping()
         else:
@@ -557,6 +579,20 @@ class Elephant(QWidget):
         self.show_today(words)
         self.habit_list.stay_beside(self)
         self.refresh_map()
+
+    def earn(self, finish):
+        """Do something that may earn coins, and show how many over his head."""
+        before = coins.have()
+        result = finish()
+        self.coins_earned = coins.have() - before
+        if self.coins_earned:
+            self.coin_timer.start(COINS_STAY)
+            self.update()
+        return result
+
+    def put_coins_away(self):
+        self.coins_earned = 0
+        self.update()
 
     def swap_brave_thing(self):
         luck.swap()
@@ -631,13 +667,14 @@ class Elephant(QWidget):
         story.begin()
         letters.arrive()
         goals.start_big(self.answers.get("goals") or [])
+        coins.wrap_gift()
         if self.map is None:
             self.map = map_window.MapWindow()
             self.map.changed.connect(self.notice_changes)
             self.map.asked_for_list.connect(self.open_list)
             self.map.asked_for_news.connect(self.open_news)
         self.map.appear(take_keyboard, view)
-        known = ("weeks", "luck", "buttons", "big goals", "letters", "calendar")
+        known = "weeks,luck,buttons,big goals,letters,calendar,shops".split(",")
         map_window.remember(**{f"knows about {thing}": True for thing in known})
 
     def open_plan(self):
@@ -670,6 +707,9 @@ class Elephant(QWidget):
         elif not map_window.knows_about_calendar():
             self.open_map(take_keyboard=False, view="calendar")
             self.map.words.setText(NEW_CALENDAR)
+        elif not map_window.knows_about_shops():
+            self.open_map(take_keyboard=False, view="shops")
+            self.map.words.setText(NEW_SHOPS)
         elif was_open_at:  # you were using it, so carry on where you were
             self.open_map(take_keyboard=False, view=was_open_at)
 
@@ -687,6 +727,12 @@ class Elephant(QWidget):
 
     def open_about(self):
         self.open_map(view="about")
+
+    def open_shops(self):
+        self.open_map(view="shops")
+
+    def open_gifts(self):
+        self.open_map(view="presents")
 
     def open_letters(self):
         self.open_map(view="letters")
@@ -769,6 +815,11 @@ class Elephant(QWidget):
     def think_about_visiting(self):
         """A letter and his own news, once a day. And once a week, a question."""
         if not about_you.have_met():
+            return
+        coins.wrap_gift()
+        if coins.should_tell() and self.can_visit():
+            coins.mark_as_told()
+            self.visit(self.gift_lines.draw(), (OPEN_GIFT, self.open_gifts))
             return
         letters.arrive()
         if letters.should_tell() and self.can_visit():
@@ -1098,6 +1149,22 @@ class Elephant(QWidget):
                 across = GRID - across - len(things_art.BAG[0])
             painter.translate(across * SCALE, down * SCALE)
             draw_thing(painter, things_art.BAG, SCALE, mirrored=self.facing == LEFT)
+            painter.resetTransform()
+        if self.coins_earned:
+            self.draw_coins(painter)
+
+    def draw_coins(self, painter):
+        """A little label, such as "+5"."""
+        words = f"+{self.coins_earned}"
+        painter.setFont(COIN_FONT)
+        wide = 24 + painter.fontMetrics().horizontalAdvance(words)
+        if self.facing == LEFT:  # over his back, and never over his face
+            painter.translate(self.width() - wide, 0)
+        draw_paper(painter, 0, wide, 20)
+        painter.setPen(INK)
+        painter.drawText(18, 14, words)
+        painter.translate(6, 6)
+        draw_thing(painter, COIN, 1)
 
     # --- When you touch it ---
 
@@ -1178,6 +1245,7 @@ class Elephant(QWidget):
         menu.addAction("Your map", self.open_map)
         menu.addAction("Today's list", self.open_list)
         menu.addAction("Letters", self.open_letters)
+        menu.addAction("The shops", self.open_shops)
         menu.addAction("The shelf", self.open_shelf)
         menu.addAction("Your luck", self.open_luck)
         menu.addAction("What he's been up to", self.open_his_life)

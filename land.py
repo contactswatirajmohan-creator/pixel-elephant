@@ -52,6 +52,7 @@ SPECKLE = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 class Land(QWidget):
     picked_goal = Signal(str)
+    stride = STRIDE
 
     def __init__(self):
         super().__init__()
@@ -134,7 +135,7 @@ class Land(QWidget):
         left = self.going_to - self.he_is_at
         if left:
             self.facing_left = left < 0
-            step = min(STRIDE, abs(left))
+            step = min(self.stride, abs(left))
             self.he_is_at += -step if self.facing_left else step
         for bit in self.confetti:
             bit[0] += bit[2]

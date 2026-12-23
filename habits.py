@@ -54,6 +54,12 @@ def last_seven_days():
     return week
 
 
+def every_day():
+    """Every day you've ticked something, and what you ticked."""
+    book = safe_file.read(FILE)
+    return [(day, safe_file.list_in(page_for(book, day), "done")) for day in book]
+
+
 def this_week(monday):
     """What you did on each day from Monday to Sunday. None for days still to come."""
     book = safe_file.read(FILE)

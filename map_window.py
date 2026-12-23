@@ -3,8 +3,8 @@
 import random
 from datetime import date
 
-from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QFont, QPainter
+from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 import about
 import adventure
 import breakdown
+import coins
 import dares
 import diary
 import goals
@@ -52,6 +53,8 @@ from map_rows import (
 from meeting import STYLE
 from pixels import draw_paper
 from scrolling import scroll
+from shop_pages import ShopPages, coin_icon
+from street import Street
 
 FILE = diary.FOLDER / "map.json"
 MARGIN = 16
@@ -89,6 +92,8 @@ INSIDE = {
     "link step": "week",
     "sorting": "week",
     "habits": "week",
+    "presents": "shops",
+    "why": "shops",
     "ideas": "luck",
     "write": "letters",
     "question": "letters",
@@ -97,7 +102,12 @@ NEEDS_A_GOAL = ("goal", "step ideas", "edit goal")
 NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
 # These have their own page on the right, instead of the story
 LETTER_PAGES = ("letters", "write", "question")
-OWN_PAGES = ("shelf", "luck", "him", "ideas", "break down", "about", *LETTER_PAGES)
+SHOP_PAGES = ("shops", "presents", "why")
+OWN_PAGES = (
+    *("shelf", "luck", "him", "ideas", "break down", "about"),
+    *LETTER_PAGES,
+    *SHOP_PAGES,
+)
 
 
 def remember(**notes):
@@ -115,10 +125,20 @@ def has_news():
     return len(story.pages()) > pages_seen()
 
 
+def draw_icon(draw, size):
+    """A small picture for a button."""
+    picture = QPixmap(size, size)
+    picture.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(picture)
+    draw(painter)
+    painter.end()
+    return QIcon(picture)
+
+
 def was_open_at():
     """The page you had open, if he was restarted while you were using the map."""
     view = safe_file.read(FILE).get("open at")
-    return view if view in TABS else None
+    return view if view in TABS or view == "shops" else None
 
 
 def knows_about_buttons():
@@ -133,6 +153,10 @@ def knows_about_letters():
     return bool(safe_file.read(FILE).get("knows about letters"))
 
 
+def knows_about_shops():
+    return bool(safe_file.read(FILE).get("knows about shops"))
+
+
 def knows_about_calendar():
     return bool(safe_file.read(FILE).get("knows about calendar"))
 
@@ -145,7 +169,7 @@ def knows_about_weeks():
     return bool(safe_file.read(FILE).get("knows about weeks"))
 
 
-class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
+class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
     closed = Signal()
     changed = Signal()  # so that today's list can show the same thing
     asked_for_list = Signal()
@@ -162,6 +186,14 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
         self.number = 0  # and which page of the story
         self.idea = 0  # which idea for luck you are looking at
         self.section = 0  # and which part of the About page
+        self.shop = "treats"  # which one you're in
+        self.item = 0  # and what you're looking at
+        self.bought = None  # the thing he's asking about
+        self.present = 0  # which present you are looking at
+        self.coins_shown = coins.have()
+        self.coin_timer = QTimer(self)
+        self.coin_timer.setSingleShot(True)
+        self.coin_timer.timeout.connect(self.stop_counting)
         self.month_open = months.this_month()  # in the calendar
         self.waiting_open = None  # which goal in the calendar
         self.linking = None  # the goal or step that he's asking about
@@ -201,10 +233,18 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
         top.addWidget(self.month)
         top.addSpacing(14)
         top.addWidget(self.words, 1)
+        self.coin_button = self.bar_button("", lambda: self.look_at("shops"))
+        self.coin_button.setCheckable(True)
+        self.coin_button.setFixedHeight(30)
+        self.coin_button.setIcon(draw_icon(coin_icon, 18))
+        self.coin_button.setIconSize(QSize(18, 18))
+        self.coin_button.setToolTip("Go to the shops")
+        self.stop_counting()
+        top.addWidget(self.coin_button)
         top.addWidget(close)
 
         self.back = self.bar_button("< Back", self.go_back)
-        self.tabs = {}
+        self.tabs = {"shops": self.coin_button}
         bar = QHBoxLayout()
         bar.setSpacing(6)
         bar.addWidget(self.back)
@@ -220,6 +260,9 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
 
         self.land = Land()
         self.land.picked_goal.connect(self.choose)
+        self.street = Street()
+        self.street.picked_shop.connect(self.go_to_shop)
+        self.street.hide()
 
         self.side = QWidget()
         self.side.setFixedSize(LEFT, BELOW)
@@ -266,6 +309,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
         everything.addLayout(top)
         everything.addLayout(bar)
         everything.addWidget(self.land)
+        everything.addWidget(self.street)
         everything.addLayout(below)
         everything.addLayout(foot)
         height = 38 + BAR + self.land.height() + BELOW + FOOT + 6 * 8
@@ -330,6 +374,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
             unfinished = [goal["id"] for goal in self.goals if not goal.get("done")]
             self.chosen = (unfinished or tags or [None])[0]
         self.show_land()
+        self.show_coins()
         self.show_side()
 
     def show_land(self):
@@ -367,6 +412,13 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
             self.read_letter(self.letter)
         elif self.view == "letters":
             self.open_letters()
+        elif self.view == "shops":
+            self.read_item(self.item)
+        elif self.view == "presents":
+            self.present = 0
+            self.read_present(0)
+        elif self.view == "why":
+            self.read_why()
         elif self.view == "about":
             self.read_about(self.section)
         elif self.view == "break down":
@@ -396,6 +448,8 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
             self.view = "letters"
         if self.view == "waiting goal" and self.waiting_goal() is None:
             self.view = "month"
+        if self.view == "why" and self.bought_thing() is None:
+            self.view = "shops"
         if self.view.startswith("link") and goals.find(self.linking) is None:
             self.view = self.after_linking
         if self.view in NEEDS_A_GOAL + ("goals",) and not self.goals:
@@ -420,6 +474,9 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
             "waiting goal": self.show_waiting_goal,
             "week": self.show_week,
             "planning": self.show_planning,
+            "shops": self.show_shops,
+            "presents": self.show_presents,
+            "why": self.show_why,
             "luck": self.show_luck,
             "ideas": self.show_ideas,
             "letters": self.show_letters,
@@ -429,6 +486,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
             "shelf": self.show_shelf,
             "about": self.show_about,
         }
+        self.show_the_right_picture()
         pages[self.view]()
         for place in range(self.rows.count()):
             self.rows.itemAt(place).widget().show()  # now, so nothing flickers
@@ -442,7 +500,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
             button.setChecked(view == now)
         self.back.setEnabled(bool(self.trail) or self.view != "goals")
         self.explains.setText(IN_ONE_LINE.get(self.view, IN_ONE_LINE[now]))
-        remember(**{"open at": now if now in TABS else "goals"})
+        remember(**{"open at": now if now in self.tabs else "goals"})
 
     def where_you_are(self):
         return self.view, self.chosen, self.chosen_big
@@ -466,7 +524,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
         if view == "week" and not week.plan():
             view = "planning"  # there's nothing to show until you've picked some
         is_new = view != self.view or big not in (None, self.chosen_big)
-        is_passing = self.view.startswith(("edit", "link"))  # not worth going back to
+        is_passing = self.view.startswith(("edit", "link", "why"))  # don't go back here
         if is_new and not is_back and not is_passing:
             self.trail.append(self.where_you_are())
         self.chosen_big = big or self.chosen_big
@@ -524,7 +582,11 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
             return self.idea + 1, len(luck.ideas())
         if self.view == "about":
             return self.section + 1, len(about.SECTIONS)
-        if self.view == "question":
+        if self.view == "shops":
+            return self.item + 1, len(self.for_sale())
+        if self.view == "presents":
+            return self.present + 1, len(self.presents())
+        if self.view in ("question", "why"):
             return 0, 0
         if self.view in LETTER_PAGES:
             return self.part + 1, len(self.parts)
@@ -551,6 +613,10 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
             self.read_life(self.reading - by)
         elif self.view == "ideas":
             self.read_idea(self.idea + by)
+        elif self.view == "shops":
+            self.read_item(self.item + by)
+        elif self.view == "presents":
+            self.read_present(self.present + by)
         elif self.view == "about":
             self.read_about(self.section + by)
         elif self.view == "write":
@@ -898,7 +964,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
         self.say("week planned")
 
     def tick_step(self, tag):
-        moment, found_page = week.finish_step(tag)
+        moment, found_page = coins.finish_step(tag)
         if moment == "undone":
             self.say("undone")
             self.refresh()
@@ -908,6 +974,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
 
     def tick_goal(self, tag):
         if goals.tick(tag):
+            coins.pay(f"goal {tag}", coins.GOAL)
             self.reward(tag, story.for_goal(tag), "goal done")
         else:
             self.say("undone")

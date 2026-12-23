@@ -19,6 +19,8 @@ COLOURS = {
     "d": "#2f6f86",  # deep blue
     "a": "#a9e0e0",  # pale blue
     "w": "#ffffff",  # white
+    "m": "#5f9e6e",  # leaf green
+    "e": "#3f7a56",  # dark green
 }
 
 # A stick over his shoulder, with everything he owns in it

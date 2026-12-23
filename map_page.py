@@ -6,9 +6,10 @@ from PySide6.QtWidgets import QWidget
 
 from habit_list import HOVER
 from map_rows import FONT
-from pixels import INK, LINK, wrap_for
+from pixels import INK, LINK, draw_elephant, draw_thing, wrap_for
 
 STORY_FONT = QFont("Menlo", 11)
+PICTURE = 96  # how much room a picture gets
 TYPING = 18  # milliseconds between letters when a new page appears
 
 CHAPTERS = {1: "CHAPTER ONE", 2: "CHAPTER TWO"}
@@ -27,6 +28,9 @@ KINDS = {
     "your letter": "YOUR LETTER TO HIM",
     "prompt": "FOR YOUR LETTER",
     "question": "HIS QUESTION",
+    "for sale": "FOR SALE",
+    "given": "YOU GAVE ME THIS",
+    "gift": "A GIFT FOR YOU",
 }
 
 
@@ -60,7 +64,22 @@ class Page(QWidget):
         self.update()
 
     def words_box(self):
-        return self.rect().adjusted(14, 48, -14, -6)
+        """Where the words go. A picture sits to the right of them."""
+        page = self.page or {}
+        has_picture = "picture" in page or "wearing" in page
+        room = PICTURE + 12 if has_picture else 0
+        return self.rect().adjusted(14, 48, -14 - room, -6)
+
+    def draw_picture(self, painter):
+        """Something from the shops, or him with it on."""
+        painter.save()
+        painter.translate(self.width() - 14 - PICTURE, 40)
+        if "wearing" in self.page:
+            draw_elephant(painter, "stand", 3, wearing=self.page["wearing"])
+        elif "picture" in self.page:
+            rows = self.page["picture"]
+            draw_thing(painter, rows, PICTURE // len(rows))
+        painter.restore()
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -77,6 +96,7 @@ class Page(QWidget):
         painter.setPen(INK)
         painter.drawText(14, 38, self.page["title"])
 
+        self.draw_picture(painter)
         painter.setFont(STORY_FONT)
         box = self.words_box()
         text = self.page["text"]

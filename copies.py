@@ -6,7 +6,14 @@ import diary
 import habits
 
 FOLDER = diary.FOLDER / "copies"
-FILES = ("goals.json", "about-you.json", "habits.json", "luck.json", "letters.json")
+FILES = (
+    "goals.json",
+    "about-you.json",
+    "habits.json",
+    "luck.json",
+    "letters.json",
+    "coins.json",
+)
 KEEP = 14  # days
 SHRUNK = 0.8  # if a file is suddenly smaller than this, keep the older copy as well
 

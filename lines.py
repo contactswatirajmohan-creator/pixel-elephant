@@ -361,6 +361,35 @@ MAP = {
     "three is plenty": [
         "Three is plenty. Untick one first. Nothing is for everything.",
     ],
+    "shops": [
+        "I like it here. It smells of icing and other people's coats.",
+        "I'm only looking. I've been only looking since about four o'clock.",
+        "You earned these coins. I only carried them. They're heavier than you'd think.",
+    ],
+    "presents": [
+        "Presents. Some are from you, and some are from me. I've lost count. I haven't.",
+        "Everything here was somebody thinking of somebody.",
+    ],
+    "why": [
+        "For me? You didn't have to. I'm glad that you did.",
+    ],
+    "not enough coins": [
+        "Not quite yet. It'll wait. I've asked it to look unpopular.",
+        "A few more. I've put it behind the scarves, where nobody looks.",
+    ],
+    "dressed": [
+        "How do I look? Don't answer. I can see a window from here.",
+        "It fits. It fits like it was made for somebody very near me.",
+    ],
+    "undressed": [
+        "Back to me, then. I'd forgotten about me. I'm quite good.",
+    ],
+    "kept your note": [
+        "I've read it twice. I'm keeping it somewhere dry.",
+    ],
+    "unwrapped": [
+        "You opened it! I watched the whole thing. I didn't blink.",
+    ],
     "new habit": [
         "A new habit. I'll pretend we've always done this. That helps.",
     ],
@@ -454,6 +483,14 @@ NEWS = {
 SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
+NEW_SHOPS = "There are shops now. You have coins, from before. I counted. And there's a gift."
+GIFT_WAITING = [
+    "I got you something. It's small. Don't get excited. Get a bit excited.",
+    "There's a present on my front step. It's not for me. I checked the label twice.",
+    "It's present day. I made that up, but I'm sticking to it.",
+]
+OPEN_GIFT = "Open it >"
+SEE_GIFT = "A present for you >"
 NEW_CALENDAR = "There's a calendar now. January's empty. It's looking at you."
 MONTH_CAME = "It's {month}. The goals you left waiting for it have arrived."
 SEE_MONTH = "See this month >"

@@ -397,3 +397,23 @@ FRAMES = {
     "work 1": WORK_1,
     "work 2": WORK_2,
 }
+
+# The middle of his forehead in each picture, counted from the left and the top.
+# A hat's bottom row goes one pixel under it.
+HAT_SPOTS = {
+    "stand": (21, 5),
+    "breathe": (21, 6),
+    "blink": (21, 5),
+    "ear": (21, 5),
+    "step 1": (21, 6),
+    "step 2": (21, 6),
+    "sit": (16, 4),
+    "sit breathe": (16, 5),
+    "sit blink": (16, 4),
+    "nap 1": (21, 14),
+    "nap 2": (21, 14),
+    "carried 1": (21, 4),  # pulled down, because he's holding on to it
+    "carried 2": (21, 4),
+    "work 1": (16, 4),
+    "work 2": (16, 4),
+}

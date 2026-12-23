@@ -10,6 +10,9 @@ IN_ONE_LINE = {
     "week": "This week: the few steps that matter now. Finish them all, and I travel.",
     "luck": "Luck: small brave things, and the good things that came later.",
     "letters": "Letters: one from me every day. One from you, whenever you like.",
+    "shops": "The shops: coins come from things you finish. They never go away.",
+    "presents": "Gifts: what we've given each other. I have a present for you every week.",
+    "why": "Your note stays with the present, on this computer.",
     "him": "Him: my own life. It carries on, whatever you tick.",
     "shelf": "Shelf: what I bring back from trips. A really good week earns one.",
     "about": "About: how it all works. No exam.",
@@ -106,6 +109,17 @@ SECTIONS = [
         "Each one says what you did that week to earn it, and has a little note from "
         "me. That's the real present. In a year you'll have a shelf full of proof.\n\n"
         "Click one to hear where I found it.",
+    ),
+    (
+        "Coins and gifts",
+        "Finish something, and you earn coins. They're never taken away, and a bad "
+        "week costs nothing.\n\n"
+        "A habit: 1. A brave thing: 3. A step: 5.\n"
+        "Everything you planned for the week: 10. A goal: 25.\n\n"
+        "Click your coins at the top to go to the shops. I'll wear a hat, eat a bun, "
+        "or put a plant by my door. If it was a big day, write me a note about why.\n\n"
+        "On Sundays, around four, I have a small present for you. It's not a prize. "
+        "You get it whatever kind of week it was.",
     ),
     (
         "The story",

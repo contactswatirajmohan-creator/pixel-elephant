@@ -4,12 +4,15 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 
 import things_art
-from elephant_art import COLOURS, FRAMES
+from elephant_art import COLOURS, FRAMES, HAT_SPOTS
 
 PIXEL = 2  # how big one chunky pixel is on the paper
 PAPER = QColor("#fdf8ec")
 INK = QColor("#3e3c4e")
 LINK = QColor("#a06a00")
+
+# What he has on: a picture for "hat", and two colours for "scarf"
+WEARING = {}
 
 
 def wrap_for(text, letters, width):
@@ -20,8 +23,21 @@ def wrap_for(text, letters, width):
     return Qt.TextFlag.TextWordWrap
 
 
-def draw_elephant(painter, frame, scale, mirrored=False):
-    draw_rows(painter, FRAMES[frame], COLOURS, scale, mirrored)
+def draw_elephant(painter, frame, scale, mirrored=False, wearing=None):
+    """Him, in whatever he has on. Or in something else, to see how it looks."""
+    clothes = WEARING if wearing is None else wearing
+    colours = {**COLOURS, **clothes.get("scarf", {})}
+    draw_rows(painter, FRAMES[frame], colours, scale, mirrored)
+    if clothes.get("hat"):
+        rows = clothes["hat"]
+        middle, top = HAT_SPOTS[frame]
+        left = middle - len(rows[0]) // 2
+        if mirrored:
+            left = len(FRAMES[frame][0]) - left - len(rows[0])
+        painter.save()
+        painter.translate(left * scale, (top + 2 - len(rows)) * scale)
+        draw_thing(painter, rows, scale, mirrored)
+        painter.restore()
 
 
 def draw_thing(painter, rows, scale, mirrored=False):

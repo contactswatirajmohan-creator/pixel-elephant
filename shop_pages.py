@@ -1,0 +1,247 @@
+"""The shops, and everything you and he have given each other."""
+
+from PySide6.QtCore import QTimer
+
+import coins
+import diary
+import habits
+import shop_art
+from map_rows import Entry
+from pixels import draw_thing
+from shop_things import SHOPS, THANKS, THINGS
+
+SHORT_NOTE = 160  # letters
+
+# What he says under a present, once he has had it for a while
+KEPT = "I've still got it. I look at it when it's raining."
+
+
+def coin_icon(painter):
+    painter.translate(1, 1)
+    draw_thing(painter, shop_art.COIN, 2)
+
+
+def in_coins(number):
+    return "1 coin" if number == 1 else f"{number} coins"
+
+
+class ShopPages:
+    """MapWindow is built on top of this, so "self" is the window."""
+
+    # --- The street ---
+
+    def show_the_right_picture(self):
+        """The street when you're shopping, and the land everywhere else."""
+        is_street = self.view in ("shops", "presents", "why")
+        if is_street:
+            at = self.shop if self.view == "shops" else "home"
+            if self.street.isHidden():
+                self.street.put_him_at(at)
+            self.street.show_street(at)
+            if self.street.going_to != self.street.spot_of(at):
+                self.street.walk_to(at)
+        self.street.setVisible(is_street)
+        self.land.setVisible(not is_street)
+
+    def go_to_shop(self, shop):
+        if shop == "home":
+            self.look_at("presents")
+            return
+        self.shop = shop
+        self.item = 0
+        if self.view == "shops":
+            self.scrolled = 0
+            self.refresh()
+            self.read_item(0)
+        else:
+            self.look_at("shops")
+
+    def show_coins(self):
+        """How many you have, on the button at the top."""
+        have = coins.have()
+        words = in_coins(have)
+        if have > self.coins_shown:
+            words = f"{words} (+{have - self.coins_shown})"
+            self.coin_timer.start(6000)
+        elif have == self.coins_shown and self.coin_timer.isActive():
+            return  # you're still being told about the last ones
+        self.coins_shown = have
+        self.coin_button.setText(words)
+
+    def stop_counting(self):
+        self.coin_button.setText(in_coins(self.coins_shown))
+
+    # --- A shop ---
+
+    def for_sale(self):
+        """The things in this shop, by name."""
+        return [name for name, thing in THINGS.items() if thing["shop"] == self.shop]
+
+    def show_shops(self):
+        for_sale = self.for_sale()
+        self.add_words(SHOPS[self.shop]["words"])
+        rows = []
+        for number, name in enumerate(for_sale):
+            side = in_coins(THINGS[name]["price"])
+            if self.shop != "treats" and coins.owns(name):
+                side = "wearing" if coins.is_wearing(name) else "his"
+            row = Entry(THINGS[name]["name"], side, number == self.item)
+            row.picked.connect(lambda number=number: self.read_item(number))
+            rows.append(row)
+        self.add_scroll(rows, 158)
+        name = for_sale[self.item]
+        price = THINGS[name]["price"]
+        short = price - coins.have()
+        if self.shop != "treats" and coins.owns(name):
+            if self.shop == "clothes":
+                words = "Take it off" if coins.is_wearing(name) else "Put it on him"
+                change = (words, lambda: self.change_clothes(name))
+                self.add_buttons(change, yellow=True)
+            else:
+                self.add_buttons(("It's by his door", lambda: self.look_at("presents")))
+        elif short > 0:
+            words = f"{in_coins(short)} to go"
+            self.add_buttons((words, lambda: self.say("not enough coins")))
+        else:
+            words = f"Buy it for him ({price})"
+            self.add_buttons((words, lambda: self.buy(name)), yellow=True)
+        doors = [
+            (what["name"], lambda shop=shop: self.go_to_shop(shop))
+            for shop, what in SHOPS.items()
+        ]
+        self.add_buttons(*doors, ("Gifts", lambda: self.look_at("presents")))
+
+    def read_item(self, number):
+        self.item = max(0, min(number, len(self.for_sale()) - 1))
+        thing = THINGS[self.for_sale()[self.item]]
+        page = {"kind": "for sale", "title": thing["name"], "text": thing["words"]}
+        self.show_page({**page, **looks_of(thing)}, slowly=False)
+
+    def buy(self, name):
+        tag = coins.buy(name)
+        if tag is None:
+            self.say("not enough coins")
+            return
+        if THINGS[name]["shop"] == "treats":
+            self.refresh()  # it's gone already, so there's nothing to write on
+        else:
+            self.bought = tag
+            self.look_at("why")
+        self.street.celebrate()
+        self.words.setText(THANKS[THINGS[name]["shop"]])
+        self.changed.emit()
+
+    def change_clothes(self, name):
+        coins.wear(name)
+        self.say("dressed" if coins.is_wearing(name) else "undressed")
+        self.refresh()
+        self.changed.emit()
+
+    # --- Why you gave it to him ---
+
+    def bought_thing(self):
+        found = [t for t in coins.read()["things"] if t.get("id") == self.bought]
+        return found[0] if found else None
+
+    def show_why(self):
+        name = THINGS[self.bought_thing()["thing"]]["name"]
+        self.add_title(name)
+        self.add_words(
+            "Is it for a reason? A good day, a big day, or a day you got through. "
+            "Write it down, and he'll keep it. You don't have to."
+        )
+        self.add_field("Because...", self.add_why, longest=SHORT_NOTE)
+        self.add_buttons(("No reason. Just because", self.finish_why), yellow=True)
+
+    def read_why(self):
+        thing = THINGS[self.bought_thing()["thing"]]
+        text = THANKS[thing["shop"]]
+        page = {"kind": "given", "title": thing["name"], "text": text}
+        self.show_page({**page, **looks_of(thing)}, slowly=True)
+
+    def add_why(self, words):
+        coins.write_note(self.bought, words)
+        self.look_at("presents")
+        self.say("kept your note")
+        return True
+
+    def finish_why(self):
+        self.look_at("shops")
+
+    # --- Presents, both ways ---
+
+    def presents(self):
+        """His gifts to you and yours to him, newest first."""
+        mine = [("from him", *gift) for gift in coins.gifts()][::-1]
+        his = [("from you", THINGS[t["thing"]], t) for t in coins.given()]
+        both = mine + his
+
+        def day(present):
+            note = present[2]
+            return note.get("opened") or note.get("day") or "9"  # wrapped ones first
+
+        return sorted(both, key=day, reverse=True)
+
+    def show_presents(self):
+        rows = []
+        if coins.has_gift():
+            self.add_words("There's something on the step. It's got your name on it.")
+            self.add_buttons(("Unwrap it", self.unwrap), yellow=True)
+        else:
+            self.add_words("What he gave you, and what you gave him.")
+        for number, (who, what, note) in enumerate(self.presents()):
+            is_wrapped = who == "from him" and not note.get("opened")
+            if is_wrapped:
+                row = Entry("A present for you", "open me", number == self.present)
+                row.picked.connect(self.unwrap)
+            else:
+                side = "to you" if who == "from him" else "to him"
+                row = Entry(what["name"], side, number == self.present)
+                row.picked.connect(lambda number=number: self.read_present(number))
+            rows.append(row)
+        self.add_scroll(rows, 170 if coins.has_gift() else 208)
+        self.add_buttons(("< The shops", lambda: self.look_at("shops")))
+
+    def read_present(self, number, slowly=False):
+        presents = self.presents()
+        if not presents:
+            return
+        self.present = max(0, min(number, len(presents) - 1))
+        who, what, note = presents[self.present]
+        if who == "from him" and not note.get("opened"):
+            text = "It's wrapped, so I can't tell you what it is. I know what it is."
+            page = {"kind": "gift", "title": "For you", "text": text}
+            page["picture"] = shop_art.WRAPPED
+        elif who == "from him":
+            day = diary.in_full(note["opened"])
+            text = f"{what['words']}\n\n{day}."
+            page = {"kind": "gift", "title": what["name"], "text": text}
+            page["picture"] = what["picture"]
+        else:
+            why = note.get("note")
+            why = f"You wrote: \"{why}\"" if why else "You didn't need a reason."
+            text = f"You gave me this. {diary.in_full(note['day'])}.\n\n{why}\n\n{KEPT}"
+            page = {"kind": "given", "title": what["name"], "text": text}
+            page.update(looks_of(what))
+        self.show_page(page, slowly)
+
+    def unwrap(self):
+        coins.open_gift()
+        self.refresh()
+        self.street.celebrate()
+        newest = [
+            number
+            for number, (who, _, note) in enumerate(self.presents())
+            if who == "from him" and note.get("opened") == habits.today()
+        ]
+        self.read_present(newest[0] if newest else 0, slowly=True)
+        self.say("unwrapped")
+        QTimer.singleShot(0, self, self.changed.emit)
+
+
+def looks_of(thing):
+    """Its picture. If it's something to wear, show it on him."""
+    if "picture" in thing:
+        return {"picture": thing["picture"]}
+    part = "hat" if "hat" in thing else "scarf"
+    return {"wearing": {part: thing[part]}}

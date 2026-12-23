@@ -54,6 +54,11 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `goal_pages.py`: its goal pages: big goals, this month, and putting things away
 - `calendar_pages.py`: the calendar, what belongs to what, and the page for habits
 - `months.py`: small sums with months
+- `coins.py`: the rules for coins, buying and gifts
+- `shop_things.py`: what the shops sell, and his gifts (spoilers, and add your own!)
+- `shop_pages.py`: the pages for the shops and presents
+- `street.py`: draws the street with the shops
+- `shop_art.py`: pictures of treats, plants, hats and gifts
 - `map_rows.py`: the rows on its left side, and the progress bars
 - `map_page.py`: the page on its right side
 - `breakdown.py`: ideas for breaking a big goal down, easy to edit
