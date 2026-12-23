@@ -12,6 +12,7 @@ import diary
 import habits
 import months
 import safe_file
+import timeline
 
 FILE = diary.FOLDER / "goals.json"
 MOST_GOALS = 4  # more than this in a month is a wish list
@@ -131,7 +132,11 @@ def live_steps():
 
 def tick(tag):
     """Finish a goal or a step, or undo it. Returns True if it is now done."""
-    return change(tag, "done", lambda old: None if old else habits.today())
+    is_done = change(tag, "done", lambda old: None if old else habits.today())
+    timeline.take_out("step", tag)
+    if is_done:
+        timeline.add(habits.today(), "step", tag)
+    return is_done
 
 
 def plan_for_today(tag):

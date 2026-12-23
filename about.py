@@ -5,18 +5,20 @@ IN_ONE_LINE = {
     "big": "Big goals: what you want from life. Too big for a month. That's the point.",
     "goals": "This month: up to four pieces of your big goals, made of small steps.",
     "calendar": "Calendar: look back at this month, or plan a later one.",
-    "look back": "Looking back: a glass for each day. A full day gets a slice of lemon.",
+    "look back": "Looking back: every tick helps a day grow. Click one to see inside.",
     "one week": "One week: every habit, every day. Click a habit to tick it for today.",
+    "one day": "One day: what you did, and when. He only knows what you tick.",
     "month": "Calendar: goals for later. Each one waits until its month comes.",
-    "habits": "Habits: things for any day. Up to eight. Old ticks stay if you rename one.",
+    "habits": "Habits: for any day. Up to eight. Rename one, and its ticks stay.",
     "week": "This week: the few steps that matter now. Finish them all, and I travel.",
     "luck": "Luck: small brave things, and the good things that came later.",
     "letters": "Letters: one from me every day. One from you, whenever you like.",
     "shops": "The shops: coins come from things you finish. They never go away.",
-    "presents": "Gifts: what we've given each other. I have a present for you every week.",
+    "presents": "Gifts: what we've given each other. There's one for you every week.",
     "talk": "Books: read it too, and he'd love to know what you thought.",
     "why": "Your note stays with the present, on this computer.",
     "him": "Him: my own life. It carries on, whatever you tick.",
+    "world": "World: finish your day to earn lanterns. Lanterns open new places.",
     "shelf": "Shelf: what I bring back from trips. A really good week earns one.",
     "about": "About: how it all works. No exam.",
 }
@@ -55,13 +57,13 @@ SECTIONS = [
         "\"Edit\" on This week.",
     ),
     (
-        "Is the glass half full?",
-        "Every day is a glass. Tick a habit, and it fills up a bit. Tick them all, and "
-        "it gets a slice of lemon.\n\n"
-        "THIS WEEK shows seven glasses, and which habits you did on which day. You "
-        "can tick today's habits there too.\n\n"
+        "Stars, planets, black holes",
+        "Every day starts as a small star. Tick your habits, and it grows: a big star, "
+        "a planet, a planet with rings. Tick them all, and it's a black hole.\n\n"
+        "Click any of them to see that day: what you did, and at what time. I only "
+        "know what you tick. I never look at your screen.\n\n"
         "THIS MONTH, then \"Calendar\", then this month: every week in a row, with "
-        "what you finished for your goals. Click a week to open it.\n\n"
+        "what you finished for your goals. Click its date to open it.\n\n"
         "A dot is a day that hasn't come yet, or one from before we met.\n\n"
         "To change your habits, open today's list and click \"Edit my habits\".",
     ),
@@ -99,16 +101,28 @@ SECTIONS = [
         "you did.\n\n"
         "Every third tick turns up a clue in the story. Habits ticked on four days of "
         "a week make it a really good week.\n\n"
-        "They don't belong to a goal. They have their own place under This week, with a "
-        "square for each day. To change them, click \"Habits\" there. If you change the "
-        "words, the old ticks come along.\n\n"
+        "They don't belong to a goal. They have their own place under This week, with "
+        "a square for each day. To change them, click \"Habits\" there. If you change "
+        "the words, the old ticks come along.\n\n"
         "My day ends at three in the morning, so a late night still counts.",
+    ),
+    (
+        "My world",
+        "There are eight places out there, and only one of them has the lights on. I "
+        "don't go into the dark without a lantern.\n\n"
+        "Finish everything on today's list: two lanterns.\n"
+        "Do most of today's habits: one lantern.\n\n"
+        "That's once a day for each. Lanterns are never spent, and never taken away. "
+        "Miss a day, and they'll wait. Habits will get us there on their own, but it's "
+        "the scenic route.\n\n"
+        "When you finish your tasks, there are fireworks. Then I go out for the "
+        "evening, and I send you a postcard from somewhere that's open.",
     ),
     (
         "Trips",
         "A really good week sends me on a trip. There are two ways to have one:\n\n"
         "1. Finish everything you planned for the week.\n"
-        "2. Tick some habits on four different days.\n\n"
+        "2. Do most of your habits, on five different days.\n\n"
         "One is enough. I pack a bag, leave a sign, and I'm gone for about an hour. "
         "One trip a week. My first one was short. I was nervous.\n\n"
         "You don't have to wait for me. I come home by myself, with something for "

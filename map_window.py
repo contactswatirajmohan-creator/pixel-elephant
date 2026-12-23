@@ -33,13 +33,14 @@ import story
 import week
 from about import IN_ONE_LINE
 from calendar_pages import CalendarPages
+from day_pages import DayPages
 from deck import Deck
 from goal_pages import GoalPages
 from land import Land
 from letter_pages import LetterPages
 from lines import HOW_LUCK_WORKS, LUCK_ENDING, MAP, NO_DOORS_BEFORE
+from look_pages import LookPages, WeekSky
 from mac_desktop import app_in_use, give_back_focus, invite_typing, show_quietly
-from look_pages import LookPages, WeekGlasses
 from map_page import Page
 from map_rows import (
     LEFT,
@@ -57,6 +58,8 @@ from pixels import draw_paper
 from scrolling import scroll
 from shop_pages import ShopPages, coin_icon
 from street import Street
+from world_map import World
+from world_pages import WorldPages
 
 FILE = diary.FOLDER / "map.json"
 MARGIN = 16
@@ -74,6 +77,7 @@ TABS = {
     "luck": "Luck",
     "letters": "Letters",
     "him": "Him",
+    "world": "World",
     "shelf": "Shelf",
 }
 # Pages with no button of their own, and the button that lights up for them
@@ -91,6 +95,7 @@ INSIDE = {
     "month": "goals",
     "look back": "goals",
     "one week": "week",
+    "one day": "week",
     "waiting goal": "goals",
     "planning": "week",
     "link step": "week",
@@ -108,12 +113,13 @@ NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
 # These have their own page on the right, instead of the story
 LETTER_PAGES = ("letters", "write", "question")
 SHOP_PAGES = ("shops", "presents", "why", "talk")
-LOOK_PAGES = ("look back", "one week")
+LOOK_PAGES = ("look back", "one week", "one day")
 OWN_PAGES = (
     *("shelf", "luck", "him", "ideas", "break down", "about"),
     *LETTER_PAGES,
     *SHOP_PAGES,
     *LOOK_PAGES,
+    "world",
 )
 
 
@@ -168,6 +174,10 @@ def knows_about_books():
     return bool(safe_file.read(FILE).get("knows about books"))
 
 
+def knows_about_world():
+    return bool(safe_file.read(FILE).get("knows about his world"))
+
+
 def knows_about_looking_back():
     return bool(safe_file.read(FILE).get("knows about looking back"))
 
@@ -185,7 +195,14 @@ def knows_about_weeks():
 
 
 class MapWindow(
-    GoalPages, CalendarPages, LookPages, LetterPages, ShopPages, QWidget
+    GoalPages,
+    CalendarPages,
+    LookPages,
+    DayPages,
+    LetterPages,
+    ShopPages,
+    WorldPages,
+    QWidget,
 ):
     closed = Signal()
     changed = Signal()  # so that today's list can show the same thing
@@ -216,6 +233,10 @@ class MapWindow(
         self.month_open = months.this_month()  # in the calendar
         self.calendar_back = False  # is it showing the months behind you?
         self.week_open = week.monday()  # the one you're looking back at
+        self.day_open = habits.today()
+        self.shown_on = habits.today()  # so we notice when a new day begins
+        self.world_place = 0  # where you're looking in his world
+        self.world_card = None  # or which postcard, by its day
         self.look_total = 0  # how many pages there are about it
         self.waiting_open = None  # which goal in the calendar
         self.linking = None  # the goal or step that he's asking about
@@ -268,9 +289,9 @@ class MapWindow(
         self.back = self.bar_button("< Back", self.go_back)
         self.tabs = {"shops": self.coin_button}
         bar = QHBoxLayout()
-        bar.setSpacing(6)
+        bar.setSpacing(5)
         bar.addWidget(self.back)
-        bar.addSpacing(10)
+        bar.addSpacing(4)
         for view, words in TABS.items():
             button = self.bar_button(words, lambda view=view: self.look_at(view))
             button.setCheckable(True)
@@ -278,13 +299,16 @@ class MapWindow(
             bar.addWidget(button)
         bar.addStretch()
         bar.addWidget(self.bar_button("News", self.asked_for_news.emit))
-        bar.addWidget(self.bar_button("Today's list", self.asked_for_list.emit))
+        bar.addWidget(self.bar_button("Today", self.asked_for_list.emit))
 
         self.land = Land()
         self.land.picked_goal.connect(self.choose)
         self.street = Street()
         self.street.picked_shop.connect(self.go_to_shop)
         self.street.hide()
+        self.world = World()
+        self.world.picked_place.connect(self.read_place)
+        self.world.hide()
 
         self.side = QWidget()
         self.side.setFixedSize(LEFT, BELOW)
@@ -332,6 +356,7 @@ class MapWindow(
         everything.addLayout(bar)
         everything.addWidget(self.land)
         everything.addWidget(self.street)
+        everything.addWidget(self.world)
         everything.addLayout(below)
         everything.addLayout(foot)
         height = 38 + BAR + self.land.height() + BELOW + FOOT + 6 * 8
@@ -390,6 +415,7 @@ class MapWindow(
 
     def refresh(self):
         goals.welcome()
+        self.shown_on = habits.today()
         self.goals = goals.on_the_map()
         tags = [goal["id"] for goal in self.goals]
         if self.chosen not in tags:
@@ -447,6 +473,8 @@ class MapWindow(
             self.read_about(self.section)
         elif self.view in LOOK_PAGES:
             self.read_look(self.reading)
+        elif self.view == "world":
+            self.open_world()
         elif self.view == "break down":
             title = "Three questions"
             page = {"kind": "help", "title": title, "text": breakdown.QUESTIONS}
@@ -501,6 +529,7 @@ class MapWindow(
             "month": self.show_month,
             "look back": self.show_look_back,
             "one week": self.show_one_week,
+            "one day": self.show_one_day,
             "waiting goal": self.show_waiting_goal,
             "week": self.show_week,
             "planning": self.show_planning,
@@ -514,6 +543,7 @@ class MapWindow(
             "write": self.show_write,
             "question": self.show_question,
             "him": self.show_him,
+            "world": self.show_world,
             "shelf": self.show_shelf,
             "about": self.show_about,
         }
@@ -620,6 +650,8 @@ class MapWindow(
             return self.present + 1, len(self.presents())
         if self.view in ("question", "why", "talk"):
             return 0, 0
+        if self.view == "world":
+            return self.place_in_world()
         if self.view in LOOK_PAGES:
             return self.reading + 1, self.look_total
         if self.view in LETTER_PAGES:
@@ -657,6 +689,8 @@ class MapWindow(
             self.read_prompt(self.prompt + by)
         elif self.view in LOOK_PAGES:
             self.read_look(self.reading + by)
+        elif self.view == "world":
+            self.leaf_world(by)
         elif self.view in LETTER_PAGES:
             self.read_letter(self.letter, self.part + by)
         else:
@@ -814,9 +848,9 @@ class MapWindow(
         steps = week.plan()
         done = sum(1 for step in steps if step.get("done"))
         self.add_total(week.in_words(), done, len(steps))
-        glasses = WeekGlasses(look_back.week_from(week.monday()), can_click=True)
-        glasses.picked.connect(lambda: self.open_week(week.monday()))
-        self.rows.addWidget(glasses)
+        skies = WeekSky(look_back.week_from(week.monday()))
+        skies.picked.connect(self.open_day)
+        self.rows.addWidget(skies)
         rows = [self.heading("Steps for your goals")]
         for step in steps:
             row = Step(step, LEFT - 12)

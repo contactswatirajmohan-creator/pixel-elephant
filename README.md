@@ -19,7 +19,10 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Keeps a luck log: good things that happened, next to the doors you'd opened before them
 - Has a life of his own, with a new episode most days
 - Fetches ten world headlines from BBC News once a day, and then stops
-- Shows every day as a glass that fills up, so you can look back at a week or a month
+- Shows every day as a star that grows into a planet, and into a black hole when you do it all
+- Lets you look back at any day, week or month, with the time you did things
+- Sets off fireworks when you finish today's tasks, and sends you a postcard
+- Has a world with eight places. Good habits and finished days earn the lanterns that open them
 - Tells you a mystery, one page at a time, as you finish steps and tick habits
 - Sits with you while you work, with its own tiny paperwork
 - Can open by itself when you log in (right click to switch it on or off)
@@ -56,7 +59,14 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `calendar_pages.py`: the calendar, what belongs to what, and the page for habits
 - `look_back.py`: adds up a week or a month
 - `look_pages.py`: the pages for looking back
-- `glass.py`: draws a glass that fills up
+- `sky.py`: draws the star, the planets and the black hole
+- `day_pages.py`: the page for one single day
+- `timeline.py`: notes the time you did things, and how long you sat together
+- `world.py`: the rules for lanterns, places and postcards (change `NEEDS` to change how many)
+- `world_places.py`: the eight places and their stories (spoilers, and add your own!)
+- `world_pages.py`: the page for his world
+- `world_map.py`: draws his world
+- `fireworks.py`: draws the fireworks
 - `months.py`: small sums with months
 - `coins.py`: the rules for coins, buying and gifts
 - `shop_things.py`: what the shops sell, and his gifts (spoilers, and add your own!)
@@ -74,7 +84,7 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `copies.py`: keeps a daily copy of what you wrote, for 14 days
 - `land.py`: draws the land, the places and the fog
 - `story.py`: the rules and the pages of the story (spoilers!)
-- `adventure.py`: the rules for adventures (change `GOOD_DAYS` to change what a good week is)
+- `adventure.py`: the rules for adventures (change `GOOD_DAYS` to change what a really good week is)
 - `souvenirs.py`: what he brings home, and the stories
 - `things_art.py`: pictures of his bag, his sign and his souvenirs
 - `letters.py`: the rules for letters, his and yours

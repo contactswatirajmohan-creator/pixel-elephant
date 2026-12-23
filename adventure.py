@@ -1,13 +1,14 @@
 """The rules for adventures: when he has earned one, and when he's back."""
 
 import diary
-import habits
+import look_back
 import safe_file
 import week
+import world
 from souvenirs import SOUVENIRS
 
 FILE = diary.FOLDER / "adventures.json"
-GOOD_DAYS = 4  # a week with habits ticked on this many days is a really good one
+GOOD_DAYS = 5  # a week with this many strong days is a really good one
 TRIP = 60  # minutes
 FIRST_TRIP = 5  # his very first one is short, so that you see how it works
 FIRST = "the first one"
@@ -49,8 +50,8 @@ def what_was_good():
         more = len(steps) - len(names)
         words = ", ".join(names) + (f", and {more} more" if more else "")
         return f"You did everything you planned: {words}."
-    days = [d for d in habits.last_seven_days() if d["day"] >= week.monday()]
-    good = sum(1 for day in days if day["done"])
+    days = look_back.week_from(week.monday())
+    good = sum(1 for day in days if (day["part"] or 0) >= world.STRONG)
     if good >= GOOD_DAYS:
         return f"You looked after yourself on {good} days in one week."
     return None

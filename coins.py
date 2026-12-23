@@ -13,6 +13,7 @@ import habits
 import pixels
 import safe_file
 import week
+import world
 from shop_things import GIFTS, POUCH, POUCH_HOLDS, THINGS
 
 FILE = diary.FOLDER / "coins.json"
@@ -20,6 +21,7 @@ FILE = diary.FOLDER / "coins.json"
 HABIT = 1
 BRAVE_THING = 3
 STEP = 5
+DAY = 5  # for finishing everything on today's list
 WEEK = 10  # for finishing everything you planned
 GOAL = 25
 WELCOME = 10  # so that your purse is never empty the first time
@@ -103,10 +105,17 @@ def pay_for_habits(day, how_many):
 
 
 def finish_step(tag):
-    """Tick a step, or undo it, and get paid. Returns the same as week.finish_step."""
+    """Tick a step, or undo it, and get paid. Returns what happened, like week.py.
+
+    There's one more thing that can happen here: "day done", when that was the last
+    one on today's list.
+    """
     moment, found = week.finish_step(tag)
     if moment != "undone":
         pay(f"step {tag}", STEP)
+        if world.after_task(tag):
+            pay(f"day {habits.today()}", DAY)
+            moment = "day done" if moment == "step done" else moment
     if moment == "week done":
         pay(f"week {week.monday()}", WEEK)
     return moment, found

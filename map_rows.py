@@ -174,6 +174,10 @@ class Entry(QWidget):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFixedSize(LEFT - 12, 29)
 
+    def stay_still(self):
+        """There's nothing behind it, so it shouldn't look like a button."""
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+
     def paintEvent(self, event):
         painter = QPainter(self)
         if self.is_chosen or self.hovering:

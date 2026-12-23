@@ -5,9 +5,9 @@ from PySide6.QtGui import QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 from habit_list import HOVER
-from glass import draw_glass
 from map_rows import BAR_WIDTH, FONT, SMALL, draw_bar, elided
 from pixels import INK, LINK, draw_elephant, draw_thing, wrap_for
+from sky import draw_sky
 
 STORY_FONT = QFont("Menlo", 11)
 PICTURE = 96  # how much room a picture gets
@@ -37,6 +37,8 @@ KINDS = {
     "given": "YOU GAVE ME THIS",
     "gift": "A GIFT FOR YOU",
     "look back": "LOOKING BACK",
+    "world": "HIS WORLD",
+    "card": "A POSTCARD",
 }
 
 
@@ -72,7 +74,7 @@ class Page(QWidget):
     def words_box(self, page=None):
         """Where the words go. A picture sits to the right of them."""
         page = page or self.page or {}
-        has_picture = any(part in page for part in ("picture", "wearing", "glass"))
+        has_picture = any(part in page for part in ("picture", "wearing", "sky"))
         room = PICTURE + 12 if has_picture else 0
         return self.rect().adjusted(14, 48, -14 - room, -6)
 
@@ -85,8 +87,8 @@ class Page(QWidget):
         elif "picture" in self.page:
             rows = self.page["picture"]
             draw_thing(painter, rows, PICTURE // len(rows))
-        elif "glass" in self.page:
-            draw_glass(painter, 4, 0, self.page["glass"], 6)
+        elif "sky" in self.page:
+            draw_sky(painter, 4, 0, self.page["sky"], 6)
         painter.restore()
 
     def draw_bars(self, painter):

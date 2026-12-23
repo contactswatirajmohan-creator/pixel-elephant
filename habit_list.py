@@ -4,15 +4,15 @@ from datetime import date
 
 from PySide6.QtCore import QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
-from PySide6.QtWidgets import QLineEdit, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QVBoxLayout, QWidget
 
 from company import LENGTHS
 from dares import COLOURS
-from glass import WIDE, draw_glass
 from mac_desktop import bring_to_front, invite_typing
 from meeting import STYLE
 from pixels import INK, LINK, PIXEL, draw_door, draw_paper, wrap_for
 from scrolling import scroll
+from sky import WIDE, draw_sky
 
 WIDTH = 270
 MARGIN = 14
@@ -59,7 +59,7 @@ class Row(QWidget):
 
     clicked = Signal(str)
 
-    def __init__(self, text, ticked=None, can_click=True):
+    def __init__(self, text, ticked=None, can_click=True, width=WIDTH - 2 * MARGIN):
         super().__init__()
         self.text = text
         self.ticked = ticked  # None means there is no box to tick
@@ -69,12 +69,12 @@ class Row(QWidget):
             self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         self.left = 6 if ticked is None else BOX + 16
-        space = QRect(0, 0, WIDTH - 2 * MARGIN - self.left - 4, 1000)
+        space = QRect(0, 0, width - self.left - 4, 1000)
         letters = QFontMetrics(FONT, self)
         self.wrap = wrap_for(text, letters, space.width())
         words = letters.boundingRect(space, self.wrap, text)
         self.words = QRect(self.left, 6, space.width(), words.height())
-        self.setFixedSize(WIDTH - 2 * MARGIN, max(BOX, words.height()) + 12)
+        self.setFixedSize(width, max(BOX, words.height()) + 12)
         self.words.moveTop((self.height() - words.height()) // 2)
 
     def paintEvent(self, event):
@@ -100,6 +100,23 @@ class Row(QWidget):
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.can_click:
             self.clicked.emit(self.text)
+
+
+class Heading(QWidget):
+    """A few small words above a part of the list."""
+
+    ticked = None  # there's nothing to tick
+
+    def __init__(self, text):
+        super().__init__()
+        self.text = text
+        self.setFixedSize(WIDTH - 2 * MARGIN, 20)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setFont(SMALL)
+        painter.setPen(LINK)
+        painter.drawText(self.rect().adjusted(4, 4, 0, 0), MIDDLE, self.text)
 
 
 class BraveThing(QWidget):
@@ -157,7 +174,7 @@ class BraveThing(QWidget):
 
 
 class Week(QWidget):
-    """Seven glasses, one for each day. The more you ticked, the fuller it is."""
+    """Seven small pictures, one for each day. Each tick helps it grow."""
 
     day_clicked = Signal(str)
 
@@ -184,12 +201,18 @@ class Week(QWidget):
             painter.drawText(box, Qt.AlignmentFlag.AlignCenter, letter)
 
             part = len(day["done"]) / day["total"] if day["done"] else 0
-            draw_glass(painter, x, 24, part, PIXEL)
+            draw_sky(painter, x, 24, part, PIXEL)
 
     def mousePressEvent(self, event):
         place = int(event.position().x()) // self.step
         if place < len(self.days):
             self.day_clicked.emit(self.days[place]["day"])
+
+
+def count_up(name, finished, everything):
+    """Such as "Habits: 2 of 5", or "Habits: all done"."""
+    total = len(everything)
+    return f"{name}: " + ("all done" if finished == total else f"{finished} of {total}")
 
 
 class Words(QWidget):
@@ -215,9 +238,14 @@ class Words(QWidget):
 class HabitList(QWidget):
     picked = Signal(str)  # you clicked a habit
     asked_for_habits = Signal()  # you have none yet, and want to choose some
+    asked_for_world = Signal()
+    asked_to_add = Signal()  # a task for today
+    add_task = Signal(str)
+    drop_task = Signal(str)  # take it off today's list
     asked_to_edit = Signal()  # to add, change or put away habits
     asked_to_look_back = Signal()
     asked_for_week = Signal()
+    asked_for_day = Signal(str)  # its own page on the map
     asked_for_map = Signal()
     asked_for_plan = Signal()
     asked_for_shelf = Signal()
@@ -258,6 +286,8 @@ class HabitList(QWidget):
         links = links or {}
         if "found" in links:
             self.add_link(links["found"], self.asked_for_map.emit)
+        if "world" in links:
+            self.add_link(links["world"], self.asked_for_world.emit)
         if "shelf" in links:
             self.add_link(links["shelf"], self.asked_for_shelf.emit)
         if "gift" in links:
@@ -266,12 +296,19 @@ class HabitList(QWidget):
             self.add_link(links["letter"], self.asked_for_letters.emit)
         if "him" in links:
             self.add_link(links["him"], self.asked_for_him.emit)
+        if steps:
+            finished = sum(1 for step in steps if step.get("done"))
+            self.rows.addWidget(Heading(count_up("Today's tasks", finished, steps)))
         for step in steps:
             row = Row(step["name"], ticked=bool(step.get("done")))
             row.clicked.connect(lambda _, tag=step["id"]: self.picked_step.emit(tag))
             self.rows.addWidget(row)
+        self.add_link("+ Add a task for today", self.asked_to_add.emit)
         if "plan" in links:
             self.add_link(links["plan"], self.asked_for_plan.emit)
+        if habits:
+            finished = sum(1 for habit in habits if habit in done)
+            self.rows.addWidget(Heading(count_up("Habits", finished, habits)))
         for habit in habits:
             row = Row(habit, ticked=habit in done)
             row.clicked.connect(self.picked)
@@ -287,14 +324,19 @@ class HabitList(QWidget):
             self.add_link("Choose some habits >", self.asked_for_habits.emit)
         else:
             self.add_link("Edit my habits >", self.asked_to_edit.emit)
-        self.add_link("Your map >", self.asked_for_map.emit)
         self.add_link("Habits this week >", self.asked_for_week.emit)
-        self.add_link("Today's news >", self.asked_for_news.emit)
+        self.add_pair(
+            ("Your map >", self.asked_for_map.emit),
+            ("Today's news >", self.asked_for_news.emit),
+        )
+        close = ("Close", self.close)
         if has_company:
-            self.add_link("Stop sitting with me", self.stop_company.emit)
+            self.add_pair(("Stop sitting with me", self.stop_company.emit), close)
         elif "away" not in links:
-            self.add_link("Sit with me >", self.asked_for_company.emit)
-        self.finish()
+            self.add_pair(("Sit with me >", self.asked_for_company.emit), close)
+        else:
+            self.add_link(*close)
+        self.finish(has_close=True)
 
     def show_week(self, words, days, chosen=None):
         """The last seven days. If you chose one, also show what you did."""
@@ -307,6 +349,9 @@ class HabitList(QWidget):
             if day["day"] == chosen:
                 for habit in day["done"]:
                     self.rows.addWidget(Row(habit, ticked=True, can_click=False))
+        if chosen:
+            see = lambda: self.asked_for_day.emit(chosen)  # noqa: E731
+            self.add_link("See that whole day >", see)
         self.add_link("Every week so far >", self.asked_to_look_back.emit)
         self.add_link("Edit my habits >", self.asked_to_edit.emit)
         self.add_link("< Today", self.asked_for_today.emit)
@@ -316,13 +361,7 @@ class HabitList(QWidget):
         """Ask what you are working on, and for how long."""
         self.clear()
         self.rows.addWidget(Words(words))
-        field = QLineEdit()
-        field.setStyleSheet(STYLE)
-        field.setPlaceholderText("Such as: the hard email")
-        field.setMaxLength(60)
-        field.setFixedSize(WIDTH - 2 * MARGIN, 34)
-        field.textChanged.connect(lambda: self.timer.start(STAYS_OPEN))
-        self.rows.addWidget(field)
+        field = self.add_field("Such as: the hard email")
 
         def start(minutes):
             self.start_company.emit(" ".join(field.text().split()), minutes)
@@ -332,11 +371,47 @@ class HabitList(QWidget):
             self.add_link(f"{minutes} minutes", lambda m=minutes: start(m))
         self.add_link("< Today", self.asked_for_today.emit)
         self.finish()
+        self.start_typing(field)
+
+    def show_adding(self, words, steps):
+        """A box for a new task, and a way to take one off today's list."""
+        self.clear()
+        self.rows.addWidget(Words(words))
+        field = self.add_field("Such as: call the bank")
+
+        def add():
+            name = " ".join(field.text().split())
+            if name:
+                self.add_task.emit(name)
+
+        field.returnPressed.connect(add)
+        self.add_link("Add it", add)
+        waiting = [step for step in steps if not step.get("done")]
+        if waiting:
+            self.rows.addWidget(Heading("Not today after all? Click it."))
+        for step in waiting:
+            drop = lambda tag=step["id"]: self.drop_task.emit(tag)  # noqa: E731
+            self.add_link(f"x {step['name']}", drop)
+        self.add_link("< Today", self.asked_for_today.emit)
+        self.finish()
+        self.start_typing(field)
+
+    # --- Building a page ---
+
+    def add_field(self, example):
+        field = QLineEdit()
+        field.setStyleSheet(STYLE)
+        field.setPlaceholderText(example)
+        field.setMaxLength(60)
+        field.setFixedSize(WIDTH - 2 * MARGIN, 34)
+        field.textChanged.connect(lambda: self.timer.start(STAYS_OPEN))
+        self.rows.addWidget(field)
+        return field
+
+    def start_typing(self, field):
         invite_typing(self)
         self.activateWindow()  # so that Qt knows about it too
         field.setFocus()
-
-    # --- Building a page ---
 
     def clear(self):
         while self.rows.count():
@@ -349,9 +424,27 @@ class HabitList(QWidget):
         row.clicked.connect(lambda _: action())
         self.rows.addWidget(row)
 
-    def finish(self):
+    def add_pair(self, first, second):
+        """Two links side by side, so that the list stays short."""
+        both = QWidget()
+        line = QHBoxLayout(both)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.setSpacing(0)
+        letters = QFontMetrics(FONT, self)
+        whole = WIDTH - 2 * MARGIN
+        needed = [letters.horizontalAdvance(text) + 14 for text, _ in (first, second)]
+        left = max(needed[0], min(whole // 2, whole - needed[1]))
+        for (text, action), width in ((first, left), (second, whole - left)):
+            row = Row(text, width=width)
+            row.clicked.connect(lambda _, action=action: action())
+            line.addWidget(row)
+        both.setFixedSize(whole, max(row.height() for row in both.findChildren(Row)))
+        self.rows.addWidget(both)
+
+    def finish(self, has_close=False):
         """Add the last line, and make the window fit what is in it."""
-        self.add_link("Close", self.close)
+        if not has_close:
+            self.add_link("Close", self.close)
         rows = [self.rows.itemAt(place).widget() for place in range(self.rows.count())]
         height = 2 * MARGIN - 4 + sum(row.height() for row in rows)
         too_much = height - (self.screen().availableGeometry().height() - 2 * GAP)

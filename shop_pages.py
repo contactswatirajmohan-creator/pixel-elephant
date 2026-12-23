@@ -35,7 +35,10 @@ class ShopPages(BookPages):
     # --- The street ---
 
     def show_the_right_picture(self):
-        """The street when you're shopping, and the land everywhere else."""
+        """The street when you're shopping, or his world. Otherwise, your month."""
+        is_world = self.view == "world"
+        if is_world:
+            self.show_where_he_is()
         is_street = self.view in ("shops", "presents", "why", "talk")
         if is_street:
             at = self.shop if self.view in ("shops", "talk") else "home"
@@ -45,7 +48,8 @@ class ShopPages(BookPages):
             if self.street.going_to != self.street.spot_of(at):
                 self.street.walk_to(at)
         self.street.setVisible(is_street)
-        self.land.setVisible(not is_street)
+        self.world.setVisible(is_world)
+        self.land.setVisible(not is_street and not is_world)
 
     def go_to_shop(self, shop):
         if shop == "home":

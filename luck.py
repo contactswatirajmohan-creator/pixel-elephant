@@ -8,6 +8,7 @@ import diary
 import goals
 import habits
 import safe_file
+import timeline as clock
 from dares import BEHIND, DARES, FOR_GOALS
 
 FILE = diary.FOLDER / "luck.json"
@@ -132,11 +133,13 @@ def tick():
     today = habits.today()
     if is_open(notes):
         notes["doors"] = [door for door in notes["doors"] if door["day"] != today]
+        clock.take_out("brave", notes["dare"], today)
         opened = False
     else:
         behind = len(notes["doors"]) % len(BEHIND)
         door = {"dare": notes["dare"], "day": today, "behind": behind, "seen": False}
         notes["doors"].append(door)
+        clock.add(today, "brave", notes["dare"])
         opened = True
     safe_file.write(FILE, notes)
     return opened

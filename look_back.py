@@ -24,10 +24,14 @@ def diary_of_ticks():
     """Every day that has a page, and what was on it. Odd pages are left out."""
     book = safe_file.read(habits.FILE)
     return {
-        day: page
+        day: {part: words_in(page, part) for part in ("habits", "done")}
         for day, page in book.items()
         if is_day(day) and isinstance(page, dict)
     }
+
+
+def words_in(page, part):
+    return [name for name in safe_file.list_in(page, part) if isinstance(name, str)]
 
 
 def add_days(day, by):
@@ -53,10 +57,10 @@ def mondays_in(month):
 
 
 def days_between(first, last):
-    """Each day, with what you ticked. "part" is how full its glass is.
+    """Each day, with what you ticked. "part" is how much of it you did.
 
     It's None for days that haven't come yet, and for the days before you began.
-    Those aren't empty glasses. There was no glass.
+    Those aren't stars that didn't light. There was no star.
     """
     book = diary_of_ticks()
     began = min(book, default=habits.today())
@@ -88,7 +92,7 @@ def add_up(days):
 
 
 def month_part(month):
-    """How full this month is so far, or None if there's nothing to show."""
+    """How much of this month you've done so far, or None if there's nothing to show."""
     done, total = add_up(days_between(f"{month}-01", last_day(month)))
     return done / total if total else None
 
@@ -120,8 +124,21 @@ def habits_in(first, last):
     return found
 
 
+def habits_on(day):
+    """The habits that were on the list that day, and any others that you ticked."""
+    page = habits.page_for(diary_of_ticks(), day)
+    there = safe_file.list_in(page, "habits")
+    if day == habits.today() or not there:
+        there = about_you.read().get("habits") or []
+    return list(dict.fromkeys([*there, *safe_file.list_in(page, "done")]))
+
+
 def finished(first, last):
     """The steps and goals you finished between two days, oldest first."""
+    return sorted(finished_by_tag(first, last).values())
+
+
+def finished_by_tag(first, last):
     found = {}  # by name tag, in case a step turns up twice
     for goal in goals.read():
         things = [(step, False) for step in goal["steps"]]
@@ -131,7 +148,7 @@ def finished(first, last):
             day = thing.get("done")
             if is_day(day) and first <= day <= last:
                 found[thing["id"]] = (day, thing["name"], is_goal)
-    return sorted(found.values())
+    return found
 
 
 def goals_in(month):

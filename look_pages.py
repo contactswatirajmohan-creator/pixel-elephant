@@ -7,10 +7,10 @@ from PySide6.QtGui import QColor, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 import about_you
-import glass
 import habits
 import look_back
 import months
+import sky
 from calendar_pages import DAY_FONT, LETTERS, HabitWeek
 from habit_list import HOVER
 from map_page import STORY_FONT, bars_that_fit, cut_into_pages
@@ -18,40 +18,41 @@ from map_rows import FONT, LEFT, SMALL
 from pixels import INK, LINK
 
 SCALE = 2
-GLASS = glass.WIDE * SCALE  # how wide one day's glass is
+PICTURE = sky.WIDE * SCALE  # how wide one day's picture is
 START = 62  # where Monday begins, after the date
 COLUMN = 33  # how wide each day is
 END = START + 7 * COLUMN
 ROW = 35
-NO_GLASS = QColor("#d8c9a0")  # the dot for a day that doesn't count
+NOTHING = QColor("#d8c9a0")  # the dot for a day that doesn't count
 MIDDLE = Qt.AlignmentFlag.AlignCenter
 
-# How full the week was, in his words. Each one is for this full, or less.
-HOW_FULL = [
-    (0, "A clean glass, waiting."),
-    (0.25, "There's a splash in it."),
-    (0.45, "It's getting on for half full."),
-    (0.55, "Half full. I checked it from both sides."),
-    (0.8, "It's more than half full."),
-    (0.99, "It's nearly full. Mind the carpet."),
-    (1, "It's full. Right to the top. There's a lemon."),
+# How far it grew, in his words. Each one is for this much, or more. They go with
+# the pictures in sky.py, so change them together.
+HOW_FAR = [
+    (1, "A black hole. Nothing got away from you. My hat's gone."),
+    (0.8, "Rings AND a moon. Something's starting to pull."),
+    (0.6, "It's got rings. That's when you know it's serious."),
+    (0.45, "It's a planet! It's got weather and everything."),
+    (0.25, "It's a big star now. I've put my sunglasses on."),
+    (0.001, "It's a small star. I can see it from here."),
+    (0, "It isn't lit yet. I've got the matches ready."),
 ]
 
 
 def in_words(part):
-    return next(words for most, words in HOW_FULL if part <= most)
+    return next(words for least, words in HOW_FAR if part >= least)
 
 
 def draw_day(painter, x, y, part):
-    """A glass for a day that counts, and a dot for one that doesn't."""
+    """A star or a planet for a day that counts, and a dot for one that doesn't."""
     if part is None:
-        painter.fillRect(x + GLASS // 2 - 2, y + 20, 4, 4, NO_GLASS)
+        painter.fillRect(x + PICTURE // 2 - 2, y + 20, 4, 4, NOTHING)
     else:
-        glass.draw_glass(painter, x, y, part, SCALE)
+        sky.draw_sky(painter, x, y, part, SCALE)
 
 
 class DayLetters(QWidget):
-    """M T W T F S S, above the glasses."""
+    """M T W T F S S, above the pictures."""
 
     def __init__(self):
         super().__init__()
@@ -69,9 +70,10 @@ class DayLetters(QWidget):
 
 
 class WeekRow(QWidget):
-    """One week of a month: seven glasses, and how much you did for your goals."""
+    """One week of a month: seven pictures, and how much you did for your goals."""
 
-    picked = Signal(str)
+    picked = Signal(str)  # the week
+    picked_day = Signal(str)
 
     def __init__(self, monday, days, count):
         super().__init__()
@@ -79,7 +81,7 @@ class WeekRow(QWidget):
         self.days = days
         self.count = count  # steps and goals finished
         self.hovering = False
-        self.setToolTip("Open this week")
+        self.setToolTip("Click a picture to open that day, or the date for the week")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFixedSize(LEFT, ROW)
 
@@ -94,7 +96,7 @@ class WeekRow(QWidget):
         words = f"{first.day} {first.strftime('%b')}"
         painter.drawText(spot, Qt.AlignmentFlag.AlignVCenter, words)
         for place, day in enumerate(self.days):
-            x = START + place * COLUMN + (COLUMN - GLASS) // 2
+            x = START + place * COLUMN + (COLUMN - PICTURE) // 2
             draw_day(painter, x, 1, day["part"])
         if self.count:
             painter.setFont(FONT)
@@ -111,31 +113,36 @@ class WeekRow(QWidget):
         self.update()
 
     def mousePressEvent(self, event):
-        self.picked.emit(self.monday)
+        place = (int(event.position().x()) - START) // COLUMN
+        if 0 <= place < len(self.days) and self.days[place]["part"] is not None:
+            self.picked_day.emit(self.days[place]["day"])
+        else:
+            self.picked.emit(self.monday)
 
     def mouseDoubleClickEvent(self, event):
         """If you double click December, the second click lands here. Ignore it."""
 
 
-class WeekGlasses(QWidget):
-    """Seven glasses in a row, with the date under each one."""
+class WeekSky(QWidget):
+    """Seven pictures in a row, with the date under each one. Click one for its day."""
 
-    picked = Signal()
+    picked = Signal(str)
 
-    def __init__(self, days, can_click=False):
+    def __init__(self, days, chosen=None):
         super().__init__()
         self.days = days
-        self.can_click = can_click
-        if can_click:
-            self.setToolTip("See this whole week")
-            self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.chosen = chosen
+        self.setToolTip("Click a picture to open that day")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFixedSize(LEFT, 52)
 
     def paintEvent(self, event):
         painter = QPainter(self)
         wide = LEFT // len(self.days)
         for place, day in enumerate(self.days):
-            draw_day(painter, place * wide + (wide - GLASS) // 2, 0, day["part"])
+            if day["day"] == self.chosen:
+                painter.fillRect(place * wide, 0, wide, self.height(), HOVER)
+            draw_day(painter, place * wide + (wide - PICTURE) // 2, 0, day["part"])
             painter.setFont(DAY_FONT)
             painter.setPen(INK if day["part"] is not None else LINK)
             number = date.fromisoformat(day["day"]).day
@@ -143,10 +150,9 @@ class WeekGlasses(QWidget):
             painter.drawText(spot, MIDDLE, f"{LETTERS[place]} {number}")
 
     def mousePressEvent(self, event):
-        if self.can_click:
-            self.picked.emit()
-        else:
-            event.ignore()
+        place = int(event.position().x()) // (LEFT // len(self.days))
+        if place < len(self.days) and self.days[place]["day"] <= habits.today():
+            self.picked.emit(self.days[place]["day"])
 
 
 class LookPages:
@@ -170,6 +176,7 @@ class LookPages:
             count = len(look_back.finished(monday, sunday))
             row = WeekRow(monday, look_back.week_from(monday), count)
             row.picked.connect(self.open_week)
+            row.picked_day.connect(self.open_day)
             self.rows.addWidget(row)
 
     def month_pages(self):
@@ -210,10 +217,14 @@ class LookPages:
 
     def open_week(self, monday):
         """Open a week, and keep the month behind it in step."""
+        self.keep_in_step(monday)
+        self.look_at("one week")
+
+    def keep_in_step(self, monday):
+        """The way back from a day is its week, and from a week it's its month."""
         self.week_open = monday
         if monday not in look_back.mondays_in(self.month_open):
             self.month_open = min(monday[:7], months.this_month())
-        self.look_at("one week")
 
     def show_one_week(self):
         monday = self.week_open
@@ -223,7 +234,9 @@ class LookPages:
             (back, lambda: self.look_at("look back")),
             ("Edit my habits", lambda: self.look_at("habits")),
         )
-        self.rows.addWidget(WeekGlasses(days))
+        skies = WeekSky(days)
+        skies.picked.connect(self.open_day)
+        self.rows.addWidget(skies)
         rows = [self.habit_row(habit, days) for habit in self.habits_of(days)]
         self.add_scroll(rows, 172)
         after = look_back.add_days(monday, 7)
@@ -250,11 +263,21 @@ class LookPages:
         can_tick = is_mine and habits.today() in dates
         place = dates.index(habits.today()) if can_tick else None
         row = HabitWeek(habit, done, place)
-        row.ticked.connect(self.ticked_habit)
+        row.ticked.connect(self.tick_for_today)
         return row
 
+    def tick_for_today(self, habit):
+        if self.is_from_yesterday():
+            self.appear(take_keyboard=False)  # a new day has begun, so show it first
+        else:
+            self.ticked_habit.emit(habit)
+
+    def is_from_yesterday(self):
+        """Did a new day begin while the map was open?"""
+        return self.isVisible() and self.shown_on != habits.today()
+
     def week_pages(self):
-        """How full the week was, and everything you finished in it."""
+        """How far the week grew, and everything you finished in it."""
         monday = self.week_open
         sunday = look_back.add_days(monday, 6)
         first, last = date.fromisoformat(monday), date.fromisoformat(sunday)
@@ -273,14 +296,16 @@ class LookPages:
         for day, name, is_goal in things:
             weekday = date.fromisoformat(day).strftime("%a")
             text += f"\n{weekday}: {name}" + (" (a whole goal!)" if is_goal else "")
-        page = {**self.words_page(title, text), "glass": done / total if total else 0}
+        page = {**self.words_page(title, text), "sky": done / total if total else 0}
         box = self.page.words_box(page)
         letters = QFontMetrics(STORY_FONT, self.page)
         return [{**page, "text": part} for part in cut_into_pages(text, letters, box)]
 
-    # --- The page on the right, for both ---
+    # --- The page on the right, for all three ---
 
     def look_pages(self):
+        if self.view == "one day":
+            return self.day_pages()
         return self.week_pages() if self.view == "one week" else self.month_pages()
 
     def read_look(self, number):

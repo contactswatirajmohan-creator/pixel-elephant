@@ -194,7 +194,7 @@ WEEK = {
     ],
     "1 to 2 days": [
         "It's started. Everything good looks a bit empty at the beginning. Look at the moon.",
-        "A few sips. I've seen whole careers built on less.",
+        "A star or two. That's how every sky starts. I looked it up.",
     ],
     "3 to 5 days": [
         "That's a proper week. It has a shape. I'm a big fan of shapes.",
@@ -337,12 +337,24 @@ MAP = {
     "idea this week": [
         "In your week. Future you is going to be a bit annoyed, and then glad.",
     ],
+    "world": [
+        "My world. Some of it's still dark. That's where you come in.",
+        "Finish your day, and I go out. Come back, and there's a postcard.",
+    ],
+    "day done": [
+        "That was today's last one! I'm going out. There'll be a postcard.",
+        "All of today, finished. Two lanterns! Look in World.",
+    ],
     "look back": [
-        "One glass for each day. I poured them myself. Click a week to see inside it.",
-        "Your month, in lemonade. Some glasses are empty. I washed those ones.",
+        "Every day starts as a star. Click one to visit it. Bring snacks.",
+        "Your month, from up here. Some of them never lit. I like those ones too.",
+    ],
+    "one day": [
+        "One whole day. You were in it. I saw you.",
+        "This one again! I liked this one. I say that about all of them.",
     ],
     "one week": [
-        "Seven days, up close. I'm not judging. I'm only admiring the glassware.",
+        "Seven days, up close. I'm not judging. I'm only the astronomer.",
         "Here's how that one went. I remember it well. I was napping for most of it.",
     ],
     "about": [
@@ -519,7 +531,10 @@ SEE_GIFT = "A present for you >"
 NEW_CALENDAR = "There's a calendar now. January's empty. It's looking at you."
 MONTH_CAME = "It's {month}. The goals you left waiting for it have arrived."
 SEE_MONTH = "See this month >"
-NEW_LOOK_BACK = "Your days are glasses now. Tick a habit, and I pour. Click any week."
+NEW_WORLD = "I've got a whole world out here, and it's mostly dark. Bring lanterns."
+SEE_PLACE = "A new place has opened >"
+SEE_CARD = "I sent you a postcard >"
+NEW_LOOK_BACK = "Your days are stars now. Tick habits, and they grow into something enormous."
 NEW_LETTERS = "I've written you a letter. There's a page for them now. It's got a flap."
 NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into months."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
@@ -581,6 +596,20 @@ ASK_ABOUT_WEEK = [
 WEEK_DONE = [
     "That's everything you picked for the week. All of it. I need to sit down.",
 ]
+DAY_DONE = [
+    "That's today's list. FINISHED. I've got fireworks for this. Stand back.",
+    "All your tasks! I'm off out to celebrate. I'll send you a postcard.",
+    "The last one! I had these fireworks ready since breakfast. I believed in you.",
+    "Done. The whole day. Two lanterns for that, and I'm carrying both.",
+    "You finished TODAY. Do you know how few people finish today? I've asked around.",
+]
+NEW_TASK = [
+    "It's on the list. I've sharpened a pencil for the tick.",
+    "Good. Written down, it can't creep up on you.",
+    "Got it. Finish today's list, and there are fireworks. Actual ones.",
+]
+ASK_FOR_TASK = "What needs doing today? Small counts. Small is my favourite size."
+NOT_TODAY = "Not today, then. It's still in your week, or in your odds and ends."
 STEP_DONE = [
     "A step! On the actual road! Come and see where we are.",
     "You did the thing. Not a thing. The thing.",

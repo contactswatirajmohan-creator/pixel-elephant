@@ -26,12 +26,15 @@ import reading
 import safe_file
 import story
 import things_art
+import timeline
 import week
+import world
 from book_art import open_book
 from book_things import BOOKS as SHOP_BOOKS
 from bubble import Bubble
 from company import Sitting
 from deck import Deck
+from fireworks import Fireworks
 from habit_list import HabitList
 from lines import (
     ABOUT_YOU,
@@ -39,10 +42,12 @@ from lines import (
     ASK_ABOUT_LUCK,
     BOOK_NEWS,
     ASK_ABOUT_WEEK,
+    ASK_FOR_TASK,
     AWAY,
     BOOKS,
     COMPANY,
     DAY,
+    DAY_DONE,
     DOOR_OPENED,
     DOOR_SWAPPED,
     FACTS,
@@ -68,19 +73,24 @@ from lines import (
     NEW_LUCK,
     NEW_MAP,
     NEW_SHOPS,
+    NEW_TASK,
     NEW_WEEK,
+    NEW_WORLD,
     NEWS_IS_HERE,
+    NOT_TODAY,
     ON_THE_MOVE,
     OPEN_GIFT,
     OPEN_LETTER,
     PICK_TODAY,
     PLAN_WEEK,
     READ_NEWS,
+    SEE_CARD,
     SEE_DOOR,
     SEE_GIFT,
     SEE_HIM,
     SEE_LETTER,
     SEE_MONTH,
+    SEE_PLACE,
     SEE_SHELF,
     SIGN_SAYS,
     STEP_DONE,
@@ -108,6 +118,7 @@ GRID = 32  # the drawing is 32 pixels wide and tall
 SCALE = 2  # each pixel is drawn 2 times bigger
 COIN_FONT = QFont("Menlo", 11)
 BOOK_SPOT = (8, 21)  # in his lap, counted from the left and the top
+SMALL_SHOW, BIG_SHOW = 3, 7  # how many fireworks
 COINS_STAY = 2500  # milliseconds that "+5" stays over his head
 
 # How long each drawing stays up, in milliseconds (1000 = one second)
@@ -239,6 +250,7 @@ class Elephant(QWidget):
         copies.make()  # before anything has a chance to change
         self.answers = about_you.read()
         coins.begin()
+        world.begin()
         coins.get_dressed()
         self.book_in_hand = None  # a picture, when he is in the middle of one
         self.pick_up_book()
@@ -257,16 +269,27 @@ class Elephant(QWidget):
         self.day_lines = {amount: Deck(lines) for amount, lines in DAY.items()}
         self.habit_list = HabitList()
         self.habit_list.asked_for_week.connect(self.show_week)
+        self.habit_list.asked_for_day.connect(self.open_day)
         self.habit_list.asked_for_today.connect(self.open_list)
         self.habit_list.picked_day.connect(self.show_day)
         self.habit_list.picked.connect(self.tick_habit)
         self.habit_list.asked_for_habits.connect(self.meet)
+        self.habit_list.asked_for_world.connect(self.open_world)
+        self.habit_list.asked_to_add.connect(self.ask_for_task)
+        self.habit_list.add_task.connect(self.add_task)
+        self.habit_list.drop_task.connect(self.drop_task)
+        self.fireworks = Fireworks()
         self.habit_list.asked_to_edit.connect(self.edit_habits)
         self.habit_list.asked_to_look_back.connect(self.look_back)
         self.habit_list.closed.connect(self.finish_list)
 
         self.map = None  # made when you first open it
-        self.step_lines = {"step done": Deck(STEP_DONE), "week done": Deck(WEEK_DONE)}
+        self.step_lines = {
+            "step done": Deck(STEP_DONE),
+            "day done": Deck(DAY_DONE),
+            "week done": Deck(WEEK_DONE),
+        }
+        self.new_task_lines = Deck(NEW_TASK)
         self.week_questions = Deck(ASK_ABOUT_WEEK)
         self.habit_list.asked_for_plan.connect(self.open_plan)
         self.habit_list.asked_for_shelf.connect(self.open_shelf)
@@ -379,6 +402,8 @@ class Elephant(QWidget):
             return  # no entries while you're away, so the gap shows how long
         if self.habit_list.isVisible() and self.list_day != habits.today():
             self.open_list()  # a new day has started: a fresh list
+        if self.map is not None and self.map.is_from_yesterday():
+            self.refresh_map()
         copies.make()
         self.pick_up_book()
         away = diary.minutes_since(self.last_entry)
@@ -525,6 +550,10 @@ class Elephant(QWidget):
         links = {}
         if map_window.has_news():
             links["found"] = FOUND_PAGE
+        if world.has_new_place():
+            links["world"] = SEE_PLACE
+        elif world.has_new_card():
+            links["world"] = SEE_CARD
         if coins.has_gift():
             links["gift"] = SEE_GIFT
         if letters.has_new():
@@ -567,11 +596,13 @@ class Elephant(QWidget):
         done = habits.done_on(day)
         if ticked:
             story.for_habit(habit)
+            world.after_habit()
             self.earn(lambda: coins.pay_for_habits(day, len(done)))
         if not ticked:
             return self.untick_lines.draw()
         if set(all_habits) <= set(done):
             self.start_hopping()
+            self.fireworks.go_off(self, SMALL_SHOW)
             return self.all_done_lines.draw()
         return self.line_for(habit)
 
@@ -585,7 +616,26 @@ class Elephant(QWidget):
             if not goals.is_loose(tag):
                 map_window.remember(**{"going to": tag})
             self.start_hopping()
+            self.fireworks.go_off(self, 1 if moment == "step done" else BIG_SHOW)
         self.show_today(words)
+        self.habit_list.stay_beside(self)
+        self.refresh_map()
+
+    def ask_for_task(self):
+        self.habit_list.show_adding(ASK_FOR_TASK, goals.for_today())
+        self.habit_list.stay_beside(self)
+
+    def add_task(self, name):
+        """Something for today that you thought of just now."""
+        goals.plan_for_today(goals.add_loose(name))
+        self.show_today(self.new_task_lines.draw())
+        self.habit_list.stay_beside(self)
+        self.refresh_map()
+
+    def drop_task(self, tag):
+        """Off today's list, but still in your week or your odds and ends."""
+        goals.plan_for_today(tag)
+        self.show_today(NOT_TODAY)
         self.habit_list.stay_beside(self)
         self.refresh_map()
 
@@ -700,8 +750,11 @@ class Elephant(QWidget):
             self.map.asked_for_news.connect(self.open_news)
         self.map.appear(take_keyboard, view)
         known = "weeks,luck,buttons,big goals,letters,calendar,shops,books"
-        known = [*known.split(","), "looking back"]
+        known = [*known.split(","), "looking back", "his world"]
         map_window.remember(**{f"knows about {thing}": True for thing in known})
+
+    def open_world(self):
+        self.open_map(view="world")
 
     def edit_habits(self):
         self.open_map(view="habits")
@@ -710,6 +763,11 @@ class Elephant(QWidget):
         """This month, week by week."""
         self.open_map(take_keyboard)
         self.map.look_at_month(months.this_month())
+
+    def open_day(self, day):
+        """One day, with the time of everything you did."""
+        self.open_map()
+        self.map.open_day(day)
 
     def open_plan(self):
         self.open_map(view="week")
@@ -750,6 +808,9 @@ class Elephant(QWidget):
         elif not map_window.knows_about_looking_back():
             self.look_back(take_keyboard=False)
             self.map.words.setText(NEW_LOOK_BACK)
+        elif not map_window.knows_about_world():
+            self.open_map(take_keyboard=False, view="world")
+            self.map.words.setText(NEW_WORLD)
         elif was_open_at:  # you were using it, so carry on where you were
             self.open_map(take_keyboard=False, view=was_open_at)
 
@@ -1027,6 +1088,11 @@ class Elephant(QWidget):
         self.sitting_timer.stop()
         self.step_forward()
         self.say_about_work(how)
+        minutes = self.sitting.minutes_done()
+        if minutes:
+            timeline.add(
+                habits.today(), "sat", self.sitting.task or "", minutes=minutes
+            )
         self.sitting = None
         self.change_mood("standing")
 

@@ -10,10 +10,10 @@ import habits
 import look_back
 import months
 import week
-from glass import draw_glass
 from habit_list import HOVER, TICKED, draw_box
 from map_rows import FONT, LEFT, SMALL, Entry, elided
 from pixels import INK, LINK, PAPER, PIXEL
+from sky import draw_sky
 
 ACROSS = 4  # months in each row of the calendar
 MONTH_WIDTH = LEFT // ACROSS
@@ -26,14 +26,14 @@ DAY_FONT = QFont("Menlo", 9)
 
 
 class Calendar(QWidget):
-    """Twelve months. A square for every goal in them, and a glass for the habits."""
+    """Twelve months. A square for every goal in them, and a picture for the habits."""
 
     picked = Signal(str)
 
-    def __init__(self, squares, glasses):
+    def __init__(self, squares, skies):
         super().__init__()
         self.squares = squares  # for each month, whether each of its goals is done
-        self.glasses = glasses  # and how full of habits it is
+        self.skies = skies  # and how full of habits it is
         self.over = None
         self.setMouseTracking(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -56,8 +56,8 @@ class Calendar(QWidget):
             painter.setPen(LINK if month != self.over else INK)
             below = "now" if is_now else month[:4]
             painter.drawText(x + 8, y + 35, below)
-            if self.glasses.get(month) is not None:
-                draw_glass(painter, box.right() - 34, y + 6, self.glasses[month], 2)
+            if self.skies.get(month) is not None:
+                draw_sky(painter, box.right() - 34, y + 6, self.skies[month], 2)
             for number, is_done in enumerate(done):
                 left = x + 8 + number * (DOT + 6)
                 painter.fillRect(left, y + 46, DOT, DOT, INK)
@@ -155,12 +155,12 @@ class CalendarPages:
         else:
             self.add_words("Click this month to look back, or a later one to plan it.")
         squares = {month: goals.squares(month) for month in shown}
-        glasses = {
+        skies = {
             month: look_back.month_part(month)
             for month in shown
             if month <= months.this_month()
         }
-        calendar = Calendar(squares, glasses)
+        calendar = Calendar(squares, skies)
         calendar.picked.connect(self.open_month)
         self.rows.addWidget(calendar)
         other = "Months ahead >" if self.calendar_back else "Earlier months"

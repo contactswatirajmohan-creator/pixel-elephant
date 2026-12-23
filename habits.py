@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 import diary
 import safe_file
+import timeline
 
 FILE = diary.FOLDER / "habits.json"
 MOST = 8  # more than this is a second job
@@ -31,8 +32,10 @@ def tick(habit, all_habits):
     done = safe_file.list_in(page_for(book, today()), "done")
     if habit in done:
         done.remove(habit)
+        timeline.take_out("habit", habit, today())
     else:
         done.append(habit)
+        timeline.add(today(), "habit", habit)
 
     # Keep the day's full list too, so old days stay true if you change habits
     book[today()] = {"habits": list(all_habits), "done": done}
@@ -82,3 +85,4 @@ def rename(old, new):
                 names = [new if name == old else name for name in names]
                 page[part] = list(dict.fromkeys(names))  # no name twice
     safe_file.write(FILE, book)
+    timeline.rename_habit(old, new)
