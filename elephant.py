@@ -47,6 +47,7 @@ from lines import (
     HOME_AGAIN,
     LINES,
     LIST_OPENS,
+    NEW_BUTTONS,
     NEW_LUCK,
     NEW_MAP,
     NEW_WEEK,
@@ -609,8 +610,11 @@ class Elephant(QWidget):
         if self.map is None:
             self.map = map_window.MapWindow()
             self.map.changed.connect(self.refresh_list)
+            self.map.asked_for_list.connect(self.open_list)
+            self.map.asked_for_news.connect(self.open_news)
         self.map.appear(self.answers.get("goals") or [], take_keyboard, view)
-        map_window.remember(**{"knows about weeks": True, "knows about luck": True})
+        known = ("knows about weeks", "knows about luck", "knows about buttons")
+        map_window.remember(**dict.fromkeys(known, True))
 
     def open_plan(self):
         self.open_map(view="week")
@@ -620,6 +624,7 @@ class Elephant(QWidget):
         if not about_you.have_met() or self.meeting is not None:
             return
         is_new = story.begin()
+        was_open_at = map_window.was_open_at()
         if is_new:
             self.open_map(take_keyboard=False)
             self.map.words.setText(NEW_MAP)
@@ -629,6 +634,11 @@ class Elephant(QWidget):
         elif not map_window.knows_about_luck():
             self.open_map(take_keyboard=False, view="luck")
             self.map.words.setText(NEW_LUCK)
+        elif not map_window.knows_about_buttons():
+            self.open_map(take_keyboard=False, view=was_open_at)
+            self.map.words.setText(NEW_BUTTONS)
+        elif was_open_at:  # you were using it, so carry on where you were
+            self.open_map(take_keyboard=False, view=was_open_at)
 
     def open_shelf(self):
         self.open_map(view="shelf")
@@ -672,6 +682,8 @@ class Elephant(QWidget):
         if self.news_window is None:
             self.news_window = NewsWindow()
             self.news_window.asked_again.connect(self.open_news)
+            self.news_window.asked_for_map.connect(self.open_map)
+            self.news_window.asked_for_list.connect(self.open_list)
         if news.todays():
             news.mark_as_announced()  # you found it before he could tell you
         else:

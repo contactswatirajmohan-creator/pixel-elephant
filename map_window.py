@@ -38,6 +38,7 @@ FILE = diary.FOLDER / "map.json"
 MARGIN = 16
 LEFT = 372  # how wide the goals side is
 BELOW = 304  # how tall everything under the land is
+BAR = 32  # how tall the row of buttons at the top is
 FONT = QFont("Menlo", 12)
 STORY_FONT = QFont("Menlo", 11)
 TITLE_FONT = QFont("Menlo")
@@ -71,9 +72,9 @@ KINDS = {
 TABS = {
     "goals": "Goals",
     "week": "This week",
-    "shelf": "Shelf",
     "luck": "Luck",
     "him": "Him",
+    "shelf": "Shelf",
 }
 OWN_PAGES = ("shelf", "luck", "him")  # these have their own page on the right
 
@@ -91,6 +92,16 @@ def pages_seen():
 def has_news():
     """Is there a page of the story that you haven't read?"""
     return len(story.pages()) > pages_seen()
+
+
+def was_open_at():
+    """The page you had open, if he was restarted while you were using the map."""
+    view = safe_file.read(FILE).get("open at")
+    return view if view in TABS else None
+
+
+def knows_about_buttons():
+    return bool(safe_file.read(FILE).get("knows about buttons"))
 
 
 def knows_about_luck():
@@ -372,11 +383,14 @@ def hide_after(text, shown):
 class MapWindow(QWidget):
     closed = Signal()
     changed = Signal()  # so that today's list can show the same thing
+    asked_for_list = Signal()
+    asked_for_news = Signal()
 
     def __init__(self):
         super().__init__()
         self.chosen = None
         self.view = "goals"  # all of them. Or "goal" for one, or any other page.
+        self.trail = []  # the pages you came from, so that you can go back
         self.reading = 0  # which line of your luck or his life you are reading
         self.souvenir = 0  # which one you are looking at on the shelf
         self.number = 0  # and which page of the story
@@ -403,6 +417,21 @@ class MapWindow(QWidget):
         top.addWidget(self.words, 1)
         top.addWidget(close)
 
+        self.back = self.bar_button("< Back", self.go_back)
+        self.tabs = {}
+        bar = QHBoxLayout()
+        bar.setSpacing(6)
+        bar.addWidget(self.back)
+        bar.addSpacing(10)
+        for view, words in TABS.items():
+            button = self.bar_button(words, lambda view=view: self.look_at(view))
+            button.setCheckable(True)
+            self.tabs[view] = button
+            bar.addWidget(button)
+        bar.addStretch()
+        bar.addWidget(self.bar_button("News", self.asked_for_news.emit))
+        bar.addWidget(self.bar_button("Today's list", self.asked_for_list.emit))
+
         self.land = Land()
         self.land.picked_goal.connect(self.choose)
 
@@ -414,12 +443,12 @@ class MapWindow(QWidget):
 
         self.page = Page()
         self.earlier = QPushButton("< earlier")
-        self.earlier.clicked.connect(lambda: self.turn(self.number - 1))
+        self.earlier.clicked.connect(lambda: self.leaf(-1))
         self.count = QLabel()
         self.count.setFixedWidth(80)
         self.count.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.later = QPushButton("later >")
-        self.later.clicked.connect(lambda: self.turn(self.number + 1))
+        self.later.clicked.connect(lambda: self.leaf(1))
         turning = QHBoxLayout()
         turning.addWidget(self.earlier)
         turning.addStretch()
@@ -439,10 +468,18 @@ class MapWindow(QWidget):
         everything.setContentsMargins(MARGIN, 10, MARGIN, 12)
         everything.setSpacing(10)
         everything.addLayout(top)
+        everything.addLayout(bar)
         everything.addWidget(self.land)
         everything.addLayout(below)
-        height = 10 + 38 + 10 + self.land.height() + 10 + BELOW + 12
+        height = 10 + 38 + 10 + BAR + 10 + self.land.height() + 10 + BELOW + 12
         self.setFixedSize(self.land.width() + 2 * MARGIN, height)
+
+    def bar_button(self, words, action):
+        button = QPushButton(words)
+        button.setObjectName("tab")
+        button.setFixedHeight(BAR)
+        button.clicked.connect(lambda: action())
+        return button
 
     # --- Opening ---
 
@@ -450,6 +487,10 @@ class MapWindow(QWidget):
         """Show the map, and act out anything that happened while it was shut."""
         self.life_goals = life_goals
         notes = safe_file.read(FILE)
+        if not self.isVisible():
+            self.trail = []
+        elif view and view != self.view:
+            self.trail.append((self.view, self.chosen))
         if view:
             self.view = view
         elif self.view in ("goal", "new goal") and not self.isVisible():
@@ -524,7 +565,7 @@ class MapWindow(QWidget):
         self.sure = False
         if self.view == "week" and not week.plan():
             self.view = "planning"
-        self.show_tabs()
+        self.show_where_you_are()
         if self.view == "shelf":
             self.show_shelf()
         elif self.view == "luck":
@@ -546,17 +587,29 @@ class MapWindow(QWidget):
         self.rows.addStretch()
         self.rows.activate()
 
-    def show_tabs(self):
-        """The words at the top, to switch between goals, week and shelf."""
+    def show_where_you_are(self):
+        """Light up the button for this page, and offer a way back."""
         belongs_to = {"goal": "goals", "new goal": "goals", "planning": "week"}
         now = belongs_to.get(self.view, self.view)
-        tabs = []
-        for view, words in TABS.items():
-            words = f"[ {words} ]" if view == now else words
-            tabs.append((words, lambda view=view: self.look_at(view)))
-        self.add_buttons(*tabs)
+        for view, button in self.tabs.items():
+            button.setChecked(view == now)
+        self.back.setEnabled(bool(self.trail) or self.view != "goals")
+        remember(**{"open at": now})
 
-    def look_at(self, view):
+    def go_back(self):
+        """The page you were on before. If there isn't one, all your goals."""
+        tags = [goal["id"] for goal in goals.on_the_map()]
+        while self.trail:
+            view, chosen = self.trail.pop()
+            if view != "goal" or chosen in tags:  # you may have taken it off since
+                self.chosen = chosen
+                self.look_at(view, is_back=True)
+                return
+        self.look_at("goals", is_back=True)
+
+    def look_at(self, view, is_back=False):
+        if view != self.view and not is_back:
+            self.trail.append((self.view, self.chosen))
         had_own_page = self.view in OWN_PAGES
         self.view = view
         self.start_reading()
@@ -598,10 +651,32 @@ class MapWindow(QWidget):
     def show_page(self, page, slowly):
         """A page that isn't part of the story, so there's nothing to turn."""
         self.page.turn_to(page, slowly)
-        self.count.setText("")
-        self.earlier.setEnabled(False)
-        self.later.setEnabled(False)
+        place, total = self.place_on_page()
+        self.show_place(place, total)
         self.show_side()
+
+    def place_on_page(self):
+        """Which souvenir, door or episode this is, counting from the oldest."""
+        if self.view == "shelf":
+            return self.souvenir + 1, len(adventure.shelf())
+        total = len(luck.timeline() if self.view == "luck" else life.episodes())
+        return total - self.reading, total
+
+    def show_place(self, place, total):
+        self.count.setText(f"{place} of {total}" if total else "")
+        self.earlier.setEnabled(place > 1)
+        self.later.setEnabled(place < total)
+
+    def leaf(self, by):
+        """One page earlier or later, whatever you are reading."""
+        if self.view == "shelf":
+            self.show_souvenir(self.souvenir + by)
+        elif self.view == "luck":
+            self.read_luck(self.reading - by)  # these lists have the newest first
+        elif self.view == "him":
+            self.read_life(self.reading - by)
+        else:
+            self.turn(self.number + by)
 
     # --- Your luck ---
 
@@ -625,7 +700,7 @@ class MapWindow(QWidget):
                 row.removed.connect(lambda tag=item["id"]: self.forget(tag))
             row.picked.connect(lambda number=number: self.read_luck(number))
             rows.append(row)
-        self.add_scroll(rows, 196)
+        self.add_scroll(rows, 224)
 
     def read_luck(self, number):
         self.reading = number
@@ -677,7 +752,7 @@ class MapWindow(QWidget):
             row = Entry(episode["title"], when, number == self.reading)
             row.picked.connect(lambda number=number: self.read_life(number))
             rows.append(row)
-        self.add_scroll(rows, 228)
+        self.add_scroll(rows, 256)
 
     def read_life(self, number):
         life.live()  # in case something has happened today
@@ -720,7 +795,7 @@ class MapWindow(QWidget):
                 row.ticked.connect(self.pick_for_week)
                 row.removed.connect(self.remove)
                 rows.append(row)
-        self.add_scroll(rows, 172)
+        self.add_scroll(rows, 200)
         self.field = self.add_field("Or something else this week", self.add_loose)
         count = len(week.plan())
         if count:
@@ -777,7 +852,7 @@ class MapWindow(QWidget):
         if ideas:
             rows.append(self.heading("Your other goals, not on the map yet"))
         rows += [self.idea_row(name) for name in ideas]
-        self.add_scroll(rows, 232)
+        self.add_scroll(rows, 260)
         if len(self.goals) < goals.MOST_GOALS:
             self.add_buttons(("+ new goal", self.start_new_goal))
 
@@ -806,7 +881,7 @@ class MapWindow(QWidget):
         ideas = self.other_life_goals()
         if ideas:
             self.add_words("Or start with something you told me about:")
-            self.add_scroll([self.idea_row(name) for name in ideas], 120)
+            self.add_scroll([self.idea_row(name) for name in ideas], 148)
         if self.goals:
             self.add_buttons(("< All goals", lambda: self.look_at("goals")))
 
@@ -881,12 +956,13 @@ class MapWindow(QWidget):
     # --- What you can do ---
 
     def choose(self, tag):
+        if self.view == "goal" and tag != self.chosen:
+            self.trail.append((self.view, self.chosen))
         self.chosen = tag
         self.look_at("goal")
 
     def start_new_goal(self):
-        self.view = "new goal"
-        self.show_side()
+        self.look_at("new goal")
 
     def add_goal(self, name):
         tag = goals.add_goal(name)
@@ -976,15 +1052,14 @@ class MapWindow(QWidget):
             return
         self.number = max(0, min(number, len(pages) - 1))
         self.page.turn_to(pages[self.number], slowly)
-        self.count.setText(f"{self.number + 1} of {len(pages)}")
-        self.earlier.setEnabled(self.number > 0)
-        self.later.setEnabled(self.number < len(pages) - 1)
+        self.show_place(self.number + 1, len(pages))
         if self.number + 1 > pages_seen():
             remember(**{"pages seen": self.number + 1})
 
     # --- The window itself ---
 
     def closeEvent(self, event):
+        remember(**{"open at": None})
         give_back_focus(app_in_use())
         self.closed.emit()
 

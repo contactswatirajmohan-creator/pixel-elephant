@@ -340,6 +340,7 @@ NEWS = {
 SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
+NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
 NEW_LUCK = "Two new pages: Luck, and Him. I'm Him. Start wherever you like."
 SEE_DOOR = "See what's behind it >"
 SEE_HIM = "Something happened to me >"

@@ -74,6 +74,8 @@ class Story(QWidget):
 
 
 class NewsWindow(QWidget):
+    asked_for_map = Signal()
+    asked_for_list = Signal()
     asked_again = Signal()  # the news didn't come, and you want to try once more
 
     def __init__(self):
@@ -94,6 +96,15 @@ class NewsWindow(QWidget):
         top.addWidget(self.title)
         top.addSpacing(14)
         top.addWidget(self.words, 1)
+        for words, asked in (
+            ("Your map", self.asked_for_map),
+            ("Today's list", self.asked_for_list),
+        ):
+            button = QPushButton(words)
+            button.setObjectName("tab")
+            button.clicked.connect(lambda _, asked=asked: self.leave_for(asked))
+            top.addWidget(button)
+            top.addSpacing(6)
         top.addWidget(close)
 
         self.page = QWidget()
@@ -127,6 +138,10 @@ class NewsWindow(QWidget):
         self.to_the_middle()
         invite_typing(self)
         self.activateWindow()
+
+    def leave_for(self, asked):
+        self.close()
+        asked.emit()
 
     def fill(self, is_fetching=False):
         """Put today's stories on the page, five in each column."""
