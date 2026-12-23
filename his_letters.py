@@ -246,6 +246,223 @@ LETTERS = [
         "map and not exist, can a day exist, and be on none?",
         "look up": "Sandy Island, New Caledonia",
     },
+    {
+        "title": "The laugh that wouldn't stop",
+        "text": "You asked me once what I'm afraid of. You didn't, but you had the "
+        "face.\n\n"
+        "In January 1962, three girls at a school in what's now Tanzania got the "
+        "giggles. It spread. Soon it was 95 of them, and the school had to close. It "
+        "opened again, and it started again. In the end 14 schools were shut, and "
+        "about a thousand people had caught it.\n\n"
+        "It wasn't happy laughing. The doctors think it was worry, and it had to come "
+        "out somewhere.\n\n"
+        "So if you ever laugh at the wrong moment, I won't say a word. I'll think: ah. "
+        "That one's been waiting.",
+        "look up": "Tanganyika laughter epidemic",
+    },
+    {
+        "title": "Two guns and twenty thousand birds",
+        "text": "I'd like to tell you about a war that was lost to some birds.\n\n"
+        "In 1932, about 20,000 emus walked into the wheat fields of Western Australia. "
+        "The government sent the army: three soldiers, two machine guns, and 10,000 "
+        "bullets. The emus split up into small groups and went round them.\n\n"
+        "After about a month, the army went home. The major said that emus could face "
+        "machine guns \"with the invulnerability of tanks\". He sounded a bit in "
+        "love.\n\n"
+        "I've told the heron. He's been walking differently ever since.",
+        "look up": "Emu War",
+    },
+    {
+        "title": "The lake that went down the plughole",
+        "text": "Whatever you did at work this week, it wasn't this.\n\n"
+        "In November 1980, some men were drilling for oil in a lake in Louisiana. The "
+        "lake was about 3 metres deep. The drill went through the roof of a salt mine "
+        "that was underneath.\n\n"
+        "And the lake drained away, like a bath. It took the drill and 11 barges with "
+        "it. A canal ran backwards, and for a few days there was a waterfall 50 metres "
+        "high.\n\n"
+        "All 55 miners got out, and so did everybody on the lake. A few days later, "
+        "nine of the barges popped back up again.\n\n"
+        "I think about that a lot. You can lose a whole lake, and still get most of "
+        "your barges back.",
+        "look up": "Lake Peigneur",
+    },
+    {
+        "title": "Twenty-eight thousand ducks",
+        "text": "In January 1992, a ship met a storm in the Pacific, and a box fell "
+        "off it. In the box were 28,800 bath toys. Ducks, beavers, turtles and "
+        "frogs.\n\n"
+        "They sailed. Ten months later, the first ones came ashore in Alaska. Some "
+        "went north and got stuck in the ice. Years afterwards, people were still "
+        "finding them.\n\n"
+        "And two scientists were delighted, because the ducks showed them where the "
+        "sea goes. Nobody had ever thrown in that many bottles on purpose.\n\n"
+        "I've got one on the edge of my bath. It's never said where it's been. It "
+        "looks at me as if I wouldn't understand.",
+        "look up": "Friendly Floatees",
+    },
+    {
+        "title": "A very old Christmas tree",
+        "text": "There's a small, thin tree on a mountain in Sweden. It's about 5 "
+        "metres tall, and it looks as if it's had some bad news.\n\n"
+        "Its roots are about 9,500 years old.\n\n"
+        "The bit that you can see is much younger. The trunk lives for a few hundred "
+        "years, and dies, and the roots send up another one. It has done that since "
+        "the end of the Ice Age. It hasn't told anybody that it was tired.\n\n"
+        "The man who found it named it Old Tjikko. After his dog.\n\n"
+        "If you've had to start again lately, I'd like you to think about what's under "
+        "you.",
+        "look up": "Old Tjikko",
+    },
+    {
+        "title": "A bit too high",
+        "text": "Somewhere out in the Pacific, there's a whale that sings in the "
+        "wrong key.\n\n"
+        "Blue whales sing very low. This one was first heard in 1989, and it sings at "
+        "about 52 hertz, which is a good bit higher. Nobody has ever seen it. They've "
+        "only heard it, going round, year after year.\n\n"
+        "People call it the loneliest whale in the world. But nobody knows that. "
+        "Nobody's asked it. Its voice has been getting a little deeper, and in 2010 "
+        "somebody heard what might have been two of them.\n\n"
+        "I sang to it from the bath. I'm not saying that it answered. The pipes did.",
+        "look up": "52-hertz whale",
+    },
+    {
+        "title": "They came back with one more",
+        "text": "Here's a sum for you. In 1866, Liechtenstein sent its whole army off "
+        "to guard a mountain pass. That was 80 men. Nobody attacked them.\n\n"
+        "And the story goes that 81 came home.\n\n"
+        "They'd made a friend. Some people say that he was an Austrian officer, and "
+        "some say that he was an Italian farmer. Nobody's quite sure, and it might "
+        "only be a good story. Two years later the country gave up having an army at "
+        "all.\n\n"
+        "I know it's a strange thing to be moved by. But imagine going to a war, and "
+        "coming back with somebody.",
+        "look up": "Liechtenstein's army, 1866",
+    },
+    {
+        "title": "The tree that owns itself",
+        "text": "There's an oak tree in Athens, in Georgia, that belongs to nobody. "
+        "It belongs to itself.\n\n"
+        "They say that a colonel loved it so much that he left the tree to the tree, "
+        "and all the ground within eight feet of it. No lawyer would "
+        "agree, and nobody can find the paper. The town has decided to be polite about "
+        "it for well over a hundred years.\n\n"
+        "It fell down in 1942. So the neighbours planted one of its own acorns in the "
+        "same place. The son has inherited.\n\n"
+        "I've written to ask if it needs a lodger. I'd only want about four feet.",
+        "look up": "Tree That Owns Itself",
+    },
+    {
+        "title": "A word for nothing",
+        "text": "I've been looking for a mistake that nobody noticed, and I've found "
+        "a lovely one.\n\n"
+        "In 1934, a very serious dictionary printed the word \"dord\". It said that it "
+        "means density. There's no such word. Somebody had written \"D or d\", for the "
+        "letter that means density, and it got squashed together.\n\n"
+        "It had its own line. It had instructions for how to say it. It was in there "
+        "for five years before an editor asked where it had come from.\n\n"
+        "So you can be made up by accident, and stand there between two real words, "
+        "and look as if you belong.\n\n"
+        "I found that very encouraging. I think most of us are a bit dord.",
+        "look up": "Dord",
+    },
+    {
+        "title": "Corporal bear",
+        "text": "I went for a drink with a bear. That reminded me of a better one.\n\n"
+        "In 1942, some Polish soldiers in Iran bought a cub that had lost its mother. "
+        "They called him Wojtek. They fed him milk out of a bottle, and he learned to "
+        "salute. When the army said that pets weren't allowed on the ship, they signed "
+        "him up. He had a number, and a rank.\n\n"
+        "They say that he carried boxes of shells in the battle of Monte Cassino. When "
+        "the war was over, he went to live at the zoo in Edinburgh, and his old "
+        "friends used to come and see him.\n\n"
+        "Ignat has a photo of him in his wallet. He says it's a cousin. He started to "
+        "confess to something, and then he only blew his nose.",
+        "look up": "Wojtek the bear",
+    },
+    {
+        "title": "Two thousand five hundred tarts",
+        "text": "I've been asked not to do this again, and I haven't even done it "
+        "once.\n\n"
+        "In 1810, a man in London called Theodore Hook bet his friend that he could "
+        "make any house the most talked-about address in the city. He pointed at one. "
+        "Then he wrote letters. At least a thousand of them.\n\n"
+        "On the 27th of November they all came at once, to a poor lady at number 54. "
+        "Chimney sweeps, wedding cakes, 40 fishmongers, 40 butchers, an organ, and "
+        "2,500 raspberry tarts. Even the Duke of Gloucester.\n\n"
+        "He won one guinea. I'd like to know what happened to the tarts. Nobody ever "
+        "says. That's how you know that it was somebody important.",
+        "look up": "Berners Street hoax",
+    },
+    {
+        "title": "Somebody else left it on",
+        "text": "There's a light bulb in a fire station in California that was "
+        "switched on in 1901. It's still on.\n\n"
+        "It's been moved, and it's had a few little rests. It used to be 60 watts, and "
+        "now it's about 4, so you couldn't read by it. But it's never burned out. When "
+        "it turned a hundred, they gave it a party, with a barbecue and a band.\n\n"
+        "Here's what I like. Nobody's asking it to be bright any more. They only come "
+        "to see that it's still there.\n\n"
+        "I'm looking at you when I say that.",
+        "look up": "Centennial Light",
+    },
+    {
+        "title": "Fairies, held up with hatpins",
+        "text": "In 1917, two cousins in Yorkshire took a photo of some fairies. "
+        "Elsie was 16, and Frances was 9. They'd cut them out of paper, and they held "
+        "them up with hatpins.\n\n"
+        "It was supposed to be a joke on Elsie's dad. But then the man who wrote "
+        "Sherlock Holmes saw it. And he believed it. After that, how do you tell "
+        "him?\n\n"
+        "So they didn't. They kept quiet for more than sixty years, and owned up in "
+        "1983.\n\n"
+        "All except for one photo. Frances always said that the last one was real.\n\n"
+        "Madame Ink has got it on her wall. She won't tell me what she thinks. She's "
+        "turned three of her arms to face the other way.",
+        "look up": "Cottingley Fairies",
+    },
+    {
+        "title": "Major General Sir Nils Olav",
+        "text": "I'd like to talk to you about my career.\n\n"
+        "There's a king penguin in Edinburgh Zoo who's a major general in Norway. The "
+        "King's Guard adopted him in 1972, and he started at the bottom, as a lance "
+        "corporal. Every few years they come back and promote him. In 2008, they made "
+        "him a knight.\n\n"
+        "He's the third one. The name gets passed on, and so do the medals. When the "
+        "soldiers line up, he walks along and inspects them. He's never been trained "
+        "to do that. It's only how he walks.\n\n"
+        "I walked up and down in front of the mirror for an hour. The snail upstairs "
+        "asked if I was all right.",
+        "look up": "Nils Olav",
+    },
+    {
+        "title": "A song for the snail",
+        "text": "I've found some music for Florian upstairs. I think that it's going "
+        "to change his life.\n\n"
+        "In a church in Halberstadt, in Germany, an organ is playing one piece by John "
+        "Cage. It's called \"As Slow as Possible\". It started in 2001 with a rest, so "
+        "for the first 17 months there was nothing at all. When the note changes, "
+        "people come from all over the world to hear it.\n\n"
+        "It ends in the year 2640.\n\n"
+        "I read this out to him on the stairs. He didn't say anything for a very long "
+        "time. Then he said, \"They're rushing the middle.\"",
+        "look up": "As Slow as Possible, Halberstadt",
+    },
+    {
+        "title": "Cloudy, with a chance",
+        "text": "I don't want to put you off your supper. Have you had your "
+        "supper?\n\n"
+        "On the 3rd of March 1876, a lady in Kentucky was making soap outside her "
+        "house when it started to rain meat. The sky was clear. It went on for a few "
+        "minutes, in small pieces.\n\n"
+        "Two men tasted it. I want you to think about those two men. They said that it "
+        "might be lamb.\n\n"
+        "The best guess is vultures. When one of them is sick in the air, the others "
+        "join in. That isn't certain, but nobody has been in a hurry to try it out.\n\n"
+        "Whatever fell on you today, I hope that it was only rain.",
+        "look up": "Kentucky meat shower",
+    },
 ]
 
 # When the letters above have run out, he still writes. These go round again.
