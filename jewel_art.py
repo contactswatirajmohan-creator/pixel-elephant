@@ -7,7 +7,6 @@ DIAMOND_CROWN = [
     "s....ss....s",
     "sa..saas..as",
     "saassawsaaas",
-    "swaaawwaaaws",
     "saawaaaawaas",
     "swaaarraaaws",
     "dddddddddddd",

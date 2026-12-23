@@ -151,7 +151,8 @@ class Entry(QWidget):
         painter.setPen(INK)
         painter.drawText(room, Qt.AlignmentFlag.AlignVCenter, words)
         painter.setPen(LINK)
-        side = QRect(room.right() + 6, 0, TODAY, self.height())
+        wide = TODAY if self.can_remove else TODAY + REMOVE - 6
+        side = QRect(room.right() + 6, 0, wide, self.height())
         painter.drawText(side, Qt.AlignmentFlag.AlignVCenter, self.side)
         if self.hovering and self.can_remove:
             spot = QRect(self.width() - REMOVE, 0, REMOVE, self.height())

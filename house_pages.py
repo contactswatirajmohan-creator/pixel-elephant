@@ -11,6 +11,13 @@ from shop_pages import KEPT
 from shop_things import THINGS, looks_of, part_of
 
 LIST = 232  # how tall the list is
+ROW = 29  # and each line in it
+HEADING = 24
+
+
+def is_bare(corner, here):
+    """There's nothing in this corner yet, apart from what was his already."""
+    return corner in house.EMPTY and all(kind == "his" for _, kind, _ in here)
 
 
 class HousePages:
@@ -29,7 +36,7 @@ class HousePages:
                 row = Entry(name, side, thing == self.at_home)
                 row.picked.connect(lambda thing=thing: self.visit_thing(thing))
                 rows.append(row)
-            if corner in house.EMPTY and all(kind == "his" for _, kind, _ in here):
+            if is_bare(corner, here):
                 row = Entry(house.EMPTY[corner], "", False)
                 row.stay_still()
                 rows.append(row)
@@ -82,15 +89,17 @@ class HousePages:
 
     def scroll_to(self, thing):
         """Move the list, if this line is above or below what you can see."""
-        top, corner = 0, None
-        for one in house.everything():
-            if one[0] != corner:
-                corner = one[0]
-                top += 29  # the heading
-            if one == thing:
+        top, things = 0, house.everything()
+        for corner in house.CORNERS:
+            here = [one for one in things if one[0] == corner]
+            top += HEADING
+            if thing in here:
+                top += here.index(thing) * ROW
                 break
-            top += 29
-        self.scrolled = max(top + 58 - LIST, min(self.scrolled, top - 29), 0)
+            top += len(here) * ROW
+            if is_bare(corner, here):
+                top += ROW  # the line that says there's nothing yet
+        self.scrolled = max(top + ROW - LIST, min(self.scrolled, top - HEADING), 0)
 
     def page_about(self, thing):
         _, kind, name = thing
