@@ -51,7 +51,9 @@ HIS_OWN = {
         "corner": "books",
         "name": "My own books",
         "at": (48, 60, 34, 16),
-        "words": "All seven are called \"My Memoirs, Volume One\".\n\n"
+        "words": "The top shelves are yours. I've dusted them. The bottom one's "
+        "mine.\n\n"
+        "All seven are called \"My Memoirs, Volume One\".\n\n"
         "I start a new one whenever I change my mind about the beginning. In this "
         "one I'm born during a storm. In the one before, it's a Tuesday.",
     },
@@ -107,9 +109,14 @@ EMPTY = {
 }
 
 
+def is_book(name):
+    """The shelves are for your books. The ones you gave him are under his bed."""
+    return THINGS[name]["shop"] == "books"
+
+
 def corner_of(name):
     """Which corner something from the shops lives in."""
-    return THINGS[name]["shop"]
+    return "bed" if is_book(name) else THINGS[name]["shop"]
 
 
 def from_you():

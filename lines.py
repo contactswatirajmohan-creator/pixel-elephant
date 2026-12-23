@@ -396,6 +396,30 @@ MAP = {
     "talk": [
         "You've read it as well! Sit down. No, there. Start from the beginning.",
     ],
+    "books": [
+        "Your shelf. I dust it. I don't look inside. I look a bit.",
+        "Every book here is one you got to the end of. Do you know how rare that is?",
+        "I like a shelf that isn't full. It means that something's coming.",
+    ],
+    "no books yet": [
+        "It's empty for now. I've dusted it twice, so it'll be ready.",
+        "An empty shelf isn't sad. It's early.",
+    ],
+    "edit book": [
+        "What did you think? One line's fine. So is four pages. I've cleared my evening.",
+        "Don't be clever. Just tell me how it was.",
+    ],
+    "book shelved": [
+        "There. It looks like it's always lived there. Now, I owe you a story.",
+        "On the shelf it goes. One in, one out. It's my turn to tell you one.",
+    ],
+    "book saved": [
+        "Changed. You're allowed to think something else about it now.",
+        "Got it. I'll keep both of you: the one who wrote it, and the one who fixed it.",
+    ],
+    "book put away": [
+        "It's off the shelf, and safe. It's at the bottom of the list, if you want it.",
+    ],
     "heard your answer": [
         "I hadn't thought of that. I've written it in the front of my copy.",
         "Yes. That. I knew there was a word for it, and it was all of yours.",

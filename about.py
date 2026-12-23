@@ -17,6 +17,7 @@ IN_ONE_LINE = {
     "letters": "Letters: one from me every day. One from you, whenever you like.",
     "shops": "The shops: coins come from things you finish. They never go away.",
     "presents": "His home: click \"Go inside\". There's a gift for you every week.",
+    "books": "Your books: finish one, add it, and I'll tell you a story in return.",
     "talk": "His books: read one too, and he'd love to know what you thought.",
     "why": "Your note stays with the present, on this computer.",
     "him": "Him: my own life. It carries on, whatever you tick.",
@@ -160,6 +161,16 @@ SECTIONS = [
         "You get it whatever kind of week it was.",
     ),
     (
+        "Your books",
+        "The two top shelves in my home are yours. They start empty. When you finish a "
+        "book, add it, and write down what you thought. It saves as you type.\n\n"
+        "It gets its own place on the shelf. Click it, any time, to find out what you "
+        "thought back then. You can change your notes whenever you like.\n\n"
+        "Every book pays 10 coins, and a story: you've read one, so I tell you one. "
+        "The shelf has room for the last sixteen. The list has them all.\n\n"
+        "Didn't finish it? You don't have to. I won't ask.",
+    ),
+    (
         "The story",
         "Somebody is stealing days. They take the ones that nobody will miss. I'm "
         "trying to find out who, and you're helping:\n\n"
@@ -203,8 +214,8 @@ SECTIONS = [
         "Ten headlines from the BBC, once a day, each with a line about it. Then it "
         "stops. There's no more to scroll. That's my favourite thing about it.\n\n"
         "Click a headline to read the whole story in your browser.\n\n"
-        "I keep every page. \"< day before\" takes you back, or open that day on the Day "
-        "page.",
+        "I keep every page. \"< day before\" takes you back, or open that day on the "
+        "Day page.",
     ),
     (
         "Sit with me",
@@ -217,7 +228,7 @@ SECTIONS = [
         "Only what you've told me. It's kept in ordinary files on this computer. "
         "Nothing you write is sent anywhere, and there's no account.\n\n"
         "The only thing I fetch from the internet is the news.\n\n"
-        "Every day I keep a copy of your goals, habits, luck and letters, next to the "
+        "Every day I keep a copy of your goals, habits, books and letters, next to the "
         "originals, for fourteen days. I'm an elephant. Forgetting "
         "isn't really an option.",
     ),

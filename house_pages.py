@@ -6,6 +6,7 @@ import adventure
 import coins
 import diary
 import house
+import your_books
 from map_rows import Entry
 from shop_pages import KEPT
 from shop_things import THINGS, looks_of, part_of
@@ -36,6 +37,11 @@ class HousePages:
                 row = Entry(name, side, thing == self.at_home)
                 row.picked.connect(lambda thing=thing: self.visit_thing(thing))
                 rows.append(row)
+            if corner == "books":
+                count = len(your_books.on_the_shelf())
+                row = Entry("Your books", f"{count} >" if count else "add >", False)
+                row.picked.connect(lambda: self.look_at("books"))
+                rows.append(row)
             if is_bare(corner, here):
                 row = Entry(house.EMPTY[corner], "", False)
                 row.stay_still()
@@ -53,7 +59,7 @@ class HousePages:
         side = "his"
         if coins.is_wearing(name):
             side = "wearing"
-        elif house.corner_of(name) == "books":
+        elif house.is_book(name):
             side = self.book_side(name)
         return THINGS[name]["name"], side
 
@@ -63,7 +69,7 @@ class HousePages:
         if kind == "from you" and part_of(name):
             words = "Take it off" if coins.is_wearing(name) else "Put it on him"
             self.add_buttons((words, lambda: self.change_clothes(name)), yellow=True)
-        elif kind == "from you" and house.corner_of(name) == "books":
+        elif kind == "from you" and house.is_book(name):
             self.add_book_buttons(name)
 
     def open_home(self):
@@ -77,6 +83,9 @@ class HousePages:
 
     def visit_thing(self, thing, slowly=False):
         """Read about one thing. If it's gone, start at the bed again."""
+        if thing[1] == "yours":
+            self.open_your_book(thing[2])
+            return
         things = house.everything()
         self.at_home = thing if thing in things else things[0]
         self.scroll_to(self.at_home)
@@ -92,8 +101,8 @@ class HousePages:
                 top += here.index(thing) * ROW
                 break
             top += len(here) * ROW
-            if is_bare(corner, here):
-                top += ROW  # the line that says there's nothing yet
+            if corner == "books" or is_bare(corner, here):
+                top += ROW  # a line that isn't a thing
         self.scrolled = max(top + ROW - LIST, min(self.scrolled, top - HEADING), 0)
 
     def page_about(self, thing):
@@ -103,7 +112,7 @@ class HousePages:
             return {"kind": "home", "title": about["name"], "text": about["words"]}
         if kind == "souvenir":
             return self.souvenir_page(name)
-        if house.corner_of(name) == "books":
+        if house.is_book(name):
             return self.book_page(name)
         what, note = THINGS[name], house.note_on(name)
         why = f"You wrote: \"{note['note']}\"" if note.get("note") else KEPT

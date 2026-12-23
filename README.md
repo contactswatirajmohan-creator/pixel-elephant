@@ -85,7 +85,10 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `book_things.py`: the books, and what he thinks of them (add your own!)
 - `reading.py`: how far he has got, and what you thought
 - `jewel_art.py`: pictures of the jewels
-- `book_pages.py`: the pages for the books on his shelf
+- `book_pages.py`: the pages for the books that you gave him
+- `your_books.py`: the books that you've read, and your notes on them
+- `your_book_pages.py`: your shelf, and the page where you write your notes
+- `tales.py`: the stories he tells you in return (spoilers!)
 - `house.py`: what's in his house
 - `house_map.py`: draws the inside of it
 - `house_pages.py`: the page for each thing in it

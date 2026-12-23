@@ -10,6 +10,7 @@ from book_pages import BookPages
 from map_rows import Entry
 from pixels import draw_thing
 from shop_things import SHOPS, THANKS, THINGS, looks_of, part_of
+from your_book_pages import BOOK_PAGES
 
 SHORT_NOTE = 160  # letters
 LIST = 158  # how tall the list in a shop is
@@ -39,9 +40,11 @@ class ShopPages(BookPages):
         if is_world:
             self.show_where_he_is()
         is_street = self.view in ("shops", "presents", "why")
-        is_home = self.view in ("home", "talk")
+        is_books = self.view in BOOK_PAGES
+        is_home = self.view in ("home", "talk") or is_books
         if is_home:
-            self.house.show_house(self.at_home)
+            yours = ("books", "yours", self.your_book)
+            self.house.show_house(yours if is_books else self.at_home)
         if is_street:
             at = self.shop if self.view == "shops" else "home"
             if self.street.isHidden():

@@ -15,6 +15,7 @@ FILES = (
     "coins.json",
     "world.json",
     "timeline.json",
+    "my-books.json",
 )
 KEEP = 14  # days
 SHRUNK = 0.8  # if a file is suddenly smaller than this, keep the older copy as well

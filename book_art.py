@@ -217,3 +217,75 @@ FLOWERS = cover(
         ".....v..",
     ],
 )
+
+# --- Your own books. He doesn't know what's in them, so the covers are only pretty ---
+
+SUN = [
+    "...yy...",
+    ".y....y.",
+    "..yyyy..",
+    "y.yyyy.y",
+    "..yyyy..",
+    ".y....y.",
+    "...yy...",
+]
+LEAF = [
+    "......m.",
+    "...mmmmm",
+    "..mmmomm",
+    ".mmmomm.",
+    ".mmommm.",
+    ".momm...",
+    "mo......",
+]
+SEA = [
+    "......w.",
+    "........",
+    "..w...w.",
+    ".www.www",
+    "w..www..",
+    "aaaaaaaa",
+    "aaaaaaaa",
+]
+HILL = [
+    "......w.",
+    ".....w..",
+    "...o....",
+    "..ooo...",
+    ".ooooo.o",
+    "oooooooo",
+    "oooooooo",
+]
+DOOR = [
+    "..oooo..",
+    ".oyyyyo.",
+    ".oyyyyo.",
+    ".oyyoyo.",
+    ".oyyyyo.",
+    ".oyyyyo.",
+    "oooooooo",
+]
+STAR = [
+    "...w....",
+    "...w..w.",
+    ".wwwww..",
+    "...w....",
+    "...w...w",
+    ".w......",
+    "......w.",
+]
+
+# The front, the spine and the small picture
+YOURS = [
+    cover("r", "b", SUN),
+    cover("a", "n", HILL),
+    cover("y", "g", LEAF),
+    cover("d", "b", STAR),
+    cover("e", "t", DOOR),
+    cover("p", "v", LEAF),
+    cover("n", "o", SEA),
+    cover("c", "r", HILL),
+    cover("v", "d", SUN),
+    cover("t", "n", STAR),
+    cover("s", "r", DOOR),
+]

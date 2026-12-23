@@ -944,7 +944,7 @@ class Elephant(QWidget):
     def open_book(self, name):
         """He wants to talk about one of the books on his shelf."""
         self.open_map(view="home")
-        self.map.visit_thing(("books", "from you", name))
+        self.map.visit_thing(("bed", "from you", name))
 
     def open_gifts(self):
         self.open_map(view="presents")

@@ -279,4 +279,220 @@ EPISODES = [
         "I've told everyone, so now I have to go.",
         "later": "I walked past the trapeze poster again. It's started looking back.",
     },
+    {
+        "title": "The bigger net",
+        "text": "They did get a bigger net. It was there when I came in, with a small "
+        "bow on it.\n\n"
+        "The trapeze teacher is called Odile. She's a flea. She used to be in a very "
+        "famous circus, until the lights got brighter and people could see that it "
+        "was real.\n\n"
+        "\"Everybody is afraid of the jump,\" she said. \"The jump is nothing. The "
+        "hard part is the ladder.\"\n\n"
+        "I looked at the ladder. The ladder looked at me. We've agreed to start next "
+        "week.",
+        "later": "I've been introduced to the ladder. It was polite. It was cold.",
+    },
+    {
+        "title": "Rung three",
+        "text": "I got to the third rung. There are forty.\n\n"
+        "From the third rung you can see over the piano. There's a sandwich back "
+        "there. I don't think anybody knows.\n\n"
+        "I came down and told Odile that I'd failed. She asked how high I'd ever been "
+        "before. I thought about it. \"The kerb,\" I said.\n\n"
+        "She wrote something in her book, and turned it round so I could see. It said, "
+        "\"Personal best.\"",
+        "later": "Three rungs. I can see things now. I know about the sandwich.",
+    },
+    {
+        "title": "The wrong coat",
+        "text": "After supper at mine, everybody went home in the wrong coat. It was "
+        "dark, and they'd all been hanging on Anselm.\n\n"
+        "Ignat got Zuri's. It has aerodynamic sleeves. He says he was home before he'd "
+        "finished crying.\n\n"
+        "Zuri got Florian's. She walked, for the first time in years. She saw a "
+        "duck. She's told me about the duck four times.\n\n"
+        "Nobody's in a hurry to swap back.",
+        "later": "Zuri rang. It was about the duck.",
+    },
+    {
+        "title": "Under the apron",
+        "text": "The beginner who hid her pot is called Maud. She's a mole. She came "
+        "back, and she'd brought the pot, in a hat box.\n\n"
+        "\"I've been living with it,\" she said. \"I don't like it any more than I "
+        "did. But I'd know it anywhere.\"\n\n"
+        "I told the class that this was the whole lesson, and that they could all go "
+        "home. They'd paid until nine, so we made ashtrays. Nobody smokes. They're "
+        "for keys.",
+        "later": "My keys have somewhere to live now. It leans. So do they.",
+    },
+    {
+        "title": "A letter for nobody",
+        "text": "There was a letter in my box today, for somebody called Mr. Quill. I "
+        "asked around. No Mr. Quill has ever lived here.\n\n"
+        "I couldn't open it, so I put it on the hall table with a sign. FOR MR. QUILL. "
+        "NO HURRY.\n\n"
+        "By evening, somebody had put a flower next to it. By bedtime there was a "
+        "biscuit.\n\n"
+        "I don't know who he is. But this building's on his side.",
+        "later": "Still no Mr. Quill. We've dusted his letter.",
+    },
+    {
+        "title": "Rung eleven",
+        "text": "On the eleventh rung I made the mistake of thinking. I thought, "
+        "\"What am I doing on the eleventh rung?\"\n\n"
+        "I held on to the ladder with everything I've got, and I've got a lot. "
+        "Twenty minutes went by. I could hear Odile not saying anything.\n\n"
+        "Then a very small voice said, \"Which foot is the bravest?\"\n\n"
+        "I'd never asked them. It's the back left. It went first, and the others "
+        "came along, out of embarrassment.",
+        "later": "It's my back left foot. The brave one. I've bought it a sock.",
+    },
+    {
+        "title": "Zib's report",
+        "text": "Zib has finished the report about us, and wanted me to check it "
+        "before it goes home.\n\n"
+        "It's two hundred pages. Chapter one is about queues. Chapter two is "
+        "\"Saying Sorry To Furniture\". Chapter nine is all about toast, and it "
+        "made me hungry, and then a bit emotional.\n\n"
+        "The last page was empty. \"That is for what I did not understand,\" said "
+        "Zib.\n\n"
+        "\"What didn't you understand?\"\n\n"
+        "\"Why I do not want to send it,\" said Zib.",
+        "later": "Zib's report is still here. We're using it to prop up a window.",
+    },
+    {
+        "title": "The low note",
+        "text": "Ignat didn't cry at choir. All evening, nothing. We were very "
+        "worried. The altos made him sit down.\n\n"
+        "\"I'm all right,\" he kept saying. \"I think I'm just all right.\" He "
+        "looked behind him, as if somebody had left it there.\n\n"
+        "He didn't know what to do with his handkerchief. In the end he used it to "
+        "clean everyone's glasses.\n\n"
+        "On the last low note he looked at me, and I was in pieces. He "
+        "handed me the handkerchief. It was very clean.",
+        "later": "Ignat's fine. He keeps telling people. He's thrilled.",
+    },
+    {
+        "title": "A room with two things",
+        "text": "Anselm asked me round. He's had half a bowl in an empty room for "
+        "weeks, and he wanted to talk about what comes next.\n\n"
+        "I'd brought a chair. He looked at it from the door, and from the window, and "
+        "from outside in the rain.\n\n"
+        "\"It changes the bowl,\" he said. I said that I was sorry. \"No,\" he said. "
+        "\"It makes it look like somebody's coming back.\"\n\n"
+        "So he's keeping the chair. I walked home and noticed that I'd given away the "
+        "seat I was going to sit on.",
+        "later": "Anselm has a chair. He stands beside it. On one leg.",
+    },
+    {
+        "title": "Mr. Quill",
+        "text": "Somebody knocked. A very small gentleman, with a very large suitcase. "
+        "He said, \"I'm Mr. Quill. I'm moving in on Friday. I sent a letter ahead, to "
+        "say so. To myself. I like to have post when I arrive.\"\n\n"
+        "Then he saw the hall table. There were nine flowers by then, and a cake.\n\n"
+        "He took off his hat. He read the sign twice. NO HURRY.\n\n"
+        "\"I was so nervous about this place,\" he said.",
+        "later": "Mr. Quill's in number four. He's a hamster. He's got forty clocks.",
+    },
+    {
+        "title": "Forty clocks",
+        "text": "Mr. Quill's clocks all strike at the same time. Nearly. It takes "
+        "about a minute and a half to be six o'clock.\n\n"
+        "Florian came down to complain. It took him until eight, so he heard it "
+        "twice more on the way.\n\n"
+        "By the time he got to the door, he'd changed his mind. \"It's the first "
+        "time that I've been early,\" he said. \"There's always one still "
+        "going.\"\n\n"
+        "They're having tea. I can hear it. It's six o'clock again.",
+        "later": "Is it six? It's been six for a while.",
+    },
+    {
+        "title": "Rung forty",
+        "text": "I'm at the top. I'm writing this at the top.\n\n"
+        "It's very quiet. The net has a small bow on it. From here you can see that "
+        "somebody's written on top of the lamp, in tiny letters, \"Well done. Now "
+        "look down.\"\n\n"
+        "I looked down. They'd all come. Zuri, Ignat, Anselm, Zib, Maud, and Florian, "
+        "who must have set off before I decided.\n\n"
+        "Nobody shouted \"jump\". Ignat shouted, \"Take your time! We've got "
+        "sandwiches!\"\n\n"
+        "I came down by the ladder. Nobody minded. I'd like to be clear that nobody "
+        "minded.",
+        "later": "I've been to the top. I didn't jump. I'm still telling people.",
+    },
+    {
+        "title": "Who catches",
+        "text": "I asked Odile what happens after you let go. \"Somebody catches "
+        "you,\" she said. I asked who. She said, \"That's the course.\"\n\n"
+        "So this week we didn't climb. We stood on the floor in pairs, and one of us "
+        "fell backwards.\n\n"
+        "Nobody wanted to be with me. Not to be rude. It's physics.\n\n"
+        "Then somebody stepped behind me and put up two small paws. It was Maud. "
+        "\"I've carried that pot around for a month,\" she said. \"I'm "
+        "stronger than I was.\"",
+        "later": "I haven't fallen yet. I leaned. Maud says it was a good lean.",
+    },
+    {
+        "title": "Letting go",
+        "text": "I'll tell it quickly, because it was quick.\n\n"
+        "Rung forty. The bar. My back left foot went first, in its sock. Then there "
+        "wasn't any ladder.\n\n"
+        "I'd thought that it would feel like falling. It felt like the moment when "
+        "you've said a thing out loud, and the other person hasn't answered yet.\n\n"
+        "Then six of them had me. Maud, and the whole back row of the choir, on two "
+        "bars and a rope.\n\n"
+        "There was a noise. It was the net, being relieved.",
+        "later": "I flew. For about a second. I'd like it on my passport.",
+    },
+    {
+        "title": "Terms and conditions",
+        "text": "I've been thinking about what to do with all this courage. I took it "
+        "to the bank.\n\n"
+        "They've been charging me for an umbrella since the spring. I'd never said "
+        "anything. I went up to the desk, with a lot of conviction, and I said, \"I "
+        "do not have an umbrella.\"\n\n"
+        "The lady looked it up. \"You're right,\" she said. \"I'm so sorry.\" And "
+        "she gave it all back.\n\n"
+        "I'd prepared for much more. I had a second page. I read it to her anyway. "
+        "She said that it was very good.",
+        "later": "I got my umbrella money back. I bought an umbrella.",
+    },
+    {
+        "title": "A question on the stairs",
+        "text": "Florian stopped me on the stairs. He'd been waiting there since "
+        "Sunday, and he had a speech.\n\n"
+        "He wants to give me his grandmother's list. All forty people, by window, and "
+        "what she used to wish them. He knows it by heart, he says. He'd like "
+        "somebody else to know it too.\n\n"
+        "I read it on the step. Number twelve: \"The boy with the kite. More "
+        "wind.\" Number thirty: \"Her, again. A day off.\"\n\n"
+        "Then there was a new line at the end, in slow, fresh ink. Forty-one. "
+        "\"Downstairs. Just the same as he is.\"",
+        "later": "I've got a list of forty people to wish well. I'm on number nine.",
+    },
+    {
+        "title": "Send it",
+        "text": "Zib sent the report. We all went to watch it go. It's a small light, "
+        "and then it's a smaller one.\n\n"
+        "\"What did you put on the last page?\" I asked.\n\n"
+        "\"I wrote that more research is needed,\" said Zib. \"Many years. It is "
+        "very serious. I may need a sofa.\"\n\n"
+        "Nobody said anything for a bit. Then Zuri said that it was quite mild, for "
+        "the time of year, and Ignat had to go and stand behind a tree.",
+        "later": "We're getting Zib a sofa. Florian's going to help carry it. Wish "
+        "us luck.",
+    },
+    {
+        "title": "The show",
+        "text": "Odile's class gave a show. Maud was in the programme as \"Maud\". I "
+        "was in it as \"Weather Permitting\".\n\n"
+        "Anselm had put the other half of the bowl on the piano. Mr. Quill did the "
+        "timing, so we started at seven for a minute and a half.\n\n"
+        "I went up. I let go. They caught me, and the whole room breathed out, and I "
+        "heard one person laugh out loud, from joy. I think it was me.\n\n"
+        "Afterwards a very small mouse asked how I'd got so brave. I told her the "
+        "truth. I walked past the poster four times.",
+        "later": "There's a poster up for the next class. It's got my picture on it. "
+        "I've walked past it six times.",
+    },
 ]

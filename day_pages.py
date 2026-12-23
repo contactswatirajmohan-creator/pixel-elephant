@@ -11,6 +11,7 @@ import look_back
 import luck
 import timeline
 import world
+import your_books
 from calendar_pages import tick_icon
 from look_pages import WeekSky
 from map_page import STORY_FONT, cut_into_pages
@@ -123,6 +124,9 @@ class DayPages:
         for at, minutes, task in timeline.sittings(day):
             words = f"Sat with me, {how_long(minutes)}" + (f": {task}" if task else "")
             found.append((at, words, star_icon, None))
+        for book in your_books.finished_on(day):
+            open_it = lambda tag=book["id"]: self.open_your_book(tag)  # noqa: E731
+            found.append(("notes >", f"Read {book['title']}", star_icon, open_it))
         for card in world.cards():
             if card["day"] == day:
                 words = f"Postcard: {PLACES[card['place']]['short']}"
@@ -146,6 +150,10 @@ class DayPages:
             (times.get(("brave", door["dare"])), f"{door['dare']} (brave!)")
             for door in luck.doors()
             if door["day"] == day
+        ]
+        things += [
+            (None, f"finished a book: {book['title']}")
+            for book in your_books.finished_on(day)
         ]
         things += [
             (at, f"sat with me for {how_long(minutes)}" + (f": {task}" if task else ""))

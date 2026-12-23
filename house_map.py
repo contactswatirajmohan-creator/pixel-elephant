@@ -22,6 +22,7 @@ from land import (
 )
 from pixels import draw_elephant, draw_thing
 from shop_things import THINGS, small_picture
+from your_books import on_the_shelf, picture_of
 
 FLOOR = 77  # where the wall stops
 WALL, STRIPE = "#e9d6bd", "#e2cbae"
@@ -33,6 +34,9 @@ HATS_ACROSS = 3
 JEWELS_ACROSS = 3
 SOUVENIRS_ACROSS = 4
 BOOKS_ACROSS = 8
+BOOKS = 2 * BOOKS_ACROSS  # how many of yours there's room for
+
+YOUR_SHELVES = ("books", "yours", None)  # what you click when there's no book there
 
 
 def sky_now():
@@ -149,13 +153,13 @@ class House(Land):
             self.put_out(painter, "souvenirs", "souvenir", number, picture, number)
         for corner, names in house.from_you().items():
             scarves = [name for name in names if "scarf" in THINGS[name]]
-            others = [name for name in names if name not in scarves]
+            books = [name for name in names if house.is_book(name)]
+            others = [name for name in names if name not in scarves + books]
             for number, name in enumerate(others):
                 picture = small_picture(THINGS[name])
-                if corner == "books":
-                    self.put_book(painter, name, number)
-                else:
-                    self.put_out(painter, corner, "from you", name, picture, number)
+                self.put_out(painter, corner, "from you", name, picture, number)
+            for number, name in enumerate(books):
+                self.put_his_book(painter, name, number, len(books))
             for number, name in enumerate(scarves):
                 box = QRect(101 + number * 10, 45, 8, 22)
                 self.boxes.append((box, (corner, "from you", name)))
@@ -163,6 +167,9 @@ class House(Land):
                     draw_scarf(painter, box.x(), THINGS[name]["scarf"])
         if any("scarf" in THINGS[n] for n in coins.read()["wearing"].values()):
             draw_scarf(painter, 90, BUMBLEBEE)
+        self.boxes.append((QRect(49, 17, 32, 39), YOUR_SHELVES))
+        for number, book in enumerate(on_the_shelf()[-BOOKS:]):
+            self.put_your_book(painter, book, number)
 
     def put_out(self, painter, corner, kind, name, picture, number):
         left, top, wide, tall = spot_for(corner, number)
@@ -175,9 +182,8 @@ class House(Land):
         draw_thing(painter, picture, 1)
         painter.restore()
 
-    def put_book(self, painter, name, number):
-        """Only the spine shows. The one that he's reading is on his bed."""
-        left, top, wide, tall = spot_for("books", number)
+    def put_his_book(self, painter, name, number, total):
+        """One that you gave him. He's reading it in bed, or it's under the bed."""
         picture = THINGS[name]["picture"]
         if house.is_reading(name):
             box = QRect(26, 45, 16, 14)
@@ -186,16 +192,27 @@ class House(Land):
             draw_thing(painter, picture[:14], 1)
             painter.restore()
         else:
-            box = QRect(left, top, wide, tall)
-            cover = [row[4:5] for row in picture[1:2]]
-            spine = [row[2:3] for row in picture[1:2]]
+            wide = min(5, 34 // total)
+            box = QRect(7 + number * wide, 73, wide, 6)
             painter.save()
-            painter.translate(left, top + number * 5 % 4)
-            tall -= number * 5 % 4
-            draw_thing(painter, ["o" + cover[0] + cover[0] + "o"] * tall, 1)
-            draw_thing(painter, ["oooo", *["."] * 3, "." + spine[0] * 2 + "."], 1)
+            painter.translate(box.topLeft())
+            cover = picture[1][3] * (wide - 1) + "o"
+            draw_thing(painter, ["o" * wide, *[cover] * 5], 1)
             painter.restore()
-        self.boxes.append((box, ("books", "from you", name)))
+        self.boxes.append((box, ("bed", "from you", name)))
+
+    def put_your_book(self, painter, book, number):
+        """One that you've read. Only the spine shows, and they aren't all as tall."""
+        left, top, wide, tall = spot_for("books", number)
+        shorter = book["number"] * 5 % 4
+        front, spine = picture_of(book)[1][3], picture_of(book)[1][2]
+        painter.save()
+        painter.translate(left, top + shorter)
+        draw_thing(painter, [f"o{front * 2}o"] * (tall - shorter), 1)
+        draw_thing(painter, ["oooo", "....", "....", "....", f".{spine * 2}."], 1)
+        painter.restore()
+        box = QRect(left, top, wide, tall)
+        self.boxes.append((box, ("books", "yours", book["id"])))
 
     def point_at(self, painter):
         """Four yellow corners around the thing you're looking at."""

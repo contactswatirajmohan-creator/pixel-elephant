@@ -47,6 +47,9 @@ KINDS = {
     "card": "A POSTCARD",
     "for real": "FOR REAL",
     "home": "AT HOME",
+    "your book": "YOU READ THIS",
+    "tale": "A STORY FOR A STORY",
+    "book question": "WHAT DID YOU THINK?",
 }
 
 

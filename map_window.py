@@ -30,6 +30,7 @@ import months
 import safe_file
 import story
 import week
+import your_books
 from about import IN_ONE_LINE
 from calendar_pages import CalendarPages
 from day_pages import DayPages
@@ -64,6 +65,7 @@ from shop_things import SHOPS
 from street import Street
 from world_map import World
 from world_pages import WorldPages
+from your_book_pages import BOOK_PAGES, YourBookPages
 
 FILE = diary.FOLDER / "map.json"
 MARGIN = 16
@@ -85,7 +87,12 @@ GROUPS = {
         "world": "World",
         "him": "His life",
     },
-    "Home": {"home": "Inside", "presents": "Gifts", "shops": "Shops"},
+    "Home": {
+        "home": "Inside",
+        "books": "Your books",
+        "presents": "Gifts",
+        "shops": "Shops",
+    },
 }
 OPENS = {"Goals": "goals"}  # the others open on their first page
 TABS = {view: words for pages in GROUPS.values() for view, words in pages.items()}
@@ -112,6 +119,7 @@ INSIDE = {
     "habits": "day",
     "why": "shops",
     "talk": "home",
+    "edit book": "books",
     "ideas": "luck",
     "write": "letters",
     "question": "letters",
@@ -141,6 +149,7 @@ NAMES = {
     "habits": "Change habits",
     "why": "Your note",
     "talk": "A book",
+    "edit book": "Your notes",
     "ideas": "Ideas",
     "write": "Your letter",
     "question": "His question",
@@ -157,6 +166,7 @@ OWN_PAGES = (
     *LETTER_PAGES,
     *SHOP_PAGES,
     "talk",
+    *BOOK_PAGES,
     *LOOK_PAGES,
     "world",
 )
@@ -248,6 +258,7 @@ class MapWindow(
     HousePages,
     PlannerPages,
     ProgressPages,
+    YourBookPages,
     QWidget,
 ):
     closed = Signal()
@@ -273,6 +284,9 @@ class MapWindow(
         self.item = 0  # and what you're looking at
         self.bought = None  # the thing he's asking about
         self.book = None  # and the book you're talking about
+        self.your_book = None  # which of your own books is open
+        self.new_book = None  # one that isn't on the shelf yet
+        self.book_question = 0
         self.present = 0  # which present you are looking at
         self.coins_shown = coins.have()
         self.coin_timer = QTimer(self)
@@ -549,6 +563,10 @@ class MapWindow(
             self.read_why()
         elif self.view == "talk":
             self.show_page(self.book_page(self.book), slowly=False)
+        elif self.view == "books":
+            self.read_your_book(self.your_book)
+        elif self.view == "edit book":
+            self.read_book_question(self.book_question)
         elif self.view == "about":
             self.read_about(self.section)
         elif self.view in LOOK_PAGES:
@@ -587,6 +605,8 @@ class MapWindow(
             self.view = "shops"
         if self.view == "talk" and self.talking_about() is None:
             self.view = "home"
+        if self.view == "edit book" and your_books.find(self.your_book) is None:
+            self.view = "books"
         if self.view == "link day" and goals.find(self.dating) is None:
             self.view = self.after_dating
         asks_about_one = self.view in ("link goal", "link step")
@@ -625,6 +645,8 @@ class MapWindow(
             "presents": self.show_presents,
             "why": self.show_why,
             "talk": self.show_talk,
+            "books": self.show_your_books,
+            "edit book": self.show_edit_book,
             "luck": self.show_luck,
             "ideas": self.show_ideas,
             "letters": self.show_letters,
@@ -743,7 +765,7 @@ class MapWindow(
             return self.place_in_world()
         if self.view in LOOK_PAGES:
             return self.place_in_look()
-        if self.view in LETTER_PAGES:
+        if self.view in LETTER_PAGES or self.view == "books":
             return self.part + 1, len(self.parts)
         if self.view == "break down":
             return 0, 0
@@ -752,7 +774,7 @@ class MapWindow(
 
     def show_place(self, place, total):
         self.count.setText(f"{place} of {total}" if total else "")
-        is_letter = self.view == "letters"  # these buttons turn the pages of one letter
+        is_letter = self.view in ("letters", "books")  # turn the pages of one thing
         self.earlier.setText("< page before" if is_letter else "< earlier")
         self.later.setText("next page >" if is_letter else "later >")
         self.earlier.setEnabled(place > 1)
@@ -776,6 +798,10 @@ class MapWindow(
             self.read_about(self.section + by)
         elif self.view == "write":
             self.read_prompt(self.prompt + by)
+        elif self.view == "books":
+            self.read_your_book(self.your_book, self.part + by)
+        elif self.view == "edit book":
+            self.read_book_question(self.book_question + by)
         elif self.view in LOOK_PAGES:
             self.leaf_look(by)
         elif self.view == "world":
