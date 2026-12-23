@@ -11,18 +11,28 @@ LINES = {
         "I had this spot exactly right. It took all morning.",
         "Fine. But I'm not going to pretend I was asked.",
         "Is this about the folder? I barely leaned on it.",
+        "Put me near the window. Not that window. The other one.",
+        "I've been carried by experts. This isn't that. But it's sincere.",
+        "Wait. Did I leave the kettle on? No. I don't own a kettle. Carry on.",
     ],
     "tapped": [
         "Yes? I'm listening. I have the equipment for it.",
         "You tapped. I felt it. We both know it happened.",
         "If that was a hello, hello. If it was an accident, still hello.",
         "Tap twice and I'll get the list out. I like getting the list out.",
+        "You've got good timing. I was about to be lonely, for a second.",
+        "I felt that in my hat. I'm not wearing a hat. That's how much I felt it.",
+        "Is this a social call? I'm asking because I'd like to have tidied.",
+        "Present.",
     ],
     "woken up": [
         "I was resting my eyes. There's a difference, and you know it.",
         "I was in the middle of a dream. There was soup. Now there's no soup.",
         "Who wakes someone and then just looks at them?",
         "That was a power nap. You've released the power.",
+        "I was asleep, and you were typing. One of us was having a better time.",
+        "What year is it? Don't tell me. I'd like to guess from your posture.",
+        "I'd just reached the good part. There was a staircase, and it was reasonable.",
     ],
     "put down": [
         "Here? You had the whole desktop, and you chose here?",
@@ -30,12 +40,19 @@ LINES = {
         "Who was here before me? It feels recently occupied.",
         "Good light. I'll give you that. The light is good.",
         "So this is where I live now. Nobody consulted the elephant.",
+        "I can see everything from here. I'd like to unsee two of the file names.",
+        "It's a quieter neighbourhood. Fewer icons. I could get used to this.",
+        "You've put me next to the bin. I'm sure it doesn't mean anything.",
     ],
     "walking": [
         "There's a folder in my walking lane. I'm not going to say whose.",
         "This isn't pacing. Pacing is nervous. This is a constitutional.",
         "I walk away from an argument, and then I think of the perfect reply. Every time.",
         "I'm not going anywhere. I just like to look like I might.",
+        "I went over there and came back. There's nothing over there. I've checked it for you.",
+        "Four thousand steps. I have four legs, so I think it's fair to call it one thousand.",
+        "If you walk with purpose, nobody asks. I've been walking with purpose for an hour.",
+        "I forgot what I came over here for. Don't tell anyone. Elephants have a brand.",
     ],
     "sitting": [
         "I nodded at a cloud this morning. Nothing. It just drifted off. So that's how it is.",
@@ -44,6 +61,12 @@ LINES = {
         "I lent someone a pen in 2016. I think about that pen.",
         "Have you had any water? I'm asking for a friend. The friend is your head.",
         "I like sitting with you. Don't make it a whole thing.",
+        "Shoulders. They're up by your ears again. Ears are my department.",
+        "Someone said 'we should do lunch', and I put it in my diary. We have not done lunch.",
+        "I held the lift for a person who was still quite far away. It got long for both of us.",
+        "Look out of the window for a second. I'll keep an eye on things here.",
+        "I've got a new spot on the step. An ant's already in it. We're working something out.",
+        "If today's a bit much, do a bit less of it. Nobody audits this.",
     ],
     "thinking": [
         "People say 'let's catch up soon'. Name one person who has ever been caught up.",
@@ -51,6 +74,13 @@ LINES = {
         "Someone waved, and I waved back. They were waving at someone else. I've moved on. It was 2019.",
         "You can start badly, you know. Nobody checks the first five minutes.",
         "'I'm five minutes away.' Nobody has ever been five minutes away. It's a feeling, not a distance.",
+        "Why do we say 'sleep on it'? I slept on it. It's still there. Now it's flat.",
+        "A man told me 'long story short', and then he told me the long story.",
+        "Everyone's got a drawer. You know the one. I'd like to talk about the drawer.",
+        "'No offence.' That's how you know to sit down.",
+        "I wrote 'best wishes' on a card. Best? I haven't compared them. I panicked.",
+        "The hard part's usually the first line. After that, you're just someone who's doing it.",
+        "You hold a door, and they don't say thank you. So now I live there. In that moment.",
     ],
 }
 
@@ -86,11 +116,13 @@ LIST_OPENS = {
         "Here we are. Nothing ticked. A clean sheet. I love a clean sheet.",
         "The list. No pressure. The list doesn't know what time it is.",
         "Pick an easy one first. That's not cheating. That's strategy.",
+        "Start anywhere. The top is just where the list happens to begin.",
     ],
     "some": [
         "Back again. Good. The list was asking about you.",
         "Look at that. Some of these are done. By you. In real life.",
         "Go on, then. What did you do? Leave nothing out.",
+        "You came back to the list on purpose. The list is trying to be cool about it.",
     ],
     "all": [
         "It's all done. You've only come back to look at it. I do that too.",
@@ -108,26 +140,34 @@ TICKED = {
         "Water. Look at you. Practically a houseplant.",
         "Good. I drink forty gallons a day and nobody claps. But good.",
         "Hydrated. You can already see it in the typing.",
+        "A glass of water. The original life hack. Fish won't shut up about it.",
     ],
     "exercise": [
         "You exercised? On purpose? With nobody chasing you?",
         "Good. I did a lap of the desktop in solidarity. A short lap.",
         "Look at you, using the legs. That's what they're for.",
+        "You moved, and nothing was on fire. That's discipline.",
     ],
     "meal": [
         "A proper meal. Did you sit down for it? Don't tell me. Let me have this.",
         "Something green was involved. I can tell. I'm very moved.",
+        "You fed yourself properly. Somewhere, somebody's grandmother just sat up straight.",
         "Good. A handful of crackers over the sink is not a meal. This was a meal.",
     ],
     "kind": [
         "Someone's day got better, and they'll never know I was in on it.",
         "Kindness. No witnesses, no paperwork. That's the real kind.",
+        "They'll be thinking about that at bedtime. People do. They just never report back.",
         "That was nice of you. I'm not going to make a speech. I had one ready.",
     ],
     "anything": [
         "Done. You said you would, and then you did. Do you know how rare that is?",
         "Ticked. I heard the pen. There's no pen. I heard it.",
         "Good. I'd have put it off until Thursday.",
+        "There it goes. One less thing following you around the house.",
+        "You made that look easy. I know it wasn't. I was watching your face.",
+        "Tick. That's my favourite sound that isn't soup.",
+        "And nobody made you. I'd have noticed. I notice everything.",
         "That's one more than none. I've done the maths twice.",
         "Lovely. I'm nodding. You can't see it, but it's a big nod.",
     ],
@@ -143,6 +183,7 @@ ALL_DONE = [
     "That's all of them. ALL of them. I'd throw my hat in the air. Get me a hat.",
     "The whole list! I'm telling everyone. I don't know anyone. I'm telling the folder.",
     "Everything. Done. I did a little hop. If anyone asks, it was a big hop.",
+    "All of it. I looked for one that you'd missed. I looked quite hard. Nothing.",
 ]
 
 # What it says about your last seven days, by how many of them have a tick.
@@ -341,6 +382,7 @@ SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
+ON_THE_MOVE = "Can't stop, I'm walking. Ask me again when I've stood still for a bit."
 NEW_LUCK = "Two new pages: Luck, and Him. I'm Him. Start wherever you like."
 SEE_DOOR = "See what's behind it >"
 SEE_HIM = "Something happened to me >"
@@ -395,6 +437,7 @@ STEP_DONE = [
     "A step! On the actual road! Come and see where we are.",
     "You did the thing. Not a thing. The thing.",
     "Done. Somewhere, some fog has just had very bad news.",
+    "That's one stone behind us. Turn round and look at it. No, really. Look.",
 ]
 
 # Every few remarks, it says something about you instead.

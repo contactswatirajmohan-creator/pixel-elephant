@@ -9,7 +9,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
-    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -31,6 +30,7 @@ from lines import HOW_LUCK_WORKS, LUCK_ENDING, MAP, NO_DOORS_BEFORE
 from mac_desktop import app_in_use, give_back_focus, invite_typing, show_quietly
 from meeting import STYLE
 from pixels import INK, LINK, draw_door, draw_paper, draw_thing, wrap_for
+from scrolling import scroll
 from souvenirs import SOUVENIRS
 from things_art import STAR
 
@@ -47,20 +47,12 @@ TODAY = 62  # how wide the "today" button on a step is
 REMOVE = 22
 TYPING = 18  # milliseconds between letters when a new page appears
 
-# The list you pick your week from can be long, so it scrolls
-SCROLL = """
-QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
-QScrollBar:vertical { background: #f6ecd0; width: 8px; }
-QScrollBar::handle:vertical { background: #a06a00; min-height: 24px; }
-QScrollBar::add-line, QScrollBar::sub-line { height: 0; }
-"""
-
 SLOTS = 4  # souvenirs on each plank of the shelf
 PLANK = 112  # how tall each part of the shelf is
 WOOD = QColor("#c99b6b")
 
+CHAPTERS = {1: "CHAPTER ONE", 2: "CHAPTER TWO"}
 KINDS = {
-    "scene": "CHAPTER ONE",
     "clue": "A CLUE",
     "letter": "A LETTER",
     "souvenir": "A SOUVENIR",
@@ -352,7 +344,10 @@ class Page(QWidget):
             return
         painter.setFont(STORY_FONT)
         painter.setPen(LINK)
-        painter.drawText(14, 20, KINDS[self.page["kind"]])
+        kind = self.page["kind"]
+        is_scene = kind == "scene"
+        label = CHAPTERS[self.page["chapter"]] if is_scene else KINDS[kind]
+        painter.drawText(14, 20, label)
         painter.setFont(FONT)
         painter.setPen(INK)
         painter.drawText(14, 38, self.page["title"])
@@ -404,7 +399,7 @@ class MapWindow(QWidget):
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.setStyleSheet(STYLE + SCROLL)
+        self.setStyleSheet(STYLE)
 
         self.month = QLabel()
         self.words = QLabel()
@@ -608,6 +603,8 @@ class MapWindow(QWidget):
         self.look_at("goals", is_back=True)
 
     def look_at(self, view, is_back=False):
+        if view == "week" and not week.plan():
+            view = "planning"  # there's nothing to show until you've picked some
         if view != self.view and not is_back:
             self.trail.append((self.view, self.chosen))
         had_own_page = self.view in OWN_PAGES
@@ -803,22 +800,8 @@ class MapWindow(QWidget):
 
     def add_scroll(self, rows, height):
         """A list that can be longer than the space it has."""
-        inside = QWidget()
-        column = QVBoxLayout(inside)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.setSpacing(0)
-        for row in rows:
-            column.addWidget(row)
-        column.addStretch()
-        area = QScrollArea()
-        area.setWidget(inside)
-        area.setWidgetResizable(True)
-        area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        area.setFixedSize(LEFT, height)
+        area = scroll(rows, LEFT, height, lambda: self.scrolled, self.remember_scroll)
         self.rows.addWidget(area)
-        bar = area.verticalScrollBar()
-        bar.rangeChanged.connect(lambda: bar.setValue(self.scrolled))
-        bar.valueChanged.connect(self.remember_scroll)
 
     def remember_scroll(self, value):
         self.scrolled = value

@@ -50,6 +50,7 @@ from lines import (
     NEW_BUTTONS,
     NEW_LUCK,
     NEW_MAP,
+    ON_THE_MOVE,
     NEW_WEEK,
     NEWS_IS_HERE,
     PICK_TODAY,
@@ -438,7 +439,8 @@ class Elephant(QWidget):
     def open_list(self):
         """Get today's list out, and sit beside it."""
         if self.trip:
-            return  # he's on his way out, or back
+            self.say(ON_THE_MOVE)  # he's on his way out, or back
+            return
         self.bubble.hide()
         self.list_day = habits.today()
         all_habits = self.answers.get("habits") or []

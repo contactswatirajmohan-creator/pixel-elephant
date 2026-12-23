@@ -11,9 +11,12 @@ from dares import COLOURS
 from mac_desktop import bring_to_front, invite_typing
 from meeting import STYLE
 from pixels import INK, LINK, PIXEL, draw_door, draw_paper, wrap_for
+from scrolling import scroll
 
 WIDTH = 270
 MARGIN = 14
+SHORTEST = 100  # a list that scrolls is never shorter than this
+BAR = 10  # how much room the scroll bar needs
 GAP = 8  # between the list and the elephant
 STAYS_OPEN = 60_000  # closes itself after a minute without you (1000 is one second)
 
@@ -236,6 +239,7 @@ class HabitList(QWidget):
 
     def __init__(self):
         super().__init__()
+        self.scrolled = 0  # how far down a long list you are
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
@@ -341,18 +345,43 @@ class HabitList(QWidget):
     def finish(self):
         """Add the last line, and make the window fit what is in it."""
         self.add_link("Close", self.close)
-        height = 2 * MARGIN - 4
-        for place in range(self.rows.count()):
-            row = self.rows.itemAt(place).widget()
+        rows = [self.rows.itemAt(place).widget() for place in range(self.rows.count())]
+        height = 2 * MARGIN - 4 + sum(row.height() for row in rows)
+        too_much = height - (self.screen().availableGeometry().height() - 2 * GAP)
+        if too_much > 0:
+            height -= self.squeeze(rows, too_much)
+        for row in rows:
             row.show()
-            height += row.height()
         self.setFixedSize(WIDTH, height)
         self.update()
         self.timer.start(STAYS_OPEN)
 
+    def squeeze(self, rows, too_much):
+        """The list won't fit on the screen, so make what you tick scroll."""
+        ticks = [row for row in rows if getattr(row, "ticked", None) is not None]
+        if not ticks:
+            return 0
+        first, last = rows.index(ticks[0]), rows.index(ticks[-1])
+        middle = rows[first : last + 1]
+        full = sum(row.height() for row in middle)
+        height = max(full - too_much, SHORTEST)
+        width = WIDTH - 2 * MARGIN + BAR
+        for row in middle:
+            self.rows.removeWidget(row)  # or it would belong to two lists at once
+        area = scroll(
+            middle, width, height, lambda: self.scrolled, self.remember_scroll
+        )
+        self.rows.insertWidget(first, area)
+        area.show()
+        return full - height
+
+    def remember_scroll(self, value):
+        self.scrolled = value
+
     # --- Where it goes ---
 
     def open_beside(self, elephant):
+        self.scrolled = 0
         self.stay_beside(elephant)
         self.show()
         self.stay_beside(elephant)  # appearing can nudge a window

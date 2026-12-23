@@ -47,6 +47,7 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `about_you.py`: keeps your answers
 - `habits.py`: the rules for ticking off habits
 - `habit_list.py`: how the habit list looks
+- `scrolling.py`: a box for lists that are longer than the space they have
 - `goals.py`: the rules for goals and steps
 - `week.py`: the rules for planning your week
 - `map_window.py`: the map window

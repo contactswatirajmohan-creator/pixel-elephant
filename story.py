@@ -66,20 +66,30 @@ def pay(tag, kind):
 
 
 def find_next(notes, kind):
-    """Add the next page of this kind. False if there are none left yet."""
-    for name, page in PAGES.items():
-        if page["kind"] == kind and name not in notes["found"]:
-            notes["found"].append(name)
-            return True
+    """Add the next page of this kind. False if there are none left yet.
+
+    A chapter opens with its first scene. If you run out of clues or letters
+    before that, you get a scene instead, so nothing you do is wasted.
+    """
+    open_chapters = {PAGES[name]["chapter"] for name in notes["found"]} | {1}
+    for wanted in (kind, "scene"):
+        for name, page in PAGES.items():
+            is_open = wanted == "scene" or page["chapter"] in open_chapters
+            if page["kind"] == wanted and is_open and name not in notes["found"]:
+                notes["found"].append(name)
+                return True
     return False
 
 
-def book(kind, pages):
-    """Give every page a name, such as "scene 1"."""
-    return {
-        f"{kind} {number}": {"kind": kind, "title": title, "text": text}
-        for number, (title, text) in enumerate(pages, start=1)
-    }
+def book(kind, *chapters):
+    """Give every page a name, such as "scene 1", and its chapter's number."""
+    pages = {}
+    for chapter, texts in enumerate(chapters, start=1):
+        for title, text in texts:
+            name = f"{kind} {len(pages) + 1}"
+            page = {"kind": kind, "chapter": chapter, "title": title, "text": text}
+            pages[name] = page
+    return pages
 
 
 # --- The pages ---
@@ -304,4 +314,232 @@ LETTERS = [
     ),
 ]
 
-PAGES = {**book("scene", SCENES), **book("clue", CLUES), **book("letter", LETTERS)}
+# --- Chapter two ---
+
+MORE_SCENES = [
+    (
+        "A short list",
+        "I've made a list of everybody who might want to hide a day from me. It's a "
+        "short list. I'm on it.\n\n\"Why would you hide a person you liked?\" said "
+        "Madame Ink. She'd put her hat back on. We've agreed not to discuss the "
+        "hat.\n\n\"So that nobody could take her,\" I said.\n\nI said it straight "
+        "away. It didn't feel like an idea. It felt like something I'd been told "
+        "once, in a hurry, by me.",
+    ),
+    (
+        "The Library of Unfinished Things",
+        "If you stop halfway, it ends up here. Novels. Scarves. One very long "
+        "argument about a fence.\n\nThe books move about at night, and they sulk if "
+        "you skip a page. The librarian is a heron. We know each other socially. We "
+        "both pretended that we didn't.\n\n\"I'm looking for something I started,\" "
+        "I said.\n\n\"Everyone is,\" said the heron, and gave me a very small lamp.",
+    ),
+    (
+        "Mid-sentence",
+        "It was on the bottom shelf, sulking. A thin grey book with my handwriting "
+        "on the front: IN CASE I GO LOOKING.\n\nOnly one page had been filled "
+        "in.\n\n\"Dear me,\" it said. \"Don't. I know that you want to. You'll be "
+        "very clever about it, and you'll bring friends. But he can't find her by "
+        "himself. He can only find her if you\"\n\nAnd that was all. I turned it "
+        "over. I shook it. I've never been so annoyed with an author.",
+    ),
+    (
+        "Platform seven, again",
+        "There is a platform seven. It's at the bottom of the sea.\n\nTrains still "
+        "come in, very slowly, with their lamps lit. The doors open. Nobody gets "
+        "off. The doors close, and somebody announces a delay.\n\nMadame Ink grew "
+        "up around here. A lobster in a ticket collector's cap looked at her and "
+        "said, \"Oh, so you've come back, then,\" and she paid for all of us and "
+        "wouldn't say a word.\n\nEverybody has a station like that.",
+    ),
+    (
+        "Lost property",
+        "Behind the ticket office there's a room full of days that nobody asked "
+        "for.\n\nThey're on shelves, with labels. A SUNDAY, HARDLY USED. AN "
+        "EVENING, SCROLLED. I found a whole February. Each one hummed a little when "
+        "I walked past, like a fridge that hopes you'll open it.\n\nThere was a "
+        "space on the last shelf. The label said: TUESDAY. NOT YET RECEIVED.\n\nI "
+        "read it three times. He doesn't have her. He has never had her. He's still "
+        "waiting.",
+    ),
+    (
+        "The Night Market of Elsewhere",
+        "It's open whenever you should be asleep. A jellyfish sold me a lantern "
+        "that was also her cousin. A wizard was selling left shoes. He said that "
+        "the right ones were a different department.\n\nAnd at the end of the row "
+        "was a plain, tidy stall. SPARE HOURS, it said. GENTLY TAKEN.\n\nZib asked "
+        "what an afternoon costs.\n\n\"Nothing,\" said the pleasant man. \"You only "
+        "have to not be using it.\"\n\nHe was nice about it. That's what I'd like "
+        "people to understand. He was so nice.",
+    ),
+    (
+        "My five minutes",
+        "They were on his stall, in a jar. FIVE MINUTES, ELEPHANT, ONE BENCH.\n\nI "
+        "bought them back. It cost me a pen that I'd been hoping someone would "
+        "return.\n\nWhen I took the lid off, I was on the bench again, and it was "
+        "snowing, and he was asking me something. \"Where did you put her?\" he "
+        "said.\n\n\"I don't remember,\" I said.\n\nAnd he smiled, and patted my "
+        "knee, and said, \"No. But you're going to.\"",
+    ),
+    (
+        "Ignat confesses",
+        "We climbed all nine flights. Ignat was at his desk, confessing to a pot "
+        "plant.\n\n\"I stamped it,\" he said, when he saw us. \"The form. The "
+        "violet one.\"\n\nHe'd told me on the first night. He'd told me on the "
+        "stairs. He's told everybody, for weeks, between the harvest and the broken "
+        "window, and not one of us wrote it down.\n\nThe form said: REQUEST TO "
+        "MISLAY ONE DAY. Applicant: an elephant. Remarks: very polite, crying a bit.",
+    ),
+    (
+        "The bill",
+        "It came by post, a day late. From B. Thrice, Wizard.\n\nOne lock, large. "
+        "One key that nobody would notice. One forgetting, elephant size. \"That "
+        "last one's extra,\" he'd written. \"There is so much of you to get "
+        "round.\"\n\nPAID IN FULL, it said. In my handwriting.\n\nHe wouldn't look "
+        "at me. \"You asked me not to tell you,\" he said. \"I've had to be rude to "
+        "you for weeks. I'm not even good at it.\"",
+    ),
+    (
+        "Page thirty-one",
+        "Zib put the forty pages on my lap and went to stand by the window.\n\nI "
+        "won't tell you all of it. Page thirty-one is the end of the day. The rain, "
+        "the square, the scarf. She says, \"Will you remember me?\" I say, \"Not if "
+        "this works.\"\n\nAnd she says, \"Well. No worries if not.\"\n\n\"I have "
+        "studied small talk on six planets,\" said Zib, to the window. \"That is "
+        "the saddest sentence I ever wrote down. I say it to everybody. I thought "
+        "someone should.\"",
+    ),
+    (
+        "The eighth arm",
+        "I asked Madame Ink about the arm. The one that's always wrong, and always "
+        "points at me.\n\n\"It is not pointing at you,\" she said slowly. She'd "
+        "gone a colour I hadn't seen before. \"I think that I owe it an "
+        "apology.\"\n\nI turned round.\n\nThe library, behind the lamp. The "
+        "station, on the bench. The stairs, two floors down. He'd held a door for "
+        "me once. I said thank you.\n\nHe can only find her if I show him the way. "
+        "And I have been so thorough.",
+    ),
+    (
+        "The door",
+        "He was at the Hotel Pell before us, holding the forty-first key.\n\n\"I'd "
+        "never have managed it alone,\" said the pleasant man, and he opened the "
+        "door.\n\nRain blew out all over the carpet. Mrs Pell went to fetch towels. "
+        "And the room was empty.\n\nThe window was open. From the sill a wire went "
+        "up, over the sea, over the clouds, to the Moon, where somebody had left a "
+        "light on.\n\nHe'd stopped smiling. I looked at his face, and for once I "
+        "could have described it. He was worried.\n\nEND OF CHAPTER TWO",
+    ),
+]
+
+MORE_CLUES = [
+    (
+        "A library card",
+        "It fell out of my hat. It's in my name, and it's been stamped eleven "
+        "times. I've never been to a library. I'd have told you. I'd have told "
+        "everyone.",
+    ),
+    (
+        "Rumour: the heron knows",
+        "The librarian is a heron. The heron in my pottery class is a heron. They "
+        "say that they've never met. They said it at the same time.",
+    ),
+    (
+        "A wet footprint",
+        "One footprint on the ninth floor, round, about my size. It's going the "
+        "other way. I put my foot in it. It fits. I don't care for that at all.",
+    ),
+    (
+        "The delay",
+        "\"We are sorry for the delay to the Tuesday service.\" That's what the "
+        "voice at the station says. I've listened to it forty times. It does sound "
+        "sorry.",
+    ),
+    (
+        "Rumour: the Moon, continued",
+        "The light on the far side goes off at eleven and comes on again at six. So "
+        "whoever it is, they're sensible. That rules out most of the people I know.",
+    ),
+    (
+        "A price list",
+        "ONE HOUR, WAITING FOR A REPLY. ONE MORNING, MEANING TO START. The dearest "
+        "thing on the list is A DAY SOMEBODY LOVED. It says: PRICE ON REQUEST. It's "
+        "been underlined.",
+    ),
+    (
+        "Rumour: he was a clerk",
+        "Somebody at the Bureau remembers a very pleasant colleague. He had the "
+        "desk by the window. He asked for five minutes off. That was a long time "
+        "ago, and he never came back for his mug.",
+    ),
+    (
+        "The mug",
+        "I found the mug. It says WORLD'S. That's all. The rest has worn off. I "
+        "felt sorry for him for about a second, and I've decided not to look into "
+        "it.",
+    ),
+    (
+        "The other side of the scarf",
+        "There's a label inside my scarf, sewn in with violet thread. HAND WASH "
+        "ONLY. And under that, much smaller: AND LOOK UP.",
+    ),
+    (
+        "Rumour: there are more",
+        "Captain Zuri's sack is getting heavier. If every letter is for somebody "
+        "inside a lost day, then it isn't one day. It's a whole town of them. She "
+        "has started running at night.",
+    ),
+    (
+        "The Thursday Lobby replies",
+        "A letter from Thursday's solicitors. The coat was a birthday present. "
+        "They've enclosed the receipt. I've written back to say sorry, and that "
+        "it's a very good coat.",
+    ),
+    (
+        "A knot",
+        "There's a hook on the sill of Mrs Pell's back window, and a knot on the "
+        "hook. It's a wire walker's knot. You tie it from the inside, when you're "
+        "leaving.",
+    ),
+]
+
+MORE_LETTERS = [
+    (
+        "The soup place",
+        "Dear you,\n\nI found the place where you had the soup. The bowl is still "
+        "warm. Everything here is still about to happen.\n\nI've sat in your chair. "
+        "It's a bit dramatic, having a chair. But there's nobody to see, and you "
+        "were right about the soup.\n\nYou didn't say why I had to stay. You only "
+        "said that you were sorry, a lot, and very fast.\n\nYours, as of last "
+        "Tuesday,\nOdette",
+    ),
+    (
+        "Things I can do",
+        "Dear you,\n\nI've made a list of things I can do from here. Wait. Worry. "
+        "Learn to whistle.\n\nI've done the first two. I was good at them. I'd like "
+        "it known that I was excellent.\n\nToday I'm on the third. It's going "
+        "badly, and I haven't been so happy in a week, or whatever this "
+        "is.\n\nYours, as of last Tuesday,\nOdette",
+    ),
+    (
+        "About the plan",
+        "Dear you,\n\nI've thought about your plan. You hid me so that nobody could "
+        "take me. It was kind. It was also, if you don't mind, a cupboard.\n\nNext "
+        "time, ask me. I might have had a better one. I walk on wires for a living. "
+        "I'm not a teapot.\n\nI'm not cross. I'm a little cross.\n\nYours, as of "
+        "last Tuesday,\nOdette",
+    ),
+    (
+        "One step long",
+        "Dear you,\n\nThe rain has a top. Did you know? I've been up to look. Above "
+        "it, it's just night, and very quiet, and there's something shining to tie "
+        "a wire to.\n\nIf you get this, don't use the door. He'll be behind you. "
+        "He's always behind somebody.\n\nI'm not waiting any more. I'm walking. "
+        "It's different. You'll like it.\n\nLook up.\n\nYours, for now,\nOdette",
+    ),
+]
+
+PAGES = {
+    **book("scene", SCENES, MORE_SCENES),
+    **book("clue", CLUES, MORE_CLUES),
+    **book("letter", LETTERS, MORE_LETTERS),
+}
