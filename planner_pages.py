@@ -135,7 +135,7 @@ class PlannerPages:
         ]
         if day != today:
             buttons.append(("Today", self.open_today))
-        if self.has_page_waiting():
+        elif self.has_page_waiting():
             buttons.append(("Read my page", lambda: self.look_at("progress")))
         self.add_buttons(*buttons)
 
