@@ -63,9 +63,9 @@ class Page(QWidget):
         self.timer.stop()
         self.update()
 
-    def words_box(self):
+    def words_box(self, page=None):
         """Where the words go. A picture sits to the right of them."""
-        page = self.page or {}
+        page = page or self.page or {}
         has_picture = "picture" in page or "wearing" in page
         room = PICTURE + 12 if has_picture else 0
         return self.rect().adjusted(14, 48, -14 - room, -6)

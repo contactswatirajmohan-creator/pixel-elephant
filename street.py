@@ -22,6 +22,7 @@ from land import (
     blocks,
 )
 from pixels import draw_thing
+from shop_art import WRAPPED
 from shop_things import SHOPS, THINGS
 
 HOME = 66  # how much of the street is his house
@@ -122,7 +123,12 @@ class Street(Land):
             painter.restore()
 
     def draw_snow(self, painter):
-        """No snow here. But if you fed him today, it's beside him."""
+        """No snow here. But there may be a present, or something you fed him."""
+        if self.has_gift:
+            painter.save()
+            painter.translate(1, GROUND - 8)
+            draw_thing(painter, WRAPPED, 1)
+            painter.restore()
         if self.treat and not self.is_walking():
             painter.save()
             painter.translate(self.he_is_at + 29, GROUND - 10)

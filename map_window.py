@@ -1017,6 +1017,7 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, ShopPages, QWidget):
             return f"{self.view} {self.chosen_big}"
         chosen["month"] = self.month_open
         chosen["waiting goal"] = self.waiting_open
+        chosen["why"] = self.bought
         return f"{self.view} {chosen.get(self.view, '')}".strip()
 
     def write_draft(self, name, text):

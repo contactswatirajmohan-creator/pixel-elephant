@@ -43,14 +43,20 @@ def read():
         "things": [
             thing
             for thing in safe_file.list_in(notes, "things")
-            if isinstance(thing, dict) and thing.get("thing") in THINGS
+            if isinstance(thing, dict)
+            and isinstance(thing.get("day"), str)
+            and str(thing.get("thing")) in THINGS
         ],
         "wearing": {
             part: name
             for part, name in (wearing if isinstance(wearing, dict) else {}).items()
             if isinstance(name, str) and part in THINGS.get(name, {})
         },
-        "gifts": [g for g in safe_file.list_in(notes, "gifts") if isinstance(g, dict)],
+        "gifts": [
+            gift
+            for gift in safe_file.list_in(notes, "gifts")
+            if isinstance(gift, dict) and isinstance(gift.get("opened", ""), str)
+        ],
     }
 
 

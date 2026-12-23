@@ -125,7 +125,7 @@ class LetterPages:
 
     def parts_of(self, who, item):
         """Cut a letter into pages. The news always starts on a fresh one."""
-        box = self.page.words_box()
+        box = self.page.words_box({"kind": "his letter"})  # a letter has no picture
         letters_size = QFontMetrics(STORY_FONT, self.page)
         if who == "yours":
             return cut_into_pages(letters.as_text(item), letters_size, box)
