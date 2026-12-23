@@ -1,13 +1,38 @@
+import AppKit
 import objc
 import Quartz
 
+FRONT = AppKit.NSFloatingWindowLevel
+DESKTOP = Quartz.CGWindowLevelForKey(Quartz.kCGDesktopIconWindowLevelKey) + 1
+
+EVERY_DESKTOP = AppKit.NSWindowCollectionBehaviorCanJoinAllSpaces
+OVER_FULL_SCREEN = AppKit.NSWindowCollectionBehaviorFullScreenAuxiliary
+
+
+def mac_window(widget):
+    """Find the macOS window behind one of our widgets."""
+    return objc.objc_object(c_void_p=int(widget.winId())).window()
+
 
 def send_to_desktop(widget):
-    view = objc.objc_object(c_void_p=int(widget.winId()))
-    window = view.window()
+    """Just above the desktop icons, and behind every normal window."""
+    window = mac_window(widget)
+    window.setCollectionBehavior_(EVERY_DESKTOP)
+    window.setLevel_(DESKTOP)
 
-    icons = Quartz.CGWindowLevelForKey(Quartz.kCGDesktopIconWindowLevelKey)
-    window.setLevel_(icons + 1)
+
+def bring_to_front(widget):
+    """In front of everything, without interrupting your typing."""
+    window = mac_window(widget)
+    window.setCollectionBehavior_(EVERY_DESKTOP | OVER_FULL_SCREEN)
+    window.setLevel_(FRONT)
+    window.orderFrontRegardless()
+
+
+def hide_dock_icon():
+    """The Dock only needs one elephant: the 'Find my elephant' icon."""
+    app = AppKit.NSApplication.sharedApplication()
+    app.setActivationPolicy_(AppKit.NSApplicationActivationPolicyAccessory)
 
 
 def someone_is_here():

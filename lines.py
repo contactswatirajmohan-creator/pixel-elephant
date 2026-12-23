@@ -77,6 +77,15 @@ AWAY = {
     ],
 }
 
+# When you click "Find my elephant"
+FOUND = [
+    "You called? I was right here. I've been right here the whole time.",
+    "There's a window on my head. I didn't want to bring it up.",
+    "You lost an elephant. On a desktop. I want you to sit with that.",
+    "Yes, hello. Ten seconds. I've left something on the stove.",
+    "I wasn't hiding. If I were hiding, you'd know. Well. You wouldn't.",
+]
+
 # One of these arrives every couple of hours.
 # "look up" is the trail to follow if it catches your interest.
 FACTS = [

@@ -4,7 +4,7 @@ from PySide6.QtCore import QRect, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
-from mac_desktop import send_to_desktop
+from mac_desktop import bring_to_front, send_to_desktop
 
 PIXEL = 2  # the same chunky pixels as the elephant
 PADDING = 12
@@ -55,7 +55,10 @@ class Bubble(QWidget):
 
         self.stay_near(elephant)
         self.show()
-        send_to_desktop(self)
+        if elephant.in_front:
+            bring_to_front(self)
+        else:
+            send_to_desktop(self)
         self.update()
 
         # Longer lines stay up longer, so there is time to read them

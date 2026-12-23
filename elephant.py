@@ -1,4 +1,5 @@
 import random
+import sys
 from datetime import timedelta
 
 from PySide6.QtCore import QLockFile, QPoint, Qt, QTimer
@@ -6,12 +7,18 @@ from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 import diary
+import doorbell
 import login
 from bubble import Bubble
 from deck import Deck
 from elephant_art import COLOURS, FRAMES
-from lines import AWAY, BOOKS, FACTS, FIRST_MEETING, LINES
-from mac_desktop import send_to_desktop, someone_is_here
+from lines import AWAY, BOOKS, FACTS, FIRST_MEETING, FOUND, LINES
+from mac_desktop import (
+    bring_to_front,
+    hide_dock_icon,
+    send_to_desktop,
+    someone_is_here,
+)
 
 GRID = 32  # the drawing is 32 pixels wide and tall
 SCALE = 2  # each pixel is drawn 2 times bigger
@@ -74,6 +81,9 @@ BOOK_EVERY = 4  # every fourth fact is a book
 # Remembering
 AWAY_AFTER = 10  # a gap longer than this many minutes means you were away
 
+# When you click "Find my elephant"
+VISIT = 10_000  # how long it stays in front of your windows (1000 is one second)
+
 RIGHT = 1
 LEFT = -1
 
@@ -90,6 +100,7 @@ class Elephant(QWidget):
         self.steps_left = 0
         self.home_x = None  # the middle of its patch
         self.grab_point = None
+        self.in_front = False
         self.setFixedSize(GRID * SCALE, GRID * SCALE)
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -102,6 +113,7 @@ class Elephant(QWidget):
         # A joke book with one shuffled pile for each kind of moment
         self.lines = {moment: Deck(lines) for moment, lines in LINES.items()}
         self.away_lines = {length: Deck(lines) for length, lines in AWAY.items()}
+        self.found_lines = Deck(FOUND)
         self.last_words = None
         self.bubble = Bubble()
 
@@ -113,6 +125,10 @@ class Elephant(QWidget):
         self.fact_timer = QTimer(self)
         self.fact_timer.setSingleShot(True)
         self.fact_timer.timeout.connect(self.share_fact)
+
+        self.visit_timer = QTimer(self)
+        self.visit_timer.setSingleShot(True)
+        self.visit_timer.timeout.connect(self.go_back)
 
         self.remember()
         self.diary_timer = QTimer(self)
@@ -163,13 +179,16 @@ class Elephant(QWidget):
             self.welcome_back(away)
 
     def greet(self):
-        """Say hello after opening."""
+        """Say hello, if there is a reason to. Returns True if it spoke."""
         away = diary.minutes_since(self.last_entry)
         self.write_diary()
         if away is None:
             self.say(FIRST_MEETING)
         elif away >= 2:
             self.welcome_back(away)
+        else:
+            return False
+        return True
 
     def welcome_back(self, minutes):
         if minutes < 60:
@@ -184,6 +203,32 @@ class Elephant(QWidget):
         line = self.away_lines[length].draw()
         self.change_mood("standing")
         self.say(line.format(time=time, Time=time[0].upper() + time[1:]))
+
+    # --- Being found ---
+
+    def come_here(self):
+        """Hop in front of your windows for a moment."""
+        if self.grab_point is not None:
+            return  # you're holding it, so you have found it
+        if not on_a_screen([self.x(), self.y()]):
+            middle = QApplication.primaryScreen().availableGeometry().center()
+            self.move(middle - self.rect().center())
+            self.home_x = self.x()
+
+        self.in_front = True
+        bring_to_front(self)
+        self.change_mood("standing")
+        if not self.greet():
+            self.say(self.found_lines.draw())
+        self.visit_timer.start(VISIT)
+
+    def go_back(self):
+        """Return behind the windows, once it has finished talking."""
+        if self.grab_point is not None or self.bubble.isVisible():
+            self.visit_timer.start(1000)
+            return
+        self.in_front = False
+        send_to_desktop(self)
 
     # --- What it does next ---
 
@@ -349,15 +394,21 @@ def on_a_screen(spot):
 
 
 def main():
-    app = QApplication([])
+    asked_for = "find" in sys.argv  # the Dock icon starts it with this word
 
     # Only one elephant at a time
     diary.FOLDER.mkdir(exist_ok=True)
     lock = QLockFile(str(diary.FOLDER / "elephant.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock(100):
-        print("The elephant is already on your desktop.")
+        if asked_for:
+            doorbell.ring()
+        else:
+            print("The elephant is already on your desktop.")
         return
+
+    app = QApplication([])
+    hide_dock_icon()
 
     elephant = Elephant()
     app.aboutToQuit.connect(elephant.write_diary)
@@ -366,7 +417,12 @@ def main():
     send_to_desktop(elephant)
     if elephant.home_x is not None:
         elephant.move(spot)  # appearing nudges it up a little, so put it back
-    QTimer.singleShot(3000, elephant.greet)
+
+    elephant.bell = doorbell.listen(elephant.come_here)
+    if asked_for:
+        QTimer.singleShot(500, elephant.come_here)
+    else:
+        QTimer.singleShot(3000, elephant.greet)
     app.exec()
 
 

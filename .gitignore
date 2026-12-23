@@ -6,6 +6,9 @@ __pycache__/
 data/
 *save*.json
 
+# Made by make_app.py
+*.app/
+
 # Clutter
 *.log
 .DS_Store

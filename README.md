@@ -11,6 +11,7 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Talks in silent speech bubbles, and shares a fact or a book every two hours
 - Keeps a diary, so it remembers its spot, what it has told you, and how long you were gone
 - Can open by itself when you log in (right click to switch it on or off)
+- Hops in front of your windows when you click "Find my elephant" in the Dock
 
 ## Run it
 
@@ -19,6 +20,8 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python elephant.py
 ```
+
+To make the Dock icon, run `.venv/bin/python make_app.py`, then drag `Find my elephant` into your Dock.
 
 Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipedia.
 
@@ -30,6 +33,8 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `bubble.py`: the speech bubble
 - `diary.py`: what it remembers, and the time away
 - `login.py`: opens it when you log in
+- `make_app.py`: makes the Dock icon
+- `doorbell.py`: how the Dock icon calls an elephant that is already out
 - `deck.py`: shuffles the lines so they don't repeat too soon
 - `square.py`: the first experiment
 - `mac_desktop.py`: keeps it on the desktop, behind other windows
