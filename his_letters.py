@@ -336,6 +336,29 @@ SO_FAR = [
         "And I led him straight to the door. But the room was empty. The window was "
         "open, and a wire went up from the sill, all the way to the Moon.",
     ),
+    (
+        28,
+        "So I walked up it. The Moon is shy, and makes good tea. It saw the whole of "
+        "Tuesday, and it told me that I'd just missed her.",
+    ),
+    (
+        31,
+        "She'd gone to knock on the dark windows, where the forgotten days are. And "
+        "Ignat told us who the pleasant man is. Mr Lull, from the next desk. Somebody "
+        "was waiting for him, and he took five more minutes.",
+    ),
+    (
+        34,
+        "Then the wire ran out, and I whistled, and somebody whistled back. Odette "
+        "says I was late. I said I was sorry, and then I asked her what she wanted. I "
+        "should have started with that.",
+    ),
+    (
+        36,
+        "There's a whole town of people from forgotten days. On platform seven, a lady "
+        "is still waiting for Mr Lull, with a cake. The train only runs on a day that "
+        "somebody loved. I have one.",
+    ),
 ]
 SO_FAR_START = "It's Sunday, so here's the whole story, in order. Sit down. I am."
 SO_FAR_END = (

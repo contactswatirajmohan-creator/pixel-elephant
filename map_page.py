@@ -12,7 +12,7 @@ STORY_FONT = QFont("Menlo", 11)
 PICTURE = 96  # how much room a picture gets
 TYPING = 18  # milliseconds between letters when a new page appears
 
-CHAPTERS = {1: "CHAPTER ONE", 2: "CHAPTER TWO"}
+CHAPTERS = {1: "CHAPTER ONE", 2: "CHAPTER TWO", 3: "CHAPTER THREE"}
 KINDS = {
     "clue": "A CLUE",
     "letter": "A LETTER",
