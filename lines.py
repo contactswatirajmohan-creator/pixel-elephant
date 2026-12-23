@@ -266,6 +266,20 @@ MAP = {
     "empty shelf": [
         "An empty shelf. I dusted it anyway. I believe in us.",
     ],
+    "luck": [
+        "Your luck. I don't make it. I just hold the doors.",
+        "Every door here is something you did when you could have not.",
+        "Most of it is only showing up, and telling somebody. I've looked into it.",
+    ],
+    "good thing": [
+        "Oh, that's good. Say it again. No, I heard it. I just liked it.",
+        "Written down. Now it can't pretend that it didn't happen.",
+    ],
+    "him": [
+        "You asked about me. I'd assumed that nobody would. Sit down.",
+        "I also have a life. It's mostly pottery.",
+        "I don't like to talk about myself. Here are my notes.",
+    ],
     "planning": [
         "What matters this week? Not everything. Everything isn't a plan.",
         "Pick a few. If you pick seven, I'll respect you, but I'll worry.",
@@ -323,6 +337,48 @@ NEWS = {
 SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
+NEW_LUCK = "Two new pages: Luck, and Him. I'm Him. Start wherever you like."
+SEE_DOOR = "See what's behind it >"
+SEE_HIM = "Something happened to me >"
+
+# Your luck. It never promises that a brave thing will lead to a good one
+HOW_LUCK_WORKS = (
+    "Once a day, there's a small brave thing on your list. It's the one with a "
+    "door. Do it, and the door opens. Don't fancy it? Ask for another, or leave "
+    "it. I won't say a word.\n\n"
+    "When something good happens, write it down here. I'll show you which doors "
+    "you'd already opened.\n\n"
+    "I can't promise you luck. Nobody can. But it has to come in somewhere, and "
+    "a wall has never let anybody in."
+)
+LUCK_ENDING = (
+    "\n\nI'm not saying that one led to the other. I'm just putting them on the "
+    "same page."
+)
+NO_DOORS_BEFORE = "No doors before that one. Some luck just lets itself in. Keep it."
+DOOR_OPENED = [
+    "You did it. Whatever happens next, that part's finished, and it's yours.",
+    "That took something. I saw it. Go on, look behind the door.",
+    "A door! In the actual sky! You did that before most people had thought about it.",
+    "Brave. Small, but brave. Most brave things are small, up close.",
+]
+DOOR_SWAPPED = [
+    "Not that one. Fair. How about this?",
+    "Another. I've got a whole drawer of these.",
+    "That one wasn't you. Try this one on.",
+]
+ASK_ABOUT_LUCK = [
+    "Did anything good happen this week? Small counts. Small is most of it.",
+    "Tell me one good thing. I'll write it next to your doors.",
+]
+WRITE_IT_DOWN = "Write it down >"
+HE_HAS_NEWS = [
+    "Something happened to me. You don't have to ask. But you could ask.",
+    "I've had a day. Do you want to hear about it? I've already started.",
+    "Not everything is about you. Some of it's about me. There's news.",
+    "I wasn't going to bring it up. I'm bringing it up.",
+]
+TELL_ME = "Go on, tell me >"
 NEW_WEEK = "You can plan your week now. I've made room between the clouds."
 ASK_ABOUT_WEEK = [
     "New week. Nobody's touched it yet. Double click me and we'll plan it.",

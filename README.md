@@ -15,6 +15,9 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Has a map of your month: goals are places, steps are stones on the road, and the fog lifts as you go
 - Helps you pick what matters this week, and what to do today
 - Goes on an adventure after a really good week, and brings home a souvenir for the shelf
+- Offers one small brave thing a day. Do it, and a door opens in the sky on your map
+- Keeps a luck log: good things that happened, next to the doors you'd opened before them
+- Has a life of his own, with a new episode most days
 - Fetches ten world headlines from BBC News once a day, and then stops
 - Tells you a mystery, one page at a time, as you finish steps and tick habits
 - Sits with you while you work, with its own tiny paperwork
@@ -52,6 +55,9 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `adventure.py`: the rules for adventures (change `GOOD_DAYS` to change what a good week is)
 - `souvenirs.py`: what he brings home, and the stories
 - `things_art.py`: pictures of his bag, his sign and his souvenirs
+- `luck.py`: the rules for brave things, doors and the luck log
+- `dares.py`: the brave things, and what's behind each door
+- `life.py`: his own life, one episode at a time (spoilers!)
 - `news.py`: fetches ten headlines a day, and checks them
 - `news_window.py`: the page of headlines
 - `company.py`: the rules for "Sit with me"
@@ -64,4 +70,4 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `square.py`: the first experiment
 - `mac_desktop.py`: keeps it on the desktop, behind other windows
 
-The diary, your answers, your ticks and your goals are in the `data` folder. They stay on your Mac and are never uploaded. Fetching the news sends nothing about you.
+The diary, your answers, your ticks, your goals and your luck log are in the `data` folder. They stay on your Mac and are never uploaded. Fetching the news sends nothing about you.

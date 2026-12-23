@@ -7,7 +7,8 @@ from PySide6.QtCore import QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QWidget
 
-from pixels import draw_elephant
+import dares
+from pixels import draw_door, draw_elephant
 
 ZOOM = 3  # each pixel of the land is drawn 3 times bigger
 ACROSS, DOWN = 276, 100
@@ -39,6 +40,12 @@ CREAM = QColor("#fdf8ec")
 FOG = QColor(196, 190, 220, 205)
 FONT = QFont("Menlo", 11)
 
+# Doors hang in the sky, one for each small brave thing
+DOOR_EVERY = 14  # how far apart they are
+FIRST_DOOR = 46
+DOORS_ACROSS = 13
+DOOR_ROWS = [3, 18]
+
 # A chessboard of numbers. It turns smooth fog into chunky pixels.
 SPECKLE = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
@@ -52,6 +59,7 @@ class Land(QWidget):
         self.goals = []
         self.chosen = None
         self.clues = 0
+        self.doors = []  # the kind of each door you opened this month
         self.he_is_at = 6
         self.going_to = 6
         self.facing_left = False
@@ -65,10 +73,11 @@ class Land(QWidget):
 
     # --- What is on it ---
 
-    def show_goals(self, goals, chosen, clues):
+    def show_goals(self, goals, chosen, clues, doors=()):
         self.goals = goals
         self.chosen = chosen
         self.clues = clues
+        self.doors = list(doors)[-DOORS_ACROSS * len(DOOR_ROWS) :]
         self.stretch = (END - START) // max(1, len(goals))
         self.background = self.draw_background()
         self.fog_was_for = None
@@ -190,6 +199,7 @@ class Land(QWidget):
             spot = (dice.randrange(ACROSS), dice.randrange(45))
             painter.fillRect(*spot, 1, 1, dice.choice([CREAM, QColor("#8f86b5")]))
         self.draw_moon(painter)
+        self.draw_doors(painter)
 
         for x in range(ACROSS):
             far = 55 + round(6 * math.sin(x / 19) + 3 * math.sin(x / 7))
@@ -225,6 +235,15 @@ class Land(QWidget):
         painter.drawEllipse(235 + turn, 13, 5, 5)
         painter.drawEllipse(243 + turn // 2, 20, 3, 3)
         painter.drawEllipse(240 + turn, 9, 2, 2)
+
+    def draw_doors(self, painter):
+        for number, kind in enumerate(self.doors):
+            x = FIRST_DOOR + number % DOORS_ACROSS * DOOR_EVERY
+            bob = number * 5 % 4  # they don't quite line up
+            painter.save()
+            painter.translate(x, DOOR_ROWS[number // DOORS_ACROSS] + bob)
+            draw_door(painter, dares.COLOURS[kind], True, 1)
+            painter.restore()
 
     def draw_stones(self, painter):
         for number, goal in enumerate(self.goals):

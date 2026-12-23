@@ -210,3 +210,44 @@ MATCHES = [
     "..ooooooooooooo.",
     "................",
 ]
+
+# A door on your map. "k" is painted in a different colour for each kind
+DOOR_SHUT = [
+    "...........",
+    ".ooooooooo.",
+    ".okkkkkkko.",
+    ".okkkkkkko.",
+    ".okkkkkkko.",
+    ".okkkkkcko.",
+    ".okkkkkkko.",
+    ".okkkkkkko.",
+    ".okkkkkkko.",
+    ".okkkkkkko.",
+    ".ooooooooo.",
+]
+DOOR_OPEN = [
+    ".........oo",
+    ".ooooooooko",
+    ".occcccokko",
+    ".occcccokko",
+    ".occcccokko",
+    ".occcccocko",
+    ".occcccokko",
+    ".occcccokko",
+    ".occcccokko",
+    ".ooooooooko",
+    ".........oo",
+]
+STAR = [
+    "...........",
+    ".....o.....",
+    "....oyo....",
+    "....oyo....",
+    ".oooyyyooo.",
+    ".oyyyyyyyo.",
+    "..oyyyyyo..",
+    "...oyyyo...",
+    "..oyyoyyo..",
+    "..ooo.ooo..",
+    "...........",
+]

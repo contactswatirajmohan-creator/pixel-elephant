@@ -7,9 +7,10 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QLineEdit, QVBoxLayout, QWidget
 
 from company import LENGTHS
+from dares import COLOURS
 from mac_desktop import bring_to_front, invite_typing
 from meeting import STYLE
-from pixels import INK, LINK, PIXEL, draw_paper, wrap_for
+from pixels import INK, LINK, PIXEL, draw_door, draw_paper, wrap_for
 
 WIDTH = 270
 MARGIN = 14
@@ -19,6 +20,7 @@ STAYS_OPEN = 60_000  # closes itself after a minute without you (1000 is one sec
 TICKED = QColor("#f6c844")
 HOVER = QColor("#f6ecd0")
 FONT = QFont("Menlo", 12)
+SMALL = QFont("Menlo", 10)
 
 # The tick, drawn like the elephant: one letter for each pixel
 TICK = [
@@ -31,6 +33,7 @@ TICK = [
     "..x....",
 ]
 BOX = 11 * PIXEL
+MIDDLE = Qt.AlignmentFlag.AlignVCenter
 SQUARE = 14 * PIXEL  # one day in the week
 
 
@@ -93,6 +96,60 @@ class Row(QWidget):
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.can_click:
             self.clicked.emit(self.text)
+
+
+class BraveThing(QWidget):
+    """One small brave thing. Its box is a door, and it opens when you've done it."""
+
+    clicked = Signal()
+    swapped = Signal()
+    SWAP = 70  # how wide the "another?" button is
+
+    def __init__(self, dare):
+        super().__init__()
+        self.dare = dare
+        self.text = dare["name"]
+        self.hovering = False
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        left = BOX + 16
+        space = QRect(left, 21, WIDTH - 2 * MARGIN - left - 4, 1000)
+        letters = QFontMetrics(FONT, self)
+        self.wrap = wrap_for(self.text, letters, space.width())
+        height = letters.boundingRect(space, self.wrap, self.text).height()
+        self.words = QRect(left, 21, space.width(), height)
+        self.setFixedSize(WIDTH - 2 * MARGIN, 21 + height + 8)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        if self.hovering:
+            painter.fillRect(self.rect(), HOVER)
+        painter.setFont(SMALL)
+        painter.setPen(LINK)
+        painter.drawText(BOX + 16, 15, "a small brave thing")
+        if not self.dare["done"]:
+            side = QRect(self.width() - self.SWAP, 0, self.SWAP - 4, 20)
+            painter.drawText(side, Qt.AlignmentFlag.AlignRight | MIDDLE, "another?")
+        painter.setFont(FONT)
+        painter.setPen(INK)
+        painter.drawText(self.words, self.wrap, self.text)
+        painter.translate(4, (self.height() - BOX) // 2)
+        draw_door(painter, COLOURS[self.dare["kind"]], self.dare["done"], PIXEL)
+
+    def enterEvent(self, event):
+        self.hovering = True
+        self.update()
+
+    def leaveEvent(self, event):
+        self.hovering = False
+        self.update()
+
+    def mousePressEvent(self, event):
+        spot = event.position()
+        is_swap = spot.y() < 21 and spot.x() >= self.width() - self.SWAP
+        if is_swap and not self.dare["done"]:
+            self.swapped.emit()
+        else:
+            self.clicked.emit()
 
 
 class Week(QWidget):
@@ -165,6 +222,10 @@ class HabitList(QWidget):
     asked_for_plan = Signal()
     asked_for_shelf = Signal()
     asked_for_news = Signal()
+    asked_for_door = Signal()  # to see what's behind the one you just opened
+    asked_for_him = Signal()  # to hear what he has been up to
+    ticked_brave = Signal()
+    swapped_brave = Signal()
     picked_step = Signal(str)  # you clicked a step from your map
     asked_for_today = Signal()
     picked_day = Signal(str)
@@ -186,7 +247,9 @@ class HabitList(QWidget):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.close_if_forgotten)
 
-    def show_today(self, words, habits, done, steps=(), links=None, has_company=False):
+    def show_today(
+        self, words, habits, done, steps=(), links=None, has_company=False, brave=None
+    ):
         self.clear()
         self.rows.addWidget(Words(words))
         links = links or {}
@@ -194,6 +257,8 @@ class HabitList(QWidget):
             self.add_link(links["found"], self.asked_for_map.emit)
         if "shelf" in links:
             self.add_link(links["shelf"], self.asked_for_shelf.emit)
+        if "him" in links:
+            self.add_link(links["him"], self.asked_for_him.emit)
         for step in steps:
             row = Row(step["name"], ticked=bool(step.get("done")))
             row.clicked.connect(lambda _, tag=step["id"]: self.picked_step.emit(tag))
@@ -204,6 +269,13 @@ class HabitList(QWidget):
             row = Row(habit, ticked=habit in done)
             row.clicked.connect(self.picked)
             self.rows.addWidget(row)
+        if brave:
+            row = BraveThing(brave)
+            row.clicked.connect(self.ticked_brave)
+            row.swapped.connect(self.swapped_brave)
+            self.rows.addWidget(row)
+        if "door" in links:
+            self.add_link(links["door"], self.asked_for_door.emit)
         if not habits:
             self.add_link("Choose some habits >", self.asked_for_habits.emit)
         self.add_link("Your map >", self.asked_for_map.emit)

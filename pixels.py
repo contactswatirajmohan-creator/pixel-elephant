@@ -28,6 +28,11 @@ def draw_thing(painter, rows, scale, mirrored=False):
     draw_rows(painter, rows, things_art.COLOURS, scale, mirrored)
 
 
+def draw_door(painter, colour, is_open, scale):
+    rows = things_art.DOOR_OPEN if is_open else things_art.DOOR_SHUT
+    draw_rows(painter, rows, {**things_art.COLOURS, "k": colour}, scale, False)
+
+
 def draw_rows(painter, rows, colours, scale, mirrored):
     for y, row in enumerate(rows):
         if mirrored:
