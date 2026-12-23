@@ -46,7 +46,7 @@ SECTIONS = [
         "once in the month. Otherwise you'd be doing sums, and I'd be impressed for "
         "the wrong reasons.\n\n"
         "To change a goal, use \"Edit\" and then \"What for?\". To change a step, use "
-        "\"Which goals?\" on This week.",
+        "\"Edit\" on This week.",
     ),
     (
         "The calendar",

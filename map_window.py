@@ -720,11 +720,11 @@ class MapWindow(GoalPages, CalendarPages, LetterPages, QWidget):
             row.removed.connect(self.pick_for_week)  # out of the week, not gone
             rows.append(row)
         self.add_scroll(rows + self.habit_rows(), 216)
-        buttons = [("Change my week", lambda: self.look_at("planning"))]
-        if self.goals:
-            buttons.append(("Which goals?", lambda: self.look_at("sorting")))
-        buttons.append(("Habits", lambda: self.look_at("habits")))
-        self.add_buttons(*buttons)
+        self.add_buttons(
+            ("Change my week", lambda: self.look_at("planning")),
+            ("Edit", lambda: self.look_at("sorting")),
+            ("Habits", lambda: self.look_at("habits")),
+        )
 
     def show_planning(self):
         """Every step you could do, with a box to pick it for this week."""

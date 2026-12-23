@@ -274,7 +274,7 @@ class CalendarPages:
 
     def show_link_step(self):
         step = goals.find(self.linking)
-        self.add_title(step["name"])
+        self.add_edit(step["id"], step["name"])
         self.add_words("Which goals does this help this month? Up to three, or none.")
         open_goals = [goal for goal in self.goals if not goal.get("done")]
         linked = goals.homes_of(self.linking)
@@ -308,8 +308,8 @@ class CalendarPages:
         self.look_at(self.after_linking)
 
     def show_sorting(self):
-        """This week's steps, and what each of them is for."""
-        self.add_words("Click one to say which goals it's for.")
+        """This week's steps, to put in better words or to link to goals."""
+        self.add_words("Click one to change its words, or what it's for.")
         rows = []
         for step in week.plan():
             count = len(goals.homes_of(step["id"]))
