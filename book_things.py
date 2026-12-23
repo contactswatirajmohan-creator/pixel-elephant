@@ -1,7 +1,7 @@
 """The books he can have, and what he thinks of them. Add your own!
 
 Every one is a real book that you can read for free. "number" is its number at
-Project Gutenberg, a library of books that are old enough to belong to everybody.
+Project Gutenberg, an online library where every book is free.
 
 He never tells you how a book ends.
 """
