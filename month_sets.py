@@ -15,6 +15,7 @@ WIDE = 14  # chunky pixels across
 TALL = 16  # and down
 
 SETS = {1: set_planets, 12: set_stars}  # January is 1, and December is 12
+STEPS = ["0 to 19%", "20 to 39%", "40 to 59%", "60 to 79%", "80 to 100%"]
 NO_DAY = ("Only a dot", "Not a day with me yet")
 
 
@@ -24,8 +25,8 @@ def set_for(day):
 
 
 def kind_of(part, day):
-    """Which picture a day has. Part is how much of it is done, from 0 to 1."""
-    return [kind for kind in set_for(day).KINDS if part >= kind["least"]][-1]
+    """Which picture a day has: a new one every 20%. Part goes from 0 to 1."""
+    return set_for(day).KINDS[min(int(part * len(STEPS)), len(STEPS) - 1)]
 
 
 def draw_picture(painter, x, y, part, day, scale):
@@ -53,10 +54,12 @@ def legend_pages(day):
     """The key comes first, then a page for each picture, and what's coming next."""
     this_set = set_for(day)
     pages = [{"title": "What the pictures mean", "text": "", "legend": day}]
-    for kind in this_set.KINDS:
+    for number, kind in enumerate(this_set.KINDS):
         facts = "\n\n".join(kind["facts"][:3])
         text = f"{kind['is']}\n\n{facts}"
-        pages.append({"title": kind["name"], "text": text, "sky": (kind["least"], day)})
+        text = f"{STEPS[number]} of your habits.\n\n{text}"
+        sky = (number / len(STEPS), day)
+        pages.append({"title": kind["name"], "text": text, "sky": sky})
     pages.append({"title": "The honest bit", "text": this_set.HONEST})
     if day[:7] == months.this_month():
         pages += what_is_next()

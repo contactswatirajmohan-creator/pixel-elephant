@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QWidget
 
 from habit_list import HOVER
 from map_rows import BAR_WIDTH, FONT, SMALL, draw_bar, elided
-from month_sets import NO_DAY, draw_picture, set_for
+from month_sets import NO_DAY, STEPS, draw_picture, set_for
 from pixels import INK, LINK, draw_elephant, draw_thing, wrap_for
 
 STORY_FONT = QFont("Menlo", 11)
@@ -116,8 +116,8 @@ class Page(QWidget):
         painter.setPen(INK)
         day = self.page["legend"]
         cells = [(None, *NO_DAY)]
-        kinds = set_for(day).KINDS
-        cells += [(kind["least"], kind["name"], kind["means"]) for kind in kinds]
+        for number, kind in enumerate(set_for(day).KINDS):
+            cells.append((number / len(STEPS), kind["name"], STEPS[number]))
         half = len(cells) // 2  # two columns, and you read down each one
         wide, tall = box.width() // 2, box.height() // half
         middle = Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap

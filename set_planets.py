@@ -1,15 +1,14 @@
-"""January's pictures: space dust, and then six planets, from small to big.
+"""January's pictures: five planets, from small to big.
 
 The shape is the same as in set_stars.py. Every fact was checked against its source
 on 23 December 2026.
 """
 
-ABOUT = "from space dust to Jupiter"
+ABOUT = "from Mercury to Jupiter"
 
 # Each letter is a colour, and a dot is nothing at all
 COLOURS = {
     "k": "#2b2640",  # the outline
-    "u": "#b9add2",
     "a": "#a39b98",  # Mercury's grey, and then darker
     "A": "#7f7779",
     "w": "#fdf8ea",
@@ -18,9 +17,6 @@ COLOURS = {
     "b": "#5b9fd6",  # the sea
     "d": "#3f74ad",
     "g": "#6fae5c",  # the land
-    "n": "#4a72d8",  # Neptune: normal, light and dark
-    "l": "#8fb4f2",
-    "N": "#3352a8",
     "s": "#ead08f",  # Saturn, darker, and its rings
     "S": "#cda65f",
     "r": "#a5814f",
@@ -28,20 +24,6 @@ COLOURS = {
     "t": "#cf9a6b",
     "R": "#cf4b34",
 }
-DUST = [
-    *[""] * 3,
-    "........u.....",
-    "...u..........",
-    "......uu...u..",
-    "....u...u.....",
-    "..u...uuu.u...",
-    ".....u.uu.....",
-    "...u.....u..u.",
-    ".......u......",
-    ".....u....u...",
-    "..............",
-    "....u..u......",
-]
 MERCURY = [
     *[""] * 5,
     "......kk......",
@@ -73,21 +55,6 @@ EARTH = [
     "..kbbgbbbgdk..",
     "..kbbgbbbddk..",
     "...kbbbwwdk...",
-    "....kkkkkk....",
-]
-NEPTUNE = [
-    *[""] * 2,
-    "....kkkkkk....",
-    "..kknnnnnnkk..",
-    "..knllnnnnnk..",
-    ".knllnnnnnnnk.",
-    ".knlnnnnnllnk.",
-    ".knnnnnnnnnNk.",
-    ".knnNNnnnnnNk.",
-    ".knNNNNnnnNNk.",
-    ".knnNNnnnnNNk.",
-    "..knnnnnnNNk..",
-    "..kknnnNNNkk..",
     "....kkkkkk....",
 ]
 SATURN = [
@@ -126,29 +93,9 @@ JUPITER = [
 ]
 KINDS = [
     {
-        "least": 0,
-        "picture": DUST,
-        "name": "Space dust",
-        "like": "",
-        "means": "No ticks yet",
-        "says": "It's only dust so far. So was Jupiter.",
-        "is": "Where every planet begins. Gas and dust go round a young star, in a big "
-        "disk with the shape of a donut.",
-        # science.nasa.gov/exoplanets/how-do-planets-form
-        "facts": [
-            "Bits of dust bump into each other. If the bump is gentle enough, they "
-            "stick, and grow like a snowball.",
-            "Dust becomes pebbles, and pebbles become rocks. The rocks build planets.",
-            "A rocky planet may take tens of millions of years to make. Nobody asks it "
-            "how it's getting on.",
-        ],
-    },
-    {
-        "least": 0.001,
         "picture": MERCURY,
         "name": "Mercury",
         "like": "",
-        "means": "Under a quarter",
         "says": "It's the smallest planet, and the fastest. Don't underestimate it.",
         "is": "The smallest planet, and the closest to the Sun. It's only a little "
         "bigger than our Moon.",
@@ -162,11 +109,9 @@ KINDS = [
         ],
     },
     {
-        "least": 0.25,
         "picture": MARS,
         "name": "Mars",
         "like": "",
-        "means": "A quarter or more",
         "says": "It's a bit rusty, but it's a whole planet.",
         "is": "A cold, rocky planet, about half as wide as the Earth.",
         # science.nasa.gov/mars/facts
@@ -180,11 +125,9 @@ KINDS = [
         ],
     },
     {
-        "least": 0.45,
         "picture": EARTH,
         "name": "Earth",
         "like": "",
-        "means": "About half",
         "says": "I know this one! I keep all my things there.",
         "is": "The biggest of the rocky planets, and the only place we know of where "
         "anything lives.",
@@ -198,30 +141,9 @@ KINDS = [
         ],
     },
     {
-        "least": 0.6,
-        "picture": NEPTUNE,
-        "name": "Neptune",
-        "like": "",
-        "means": "Most of them",
-        "says": "It's a long way out. You've come a long way.",
-        "is": "The furthest planet from the Sun. It's cold, dark and very windy, and "
-        "about four times wider than the Earth.",
-        # science.nasa.gov/neptune/facts
-        "facts": [
-            "Neptune has 16 known moons. The biggest one, Triton, goes round the wrong "
-            "way.",
-            "A spacecraft called Voyager 2 flew past Neptune in 1989. It saw a storm "
-            "big enough to hold the whole Earth.",
-            "Neptune has rings too. There are at least five, and they're very hard to "
-            "see.",
-        ],
-    },
-    {
-        "least": 0.8,
         "picture": SATURN,
         "name": "Saturn",
         "like": "",
-        "means": "Nearly all",
         "says": "It dressed up for this.",
         "is": "A giant ball of gas with bright rings. It's about nine times wider than "
         "the Earth, and that's without the rings.",
@@ -233,11 +155,9 @@ KINDS = [
         ],
     },
     {
-        "least": 1,
         "picture": JUPITER,
         "name": "Jupiter",
         "like": "",
-        "means": "Every single one",
         "says": "The biggest there is. I've had to stand further back.",
         "is": "The biggest planet we have. It's about 11 times wider than the Earth.",
         # science.nasa.gov/jupiter/jupiter-facts
@@ -254,8 +174,8 @@ KINDS = [
 # science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system
 HONEST = (
     "This is the real order, from the smallest planet to the biggest.\n\n"
-    "I left two out. Venus is almost as wide as the Earth, and Uranus is a tiny bit "
-    "wider than Neptune. They've both written to me about it.\n\n"
-    "One planet doesn't turn into the next one. Each of them grew out of the dust by "
-    "itself."
+    "I left three out: Venus, Neptune and Uranus. They've all written to me about "
+    "it.\n\n"
+    "One planet doesn't turn into the next one. Each of them grew by itself, out of "
+    "gas and dust."
 )
