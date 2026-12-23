@@ -15,6 +15,7 @@ import login
 import map_window
 import safe_file
 import story
+import week
 from bubble import Bubble
 from company import Sitting
 from deck import Deck
@@ -22,6 +23,7 @@ from habit_list import HabitList
 from lines import (
     ABOUT_YOU,
     ALL_DONE,
+    ASK_ABOUT_WEEK,
     AWAY,
     BOOKS,
     COMPANY,
@@ -33,10 +35,14 @@ from lines import (
     LINES,
     LIST_OPENS,
     NEW_MAP,
+    NEW_WEEK,
+    PICK_TODAY,
+    PLAN_WEEK,
     STEP_DONE,
     TICKED,
     UNTICKED,
     WEEK,
+    WEEK_DONE,
 )
 from mac_desktop import (
     app_in_use,
@@ -180,7 +186,9 @@ class Elephant(QWidget):
         self.habit_list.closed.connect(self.finish_list)
 
         self.map = None  # made when you first open it
-        self.step_lines = Deck(STEP_DONE)
+        self.step_lines = {"step done": Deck(STEP_DONE), "week done": Deck(WEEK_DONE)}
+        self.week_questions = Deck(ASK_ABOUT_WEEK)
+        self.habit_list.asked_for_plan.connect(self.open_plan)
         self.habit_list.asked_for_map.connect(self.open_map)
         self.habit_list.picked_step.connect(self.tick_step)
 
@@ -222,6 +230,7 @@ class Elephant(QWidget):
         notes = diary.read()
         self.first_met = notes.get("first met") or diary.now().isoformat()
         self.last_entry = notes.get("last entry")
+        self.asked_week = notes.get("asked about week")
         self.facts = Deck(FACTS, safe_file.list_in(notes, "facts told"))
         self.books = Deck(BOOKS, safe_file.list_in(notes, "books told"))
         told = notes.get("times told")
@@ -247,6 +256,7 @@ class Elephant(QWidget):
                 "books told": self.books.names_seen(),
                 "times told": self.times_told,
                 "next fact": self.next_fact,
+                "asked about week": self.asked_week,
             }
         )
 
@@ -364,26 +374,37 @@ class Elephant(QWidget):
         self.habit_list.open_beside(self)
         self.change_mood("sitting")
 
-    def show_today(self, words, found=""):
+    def show_today(self, words):
         """Fill in the list: steps from your map first, then your habits."""
         self.habit_list.show_today(
             words,
             self.answers.get("habits") or [],
             habits.done_on(self.list_day),
             steps=goals.for_today(),
-            found=found,
+            links=self.links_for_today(),
             has_company=self.sitting is not None,
         )
+
+    def links_for_today(self):
+        """What he'd like to point out, if anything."""
+        links = {}
+        if map_window.has_news():
+            links["found"] = FOUND_PAGE
+        waiting = [step for step in week.plan() if not step.get("done")]
+        if not week.plan():
+            links["plan"] = PLAN_WEEK
+        elif waiting and not goals.for_today():
+            links["plan"] = PICK_TODAY
+        return links
 
     def tick_habit(self, habit):
         if self.list_day != habits.today():
             self.open_list()  # a new day has just started, so show it first
             return
         all_habits = self.answers.get("habits") or []
-        found = ""
         ticked = habits.tick(habit, all_habits)
-        if ticked and story.for_habit(habit):
-            found = FOUND_PAGE
+        if ticked:
+            story.for_habit(habit)
         if not ticked:
             words = self.untick_lines.draw()
         elif set(all_habits) <= set(habits.done_on(self.list_day)):
@@ -391,22 +412,21 @@ class Elephant(QWidget):
             self.start_hopping()
         else:
             words = self.line_for(habit)
-        self.show_today(words, found)
+        self.show_today(words)
         self.habit_list.stay_beside(self)
         self.refresh_map()
 
     def tick_step(self, tag):
         """You finished a step from your map, on today's list."""
-        found = ""
-        if goals.tick(tag):
-            words = self.step_lines.draw()
-            map_window.remember(**{"going to": tag})
-            if story.for_step(tag):
-                found = FOUND_PAGE
-            self.start_hopping()
-        else:
+        moment, _ = week.finish_step(tag)
+        if moment == "undone":
             words = self.untick_lines.draw()
-        self.show_today(words, found)
+        else:
+            words = self.step_lines[moment].draw()
+            if not goals.is_loose(tag):
+                map_window.remember(**{"going to": tag})
+            self.start_hopping()
+        self.show_today(words)
         self.habit_list.stay_beside(self)
         self.refresh_map()
 
@@ -470,20 +490,30 @@ class Elephant(QWidget):
 
     # --- Your map ---
 
-    def open_map(self, take_keyboard=True):
+    def open_map(self, take_keyboard=True, view=None):
         if self.habit_list.isVisible():
             self.habit_list.close()
         story.begin()
         if self.map is None:
             self.map = map_window.MapWindow()
             self.map.changed.connect(self.refresh_list)
-        self.map.appear(self.answers.get("goals") or [], take_keyboard)
+        self.map.appear(self.answers.get("goals") or [], take_keyboard, view)
+        map_window.remember(**{"knows about weeks": True})
+
+    def open_plan(self):
+        self.open_map(view="week")
 
     def show_new_map(self):
-        """The very first time, the map opens by itself so you can't miss it."""
-        if about_you.have_met() and self.meeting is None and story.begin():
+        """The map opens by itself when there's something new, so you can't miss it."""
+        if not about_you.have_met() or self.meeting is not None:
+            return
+        is_new = story.begin()
+        if is_new:
             self.open_map(take_keyboard=False)
             self.map.words.setText(NEW_MAP)
+        elif not map_window.knows_about_weeks():
+            self.open_map(take_keyboard=False, view="week")
+            self.map.words.setText(NEW_WEEK)
 
     def refresh_map(self):
         if self.map is not None and self.map.isVisible():
@@ -628,14 +658,22 @@ class Elephant(QWidget):
             self.remark_timer.start(MINUTE)  # try again in a minute
             return
         self.remarks_made += 1
-        line = None
-        if self.remarks_made % PERSONAL_EVERY == 0:
+        line = self.question_about_week()
+        if line is None and self.remarks_made % PERSONAL_EVERY == 0:
             line = self.personal_line()
         if line is None:
             moment = self.mood if self.mood in self.lines else "thinking"
             line = self.lines[moment].draw()
         self.say(line)
         self.remark_timer.start(random.randint(*REMARK_GAP) * MINUTE)
+
+    def question_about_week(self):
+        """He asks once a week, and only if you haven't planned it."""
+        if self.asked_week == week.monday() or week.plan() or not goals.on_the_map():
+            return None
+        self.asked_week = week.monday()
+        self.write_diary()
+        return self.week_questions.draw()
 
     def personal_line(self):
         """A line about you, using only what you chose to tell it."""

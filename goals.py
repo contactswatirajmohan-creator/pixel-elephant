@@ -7,6 +7,7 @@ import safe_file
 FILE = diary.FOLDER / "goals.json"
 MOST_GOALS = 4  # more than this in a month is a wish list
 MOST_STEPS = 6
+LOOSE = "odds and ends"  # a hidden goal, for things that belong to no goal
 
 
 def read():
@@ -38,7 +39,8 @@ def new_name_tag():
 def on_the_map():
     """What you are working on, and what you finished this month."""
     month = habits.today()[:7]  # such as "2026-12"
-    return [g for g in read() if not g.get("done") or g["done"][:7] == month]
+    goals = [goal for goal in read() if goal["id"] != LOOSE]
+    return [g for g in goals if not g.get("done") or g["done"][:7] == month]
 
 
 def add_goal(name):
@@ -58,6 +60,35 @@ def add_step(goal_id, name):
             write(goals)
             return step["id"]
     return None
+
+
+def add_loose(name):
+    """Something to do that isn't part of a goal, such as "call the dentist"."""
+    if not name:
+        return None
+    goals = read()
+    if not any(goal["id"] == LOOSE for goal in goals):
+        goals.append({"id": LOOSE, "name": LOOSE, "done": None, "steps": []})
+    step = {"id": new_name_tag(), "name": name, "done": None, "today": False}
+    next(goal for goal in goals if goal["id"] == LOOSE)["steps"].append(step)
+    write(goals)
+    return step["id"]
+
+
+def loose_steps():
+    return [step for goal in read() if goal["id"] == LOOSE for step in goal["steps"]]
+
+
+def is_loose(tag):
+    return any(step["id"] == tag for step in loose_steps())
+
+
+def live_steps():
+    """Every step that still matters. Finishing a goal lets its last steps go."""
+    steps = loose_steps()
+    for goal in on_the_map():
+        steps += [s for s in goal["steps"] if s.get("done") or not goal.get("done")]
+    return steps
 
 
 def remove(tag):
@@ -90,6 +121,6 @@ def change(tag, what, how):
 
 def for_today():
     """Steps on today's list. An unfinished one stays until you do it."""
-    steps = [step for goal in on_the_map() for step in goal["steps"]]
     today = habits.today()
+    steps = live_steps()
     return [s for s in steps if s.get("today") and s.get("done") in (None, today)]

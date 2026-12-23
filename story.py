@@ -37,10 +37,6 @@ def pages():
     return [PAGES[name] for name in read()["found"]]
 
 
-def for_step(tag):
-    return pay(tag, "scene")
-
-
 def for_goal(tag):
     return pay(tag, "letter")
 

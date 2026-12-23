@@ -162,6 +162,7 @@ class HabitList(QWidget):
     asked_for_habits = Signal()  # you have none yet, and want to choose some
     asked_for_week = Signal()
     asked_for_map = Signal()
+    asked_for_plan = Signal()
     picked_step = Signal(str)  # you clicked a step from your map
     asked_for_today = Signal()
     picked_day = Signal(str)
@@ -183,15 +184,18 @@ class HabitList(QWidget):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.close_if_forgotten)
 
-    def show_today(self, words, habits, done, steps=(), found="", has_company=False):
+    def show_today(self, words, habits, done, steps=(), links=None, has_company=False):
         self.clear()
         self.rows.addWidget(Words(words))
-        if found:
-            self.add_link(found, self.asked_for_map.emit)
+        links = links or {}
+        if "found" in links:
+            self.add_link(links["found"], self.asked_for_map.emit)
         for step in steps:
             row = Row(step["name"], ticked=bool(step.get("done")))
             row.clicked.connect(lambda _, tag=step["id"]: self.picked_step.emit(tag))
             self.rows.addWidget(row)
+        if "plan" in links:
+            self.add_link(links["plan"], self.asked_for_plan.emit)
         for habit in habits:
             row = Row(habit, ticked=habit in done)
             row.clicked.connect(self.picked)
@@ -199,7 +203,7 @@ class HabitList(QWidget):
         if not habits:
             self.add_link("Choose some habits >", self.asked_for_habits.emit)
         self.add_link("Your map >", self.asked_for_map.emit)
-        self.add_link("This week >", self.asked_for_week.emit)
+        self.add_link("Habits this week >", self.asked_for_week.emit)
         if has_company:
             self.add_link("Stop sitting with me", self.stop_company.emit)
         else:

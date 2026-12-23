@@ -13,6 +13,7 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Introduces itself, and asks your name, goals and habits
 - Double click for your habits: tick them off, look back at your week, and it reacts
 - Has a map of your month: goals are places, steps are stones on the road, and the fog lifts as you go
+- Helps you pick what matters this week, and what to do today
 - Tells you a mystery, one page at a time, as you finish steps and tick habits
 - Sits with you while you work, with its own tiny paperwork
 - Can open by itself when you log in (right click to switch it on or off)
@@ -42,6 +43,7 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `habits.py`: the rules for ticking off habits
 - `habit_list.py`: how the habit list looks
 - `goals.py`: the rules for goals and steps
+- `week.py`: the rules for planning your week
 - `map_window.py`: the map window
 - `land.py`: draws the land, the places and the fog
 - `story.py`: the rules and the pages of the story (spoilers!)

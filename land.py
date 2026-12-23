@@ -25,6 +25,7 @@ STRIDE = 2
 WALK = ["step 1", "stand", "step 2", "stand"]
 SIGHT = 24  # how far the fog stays away from anything you have done
 PUFF = 2  # the fog is drawn in blocks this big
+FOG_DRIFTS = 10  # how many pictures before the fog moves a little
 
 SKY = ["#262345", "#322c55", "#453a68", "#5e4a7a", "#7c5d88", "#9d7391", "#c08f97"]
 FAR_HILL = QColor("#4b4270")
@@ -57,6 +58,8 @@ class Land(QWidget):
         self.beat = 0  # counts pictures, so that everything moves together
         self.confetti = []
         self.background = QPixmap()
+        self.fog = QPixmap()
+        self.fog_was_for = None  # where he was when the fog was last drawn
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.next_picture)
 
@@ -68,6 +71,7 @@ class Land(QWidget):
         self.clues = clues
         self.stretch = (END - START) // max(1, len(goals))
         self.background = self.draw_background()
+        self.fog_was_for = None
         self.update()
 
     def place_x(self, number):
@@ -90,6 +94,10 @@ class Land(QWidget):
                 if step["id"] == tag:
                     return self.stone_x(number, place) - HERO // 2
         return 6
+
+    def has_spot(self, tag):
+        steps = [step["id"] for goal in self.goals for step in goal["steps"]]
+        return tag in steps or tag in [goal["id"] for goal in self.goals]
 
     def put_him_at(self, tag):
         self.he_is_at = self.going_to = self.spot_of(tag)
@@ -126,7 +134,13 @@ class Land(QWidget):
         self.confetti = [bit for bit in self.confetti if bit[1] < DOWN * ZOOM]
         busy = self.is_walking() or self.confetti
         self.timer.setInterval(TICK if busy else SLOW_TICK)
-        self.update()
+        if self.can_be_seen():
+            self.update()
+
+    def can_be_seen(self):
+        """There is no point in drawing a map that is behind other windows."""
+        window = self.window().windowHandle()
+        return window is None or window.isExposed()
 
     def showEvent(self, event):
         self.timer.start(SLOW_TICK)
@@ -156,8 +170,8 @@ class Land(QWidget):
         draw_elephant(painter, frame, 1, self.facing_left and self.is_walking())
         painter.restore()
 
-        self.draw_fog(painter)
         painter.resetTransform()
+        self.draw_fog(painter)
         for x, y, _, _, colour in self.confetti:
             painter.fillRect(int(x), int(y), 6, 6, colour)
         self.draw_labels(painter)
@@ -248,8 +262,19 @@ class Land(QWidget):
         return spots
 
     def draw_fog(self, painter):
+        """Fog takes the most work, so it is kept until he moves or it drifts."""
+        now = (self.he_is_at, self.beat // FOG_DRIFTS)
+        if now != self.fog_was_for:
+            self.fog = self.make_fog()
+            self.fog_was_for = now
+        painter.drawPixmap(0, 0, self.fog)
+
+    def make_fog(self):
         spots = self.clear_spots()
-        drift = self.beat / 40
+        drift = self.beat // FOG_DRIFTS * FOG_DRIFTS / 40
+        picture = QImage(ACROSS, DOWN, QImage.Format.Format_ARGB32_Premultiplied)
+        picture.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(picture)
         for column in range(0, ACROSS, PUFF):
             nearest = min(abs(column - spot) for spot in spots)
             thick = min(1, max(0, (nearest - SIGHT) / 18))
@@ -260,6 +285,8 @@ class Land(QWidget):
                 cloud = thick * min(1, max(0, (row - top) / 36)) * 16
                 if cloud > SPECKLE[row // PUFF % 4][column // PUFF % 4]:
                     painter.fillRect(column, row, PUFF, PUFF, FOG)
+        painter.end()
+        return QPixmap.fromImage(picture.scaled(ACROSS * ZOOM, DOWN * ZOOM))
 
     def draw_labels(self, painter):
         top = DOWN * ZOOM

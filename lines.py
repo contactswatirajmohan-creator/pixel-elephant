@@ -241,6 +241,21 @@ MAP = {
         "We're here. We're actually here. Don't talk to me, I've got fog in my eye.",
         "You said you would, and then you did. Do you know how rare that is?",
     ],
+    "planning": [
+        "What matters this week? Not everything. Everything isn't a plan.",
+        "Pick a few. If you pick seven, I'll respect you, but I'll worry.",
+    ],
+    "week planned": [
+        "That's a week with a shape. Most weeks are just a puddle.",
+        "Good. Now I know what to be proud of, and when.",
+    ],
+    "week is full": [
+        "That's seven. The week only has seven days. I counted them twice.",
+    ],
+    "week done": [
+        "The whole week's plan. Done. I'd like to speak to whoever's in charge of medals.",
+        "Everything you picked, you did. Nobody's stealing this week. Let them try.",
+    ],
     "planned": [
         "On today's list. It'll be next to your habits. They'll be nice to it.",
     ],
@@ -258,6 +273,16 @@ MAP = {
 # The first time the map opens by itself, and when something new turns up
 NEW_MAP = "I've made you a map. It's mostly fog. The fog is honest."
 FOUND_PAGE = "Wait. I found something. See it on the map >"
+PLAN_WEEK = "Plan my week >"
+PICK_TODAY = "Pick one for today >"
+NEW_WEEK = "You can plan your week now. I've made room between the clouds."
+ASK_ABOUT_WEEK = [
+    "New week. Nobody's touched it yet. Double click me and we'll plan it.",
+    "What matters this week? Double click me. Bring a small answer.",
+]
+WEEK_DONE = [
+    "That's everything you picked for the week. All of it. I need to sit down.",
+]
 STEP_DONE = [
     "A step! On the actual road! Come and see where we are.",
     "You did the thing. Not a thing. The thing.",

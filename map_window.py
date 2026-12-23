@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -18,6 +19,7 @@ import goals
 import habits
 import safe_file
 import story
+import week
 from deck import Deck
 from habit_list import BOX, HOVER, draw_box
 from land import Land
@@ -36,6 +38,14 @@ TODAY = 62  # how wide the "today" button on a step is
 REMOVE = 22
 TYPING = 18  # milliseconds between letters when a new page appears
 
+# The list you pick your week from can be long, so it scrolls
+SCROLL = """
+QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
+QScrollBar:vertical { background: #f6ecd0; width: 8px; }
+QScrollBar::handle:vertical { background: #a06a00; min-height: 24px; }
+QScrollBar::add-line, QScrollBar::sub-line { height: 0; }
+"""
+
 KINDS = {"scene": "CHAPTER ONE", "clue": "A CLUE", "letter": "A LETTER"}
 
 
@@ -44,21 +54,44 @@ def remember(**notes):
     safe_file.write(FILE, {**safe_file.read(FILE), **notes})
 
 
+def pages_seen():
+    seen = safe_file.read(FILE).get("pages seen")
+    return seen if isinstance(seen, int) else 0
+
+
+def has_news():
+    """Is there a page of the story that you haven't read?"""
+    return len(story.pages()) > pages_seen()
+
+
+def knows_about_weeks():
+    return bool(safe_file.read(FILE).get("knows about weeks"))
+
+
 class Step(QWidget):
     """One step. Tick it on the left, or put it on today's list on the right."""
 
     ticked = Signal(str)
     planned = Signal(str)
     removed = Signal(str)
+    can_remove = True
 
-    def __init__(self, step):
+    def __init__(self, step, width=LEFT):
         super().__init__()
         self.step = step
         self.mouse_x = None
         self.setMouseTracking(True)  # so it knows where the mouse is hovering
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip(step["name"])
-        self.setFixedSize(LEFT, 29)
+        self.setFixedSize(width, 29)
+
+    def is_ticked(self):
+        return bool(self.step.get("done"))
+
+    def side_words(self):
+        if self.step.get("done"):
+            return ""
+        return "today *" if self.step.get("today") else "today?"
 
     def buttons_start(self):
         return self.width() - TODAY - REMOVE
@@ -68,7 +101,7 @@ class Step(QWidget):
         painter.setFont(FONT)
         if self.mouse_x is not None:
             painter.fillRect(self.rect(), HOVER)
-        draw_box(painter, 2, (self.height() - BOX) // 2, self.step.get("done"))
+        draw_box(painter, 2, (self.height() - BOX) // 2, self.is_ticked())
 
         middle = Qt.AlignmentFlag.AlignVCenter
         room = self.buttons_start() - BOX - 16
@@ -80,10 +113,9 @@ class Step(QWidget):
 
         painter.setPen(LINK)
         start = self.buttons_start()
-        if not self.step.get("done"):
-            words = "today *" if self.step.get("today") else "today?"
-            painter.drawText(QRect(start, 0, TODAY, self.height()), middle, words)
-        if self.mouse_x is not None:
+        side = QRect(start, 0, TODAY + 10, self.height())
+        painter.drawText(side, middle, self.side_words())
+        if self.mouse_x is not None and self.can_remove:
             spot = QRect(start + TODAY, 0, REMOVE, self.height())
             painter.drawText(spot, Qt.AlignmentFlag.AlignCenter, "x")
 
@@ -101,6 +133,26 @@ class Step(QWidget):
             self.removed.emit(self.step["id"])
         elif x >= self.buttons_start() and not self.step.get("done"):
             self.planned.emit(self.step["id"])
+        else:
+            self.ticked.emit(self.step["id"])
+
+
+class Choice(Step):
+    """A step you could pick for this week. Click anywhere to pick it."""
+
+    def __init__(self, step, width):
+        super().__init__(step, width)
+        self.can_remove = goals.is_loose(step["id"])
+
+    def is_ticked(self):
+        return self.step.get("week") == week.monday()
+
+    def side_words(self):
+        return "last time" if week.is_left_over(self.step) else ""
+
+    def mousePressEvent(self, event):
+        if self.can_remove and event.position().x() >= self.width() - REMOVE:
+            self.removed.emit(self.step["id"])
         else:
             self.ticked.emit(self.step["id"])
 
@@ -171,9 +223,10 @@ class MapWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.chosen = None
-        self.adding = False
+        self.view = "goals"  # or "new goal", "week" or "planning"
         self.life_goals = []
         self.grab_point = None
+        self.scrolled = 0  # how far down the planning list you are
         self.sure = False  # have you clicked "Take it off" once already?
         self.lines = {when: Deck(lines) for when, lines in MAP.items()}
 
@@ -181,7 +234,7 @@ class MapWindow(QWidget):
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.setStyleSheet(STYLE)
+        self.setStyleSheet(STYLE + SCROLL)
 
         self.month = QLabel()
         self.words = QLabel()
@@ -237,20 +290,24 @@ class MapWindow(QWidget):
 
     # --- Opening ---
 
-    def appear(self, life_goals, take_keyboard=True):
+    def appear(self, life_goals, take_keyboard=True, view=None):
         """Show the map, and act out anything that happened while it was shut."""
         self.life_goals = life_goals
         notes = safe_file.read(FILE)
-        self.adding = False
+        if view:
+            self.view = view
+        elif self.view == "new goal":
+            self.view = "goals"
         self.refresh()
         self.land.put_him_at(notes.get("he is at"))
-        self.say("no goals" if not self.goals else "opens")
+        if self.view == "planning":
+            self.say("planning")
+        else:
+            self.say("opens" if self.goals else "no goals")
 
         pages = len(story.pages())
-        seen = notes.get("pages seen")
-        seen = seen if isinstance(seen, int) else 0
-        if pages > seen:
-            self.turn(seen, slowly=True)
+        if has_news():
+            self.turn(pages_seen(), slowly=True)
         else:
             self.turn(pages - 1)
 
@@ -291,7 +348,14 @@ class MapWindow(QWidget):
                 old.hide()
                 old.deleteLater()
         self.sure = False
-        if self.adding or not self.goals:
+        if self.view == "week" and not week.plan():
+            self.view = "planning"
+        self.show_tabs()
+        if self.view == "planning":
+            self.show_planning()
+        elif self.view == "week":
+            self.show_week()
+        elif self.view == "new goal" or not self.goals:
             self.show_new_goal()
         else:
             self.show_goal(next(g for g in self.goals if g["id"] == self.chosen))
@@ -299,6 +363,89 @@ class MapWindow(QWidget):
             self.rows.itemAt(place).widget().show()  # now, so nothing flickers
         self.rows.addStretch()
         self.rows.activate()
+
+    def show_tabs(self):
+        """Two words at the top, to switch between your goals and your week."""
+        on_week = self.view in ("week", "planning")
+        self.add_buttons(
+            ("Goals" if on_week else "[ Goals ]", lambda: self.look_at("goals")),
+            ("[ This week ]" if on_week else "This week", lambda: self.look_at("week")),
+        )
+
+    def look_at(self, view):
+        self.view = view
+        self.refresh()
+        if self.view == "planning":
+            self.say("planning")
+
+    def show_week(self):
+        steps = week.plan()
+        done = sum(1 for step in steps if step.get("done"))
+        self.add_words(f"{week.in_words()}: {done} of {len(steps)} done")
+        for step in steps:
+            row = Step(step)
+            row.ticked.connect(self.tick_step)
+            row.planned.connect(self.plan_step)
+            row.removed.connect(self.pick_for_week)  # out of the week, not gone
+            self.rows.addWidget(row)
+        self.add_buttons(("Change my week", lambda: self.look_at("planning")))
+
+    def show_planning(self):
+        """Every step you could do, with a box to pick it for this week."""
+        self.add_words("What matters this week? Three is plenty.")
+        inside = QWidget()
+        column = QVBoxLayout(inside)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        groups = [(goal["name"], goal["steps"]) for goal in self.goals]
+        groups.append(("Odds and ends", goals.loose_steps()))
+        live = [step["id"] for step in goals.live_steps()]
+        for name, steps in groups:
+            steps = [s for s in steps if s["id"] in live and not s.get("done")]
+            if not steps:
+                continue
+            heading = QLabel(name)
+            heading.setTextFormat(Qt.TextFormat.PlainText)
+            heading.setStyleSheet("color: #a06a00; padding: 4px 2px 0 2px;")
+            heading.setFixedSize(LEFT - 12, 24)
+            column.addWidget(heading)
+            for step in steps:
+                row = Choice(step, LEFT - 12)
+                row.ticked.connect(self.pick_for_week)
+                row.removed.connect(self.remove)
+                column.addWidget(row)
+        column.addStretch()
+
+        area = QScrollArea()
+        area.setWidget(inside)
+        area.setWidgetResizable(True)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        area.setFixedSize(LEFT, 172)
+        self.rows.addWidget(area)
+        area.verticalScrollBar().setValue(self.scrolled)
+        area.verticalScrollBar().valueChanged.connect(self.remember_scroll)
+        self.field = self.add_field("Or something else this week", self.add_loose)
+        count = len(week.plan())
+        if count:
+            self.add_buttons((f"That's my week ({count})", self.finish_planning))
+
+    def remember_scroll(self, value):
+        self.scrolled = value
+
+    def add_buttons(self, *buttons):
+        """A row of buttons. Each one has its words, and what it does."""
+        row = QWidget()
+        line = QHBoxLayout(row)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.setSpacing(0)
+        for words, action in buttons:
+            button = QPushButton(words)
+            button.clicked.connect(lambda _, action=action: action())
+            if action == self.finish_planning:
+                button.setObjectName("next")  # the yellow one
+            line.addWidget(button)
+        line.addStretch()
+        self.rows.addWidget(row)
 
     def show_new_goal(self):
         next_month = (int(habits.today()[5:7]) % 12) + 1
@@ -376,11 +523,11 @@ class MapWindow(QWidget):
 
     def choose(self, tag):
         self.chosen = tag
-        self.adding = False
+        self.view = "goals"
         self.refresh()
 
     def start_new_goal(self):
-        self.adding = True
+        self.view = "new goal"
         self.show_side()
 
     def add_goal(self, name):
@@ -399,12 +546,29 @@ class MapWindow(QWidget):
         self.refresh()
         self.changed.emit()
 
+    def pick_for_week(self, tag):
+        if not week.pick(tag):
+            self.say("week is full")
+            return
+        self.refresh()
+        self.changed.emit()
+
+    def add_loose(self, name):
+        tag = goals.add_loose(name)
+        if tag:
+            self.pick_for_week(tag)
+
+    def finish_planning(self):
+        self.look_at("week")
+        self.say("week planned")
+
     def tick_step(self, tag):
-        if goals.tick(tag):
-            self.reward(tag, story.for_step(tag), "step done")
-        else:
+        moment, found_page = week.finish_step(tag)
+        if moment == "undone":
             self.say("undone")
             self.refresh()
+        else:
+            self.reward(tag, found_page, moment)
         self.changed.emit()
 
     def tick_goal(self, tag):
@@ -434,11 +598,13 @@ class MapWindow(QWidget):
         self.say(moment)
         self.go_to(tag)
         if found_page:
-            self.turn(len(story.pages()) - 1, slowly=True)
+            self.turn(pages_seen(), slowly=True)  # the first one you haven't read
 
     def go_to(self, tag):
-        self.land.walk_to(tag)
         self.land.celebrate()
+        if not self.land.has_spot(tag):
+            return  # odds and ends aren't on the road
+        self.land.walk_to(tag)
         remember(**{"he is at": tag, "going to": tag})
 
     # --- The story side ---
@@ -452,9 +618,7 @@ class MapWindow(QWidget):
         self.count.setText(f"{self.number + 1} of {len(pages)}")
         self.earlier.setEnabled(self.number > 0)
         self.later.setEnabled(self.number < len(pages) - 1)
-        seen = safe_file.read(FILE).get("pages seen")
-        seen = seen if isinstance(seen, int) else 0
-        if self.number + 1 > seen:
+        if self.number + 1 > pages_seen():
             remember(**{"pages seen": self.number + 1})
 
     # --- The window itself ---
