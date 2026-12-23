@@ -78,6 +78,7 @@ class BookPages:
         if book is None:
             text = f"by {about['by']}\n\n{about['words']}\n\nIt's free for you to read."
             return {**page, "kind": "for sale", "text": text}
+        reading.mark_as_told(name)  # you're looking at it now
         parts = reading.thoughts(book)
         said = reading.what_you_said(book)
         if said and reading.you_finished(book):

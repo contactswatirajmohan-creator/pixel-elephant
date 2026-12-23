@@ -751,7 +751,6 @@ class Elephant(QWidget):
         self.open_map(take_keyboard, view="shops")
         self.map.go_to_shop("books")
         if name:
-            reading.mark_as_told(name)
             self.map.read_item(self.map.for_sale().index(name))
 
     def open_gifts(self):
@@ -858,6 +857,7 @@ class Elephant(QWidget):
             return
         book = reading.something_to_tell()
         if book and self.can_visit():
+            reading.mark_as_told(book)  # once is enough, even if you're busy
             offer = (HEAR_ABOUT_IT, lambda: self.open_books(book))
             self.visit(self.book_lines.draw(), offer)
             return
