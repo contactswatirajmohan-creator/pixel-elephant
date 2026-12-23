@@ -298,6 +298,28 @@ MAP = {
 # The first time the map opens by itself, and when something new turns up
 NEW_MAP = "I've made you a map. It's mostly fog. The fog is honest."
 FOUND_PAGE = "Wait. I found something. See it on the map >"
+# The headlines are real and often sad, so these joke about the paper, never the news
+NEWS_IS_HERE = [
+    "The news came. Ten headlines, and then it stops. I like that it stops.",
+    "I got you the news. I walked all the way to the edge of the screen for it.",
+    "Today's paper. It has a last page. You'd be amazed how rare that is now.",
+    "Ten headlines, folded neatly. You're allowed to read just one.",
+    "Your news is here. Read one properly and you're ahead of everyone I know.",
+]
+READ_NEWS = "Read the news >"
+NEWS = {
+    "here": [
+        "Pick one and read it properly. That's the whole assignment.",
+        "Ten. Not eleven. When you get to the end, you're done.",
+        "You don't have to carry all of it. You only have to know about it.",
+        "I read them all. I have follow-up questions. I'll wait.",
+    ],
+    "fetching": ["I've gone to get it. Stand there. Look casual."],
+    "nothing": [
+        "The news didn't come. It might be the internet. It wasn't me.",
+        "No paper today, so far. I checked under the mat. There's no mat.",
+    ],
+}
 SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"

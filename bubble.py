@@ -16,12 +16,13 @@ WIKIPEDIA = "https://en.wikipedia.org/w/index.php?search="
 
 
 class Bubble(QWidget):
-    """A silent speech bubble. Click it to close it, or to follow its trail."""
+    """A silent speech bubble. Click it to close it, or to follow its link."""
 
     def __init__(self):
         super().__init__()
         self.text = ""
         self.look_up = None
+        self.offer = None  # words to click, and what they do
         self.points_down = True
         self.tail_x = 0
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
@@ -33,18 +34,20 @@ class Bubble(QWidget):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.hide)
 
-    def say(self, elephant, text, look_up=None):
+    def say(self, elephant, text, look_up=None, offer=None):
         self.text = text
         self.look_up = look_up
+        self.offer = offer
+        has_link = bool(look_up or offer)
 
         words = QFontMetrics(self.font())
         space = QRect(0, 0, TEXT_WIDTH, 1000)
         self.wrap = wrap_for(text, words, TEXT_WIDTH)
         self.text_box = words.boundingRect(space, self.wrap, text)
         self.link_box = QRect()
-        if look_up:
+        if has_link:
             self.link_box = words.boundingRect(space, LINK_WRAP, self.link_text())
-        gap = 8 if look_up else 0
+        gap = 8 if has_link else 0
         height = self.text_box.height() + gap + self.link_box.height()
         width = max(self.text_box.width(), self.link_box.width())
         self.setFixedSize(width + 2 * PADDING, height + 2 * PADDING + TAIL)
@@ -59,9 +62,11 @@ class Bubble(QWidget):
 
         # Longer lines stay up longer, so there is time to read them
         reading_time = 3000 + 70 * len(text)
-        self.timer.start(reading_time * 2 if look_up else reading_time)
+        self.timer.start(reading_time * 2 if has_link else reading_time)
 
     def link_text(self):
+        if self.offer:
+            return self.offer[0]
         return f"Look up: {self.look_up} >"
 
     def stay_near(self, elephant):
@@ -104,7 +109,7 @@ class Bubble(QWidget):
         box = QRect(PADDING, top + PADDING, TEXT_WIDTH, self.text_box.height())
         painter.setPen(INK)
         painter.drawText(box, self.wrap, self.text)
-        if self.look_up:
+        if self.look_up or self.offer:
             box = QRect(PADDING, box.bottom() + 9, TEXT_WIDTH, self.link_box.height())
             painter.setPen(LINK)
             painter.drawText(box, LINK_WRAP, self.link_text())
@@ -114,3 +119,5 @@ class Bubble(QWidget):
             if self.look_up:
                 QDesktopServices.openUrl(QUrl(WIKIPEDIA + quote(self.look_up)))
             self.hide()
+            if self.offer:
+                self.offer[1]()

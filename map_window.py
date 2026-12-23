@@ -188,7 +188,7 @@ class Shelf(QWidget):
         for number in range(len(SOUVENIRS)):
             x = number % SLOTS * self.across
             y = number // SLOTS * PLANK
-            if number == self.chosen:
+            if number == self.chosen and number < len(self.things):
                 painter.fillRect(x, y, self.across, PLANK - 10, HOVER)
             if number < len(self.things):
                 souvenir, _ = self.things[number]

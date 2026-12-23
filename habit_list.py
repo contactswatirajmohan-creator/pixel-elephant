@@ -164,6 +164,7 @@ class HabitList(QWidget):
     asked_for_map = Signal()
     asked_for_plan = Signal()
     asked_for_shelf = Signal()
+    asked_for_news = Signal()
     picked_step = Signal(str)  # you clicked a step from your map
     asked_for_today = Signal()
     picked_day = Signal(str)
@@ -207,6 +208,7 @@ class HabitList(QWidget):
             self.add_link("Choose some habits >", self.asked_for_habits.emit)
         self.add_link("Your map >", self.asked_for_map.emit)
         self.add_link("Habits this week >", self.asked_for_week.emit)
+        self.add_link("Today's news >", self.asked_for_news.emit)
         if has_company:
             self.add_link("Stop sitting with me", self.stop_company.emit)
         elif "away" not in links:

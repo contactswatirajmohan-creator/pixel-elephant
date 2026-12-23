@@ -1,3 +1,4 @@
+import math
 import random
 import sys
 from datetime import date, timedelta
@@ -14,6 +15,7 @@ import goals
 import habits
 import login
 import map_window
+import news
 import safe_file
 import story
 import things_art
@@ -41,8 +43,10 @@ from lines import (
     LIST_OPENS,
     NEW_MAP,
     NEW_WEEK,
+    NEWS_IS_HERE,
     PICK_TODAY,
     PLAN_WEEK,
+    READ_NEWS,
     SEE_SHELF,
     SIGN_SAYS,
     STEP_DONE,
@@ -60,6 +64,7 @@ from mac_desktop import (
     someone_is_here,
 )
 from meeting import Meeting
+from news_window import NewsWindow
 from pixels import draw_elephant, draw_thing
 
 GRID = 32  # the drawing is 32 pixels wide and tall
@@ -214,6 +219,12 @@ class Elephant(QWidget):
         self.habit_list.asked_for_map.connect(self.open_map)
         self.habit_list.picked_step.connect(self.tick_step)
 
+        self.news_window = None  # made when you first open it
+        self.news_lines = Deck(NEWS_IS_HERE)
+        self.paper_round = news.PaperRound()
+        self.paper_round.came_back.connect(self.refresh_news)
+        self.habit_list.asked_for_news.connect(self.open_news)
+
         self.company_lines = {when: Deck(lines) for when, lines in COMPANY.items()}
         self.habit_list.asked_for_company.connect(self.ask_about_work)
         self.habit_list.start_company.connect(self.start_sitting)
@@ -301,6 +312,7 @@ class Elephant(QWidget):
             self.welcome_back(away)
         else:
             self.think_about_adventure()
+            self.think_about_news()
 
     def is_occupied(self):
         return bool(self.sitting or self.away or self.trip)
@@ -574,6 +586,46 @@ class Elephant(QWidget):
         if self.habit_list.isVisible():
             self.open_list()
 
+    def is_reading(self):
+        """Do you have the map or the news open?"""
+        windows = [self.map, self.news_window]
+        return any(window is not None and window.isVisible() for window in windows)
+
+    # --- The news ---
+
+    def think_about_news(self):
+        """Once a day: fetch the headlines, and tell you when they're here."""
+        if not about_you.have_met():
+            return
+        if not news.todays():
+            if self.paper_round.should_go():
+                self.paper_round.go()
+        elif not news.was_announced() and not self.busy():
+            news.mark_as_announced()
+            self.step_forward()
+            self.change_mood("standing")
+            self.say(self.news_lines.draw(), offer=(READ_NEWS, self.open_news))
+            self.bubble.timer.start(LAST_WORD)
+
+    def open_news(self):
+        if self.habit_list.isVisible():
+            self.habit_list.close()
+        if self.news_window is None:
+            self.news_window = NewsWindow()
+            self.news_window.asked_again.connect(self.open_news)
+        if news.todays():
+            news.mark_as_announced()  # you found it before he could tell you
+        else:
+            self.paper_round.go()
+        self.news_window.appear(self.paper_round.is_out())
+
+    def refresh_news(self):
+        if self.news_window is not None and self.news_window.isVisible():
+            self.news_window.fill()
+            self.news_window.to_the_middle()
+            if news.todays():
+                news.mark_as_announced()
+
     # --- Adventures ---
 
     def think_about_adventure(self):
@@ -584,7 +636,7 @@ class Elephant(QWidget):
         using = self.habit_list.isVisible() or self.bubble.isVisible()
         if using or self.trip or self.sitting or self.picked_up or self.meeting:
             return
-        if self.map is not None and self.map.isVisible():
+        if self.is_reading():
             return
         if self.away:
             if adventure.minutes_left() == 0:
@@ -656,7 +708,7 @@ class Elephant(QWidget):
         self.change_mood("away")
 
     def read_sign(self):
-        time = diary.in_words(max(1, adventure.minutes_left()))
+        time = diary.in_words(max(1, math.ceil(adventure.minutes_left())))
         words = self.sign_lines.draw().replace("{time}", time)
         self.say(words.replace("{Time}", time[0].upper() + time[1:]))
 
@@ -797,18 +849,18 @@ class Elephant(QWidget):
 
     # --- Talking ---
 
-    def say(self, text, look_up=None):
+    def say(self, text, look_up=None, offer=None):
         if self.habit_list.isVisible():
             self.habit_list.close()  # one piece of paper at a time
-        self.last_words = (text, look_up)
-        self.bubble.say(self, text, look_up)
+        self.last_words = (text, look_up, offer)
+        self.bubble.say(self, text, look_up, offer)
 
     def busy(self):
         return (
             self.mood in ("napping", "carried")
             or self.bubble.isVisible()
             or self.meeting is not None
-            or (self.map is not None and self.map.isVisible())
+            or self.is_reading()
             or self.habit_list.isVisible()
             or self.is_occupied()
         )
@@ -964,6 +1016,7 @@ class Elephant(QWidget):
         menu.addAction("Your map", self.open_map)
         menu.addAction("Today's list", self.open_list)
         menu.addAction("The shelf", self.open_shelf)
+        menu.addAction("Today's news", self.open_news)
         menu.addAction("Tell me something", self.tell_me_something)
         if self.last_words:
             menu.addAction("Say that again", self.say_that_again)
