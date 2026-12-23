@@ -23,6 +23,7 @@ from land import (
     Land,
     blocks,
 )
+from outdoors import GO_UP, ViewButton
 from pixels import draw_thing
 from shop_art import WRAPPED
 from shop_things import SHOPS, THINGS, small_picture
@@ -33,7 +34,7 @@ WALL = 48  # and without the gap
 SKY = ["#2b2a4f", "#3a3464", "#524478", "#72568a", "#98698f", "#c08890", "#e0ab92"]
 BULBS = ["#f6c844", "#e8b0b8", "#9fd3c7", "#fdf8ec"]
 PLANT_SPOTS = [0, 13, 38, 50]  # beside his front door
-CORNER = -34  # round this corner is the park
+CORNER = 280  # past the last shop is the way to the park
 DOORWAY = 7  # how many pictures it takes to go in
 
 # For each shop: the wall, its shady side, the two colours of the awning
@@ -57,6 +58,7 @@ class Street(Land):
         self.shop = "treats"
         self.has_gift = False
         self.going_in = 0  # how far through the door he is
+        self.button = ViewButton(GO_UP, self)
 
     def show_street(self, shop):
         """Draw it again: there may be a new plant, or a present on the step."""

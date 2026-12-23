@@ -92,7 +92,10 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `life_pages.py`: what you want from life, on the note on his wall
 - `park.py`: the rules for the park: one new fact a day from each friend
 - `park_friends.py`: who they are, what they talk about, and all their facts
-- `park_art.py`, `park_map.py`: what they look like, and the park itself
+- `park_art.py`, `park_drawings.py`: what they look like, and the things to play on
+- `park_map.py`: the park from the front
+- `from_above.py`: his house, the shops and the park from above, and how he finds his way
+- `outdoors.py`: what those two pictures share
 - `park_pages.py`: the pages for the park, and for the street outside his door
 - `secret_sky.py`: something behind the Moon
 - `tales.py`: the stories he tells you in return (spoilers!)

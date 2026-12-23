@@ -36,6 +36,7 @@ from calendar_pages import CalendarPages
 from day_pages import DayPages
 from days_picture import Days
 from deck import Deck
+from from_above import FromAbove
 from goal_pages import GoalPages
 from house_map import House
 from house_pages import HousePages
@@ -232,6 +233,15 @@ def knows_about_the_park():
     return bool(safe_file.read(FILE).get("knows about the park"))
 
 
+def knows_about_the_view():
+    return bool(safe_file.read(FILE).get("knows about the view"))
+
+
+def sees_from_above():
+    """Which of the two views of the outdoors you used last."""
+    return bool(safe_file.read(FILE).get("from above"))
+
+
 def knows_about_big_goals():
     return bool(safe_file.read(FILE).get("knows about big goals"))
 
@@ -318,6 +328,7 @@ class MapWindow(
         self.in_park = None  # who he's with in the park, or what he's playing on
         self.park_page = 0  # which page of what that friend has said
         self.chat = ""
+        self.from_above = sees_from_above()
         self.new_book = None  # one that isn't on the shelf yet
         self.book_question = 0
         self.present = 0  # which present you are looking at
@@ -427,6 +438,13 @@ class MapWindow(
         self.ground.picked.connect(self.go_to_friend)
         self.ground.arrived.connect(self.has_left_park)
         self.ground.hide()
+        self.above = FromAbove()
+        self.above.picked.connect(self.go_from_above)
+        self.above.arrived.connect(self.has_arrived)
+        self.above.went_in.connect(self.is_inside)
+        self.above.hide()
+        for picture in (self.street, self.ground, self.above):
+            picture.button.clicked.connect(self.turn_view)
         self.world = World()
         self.world.picked_place.connect(self.read_place)
         self.world.hide()
@@ -491,6 +509,7 @@ class MapWindow(
         everything.addWidget(self.sky)
         everything.addWidget(self.street)
         everything.addWidget(self.ground)
+        everything.addWidget(self.above)
         everything.addWidget(self.world)
         everything.addWidget(self.days)
         everything.addWidget(self.house)
@@ -499,6 +518,9 @@ class MapWindow(
         height = 38 + BAR + self.land.height() + BELOW + FOOT + 6 * 8
         self.setFixedSize(self.land.width() + 2 * MARGIN, height)
         everything.activate()  # now, because letters are cut to fit the page
+
+    def remember_view(self, from_above):
+        remember(**{"from above": from_above})
 
     def bar_button(self, words, action):
         button = QPushButton(words)

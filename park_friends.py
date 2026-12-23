@@ -1,7 +1,7 @@
 """Who's in the park, what they talk about, and the facts they tell you.
 
-To add a friend: add them to FRIENDS here, and draw them in park_map.py. Every fact
-was checked first. "look up" is the name of its page on Wikipedia, so that you can
+To add a friend: add them to FRIENDS here, and draw them in park_drawings.py. Every
+fact was checked first. "look up" is the name of its page on Wikipedia, so that you can
 read more.
 """
 
@@ -9,6 +9,7 @@ FRIENDS = {
     "duck": {
         "name": "Invoice",
         "is": "a duck",
+        "has": "a duck with a top hat",
         "theme": "money",
         "chats": [
             "INVOICE: You owe me for the bread.\n"
@@ -98,6 +99,7 @@ FRIENDS = {
     "giraffe": {
         "name": "Attic",
         "is": "a giraffe",
+        "has": "a giraffe with a telescope",
         "theme": "space",
         "chats": [
             "ATTIC: It's colder up here.\n"
@@ -183,6 +185,7 @@ FRIENDS = {
     "cheetah": {
         "name": "Pronto",
         "is": "a cheetah",
+        "has": "a cheetah with a monocle",
         "theme": "the mind",
         "chats": [
             "PRONTO: You're out of breath.\n"
@@ -275,6 +278,7 @@ FRIENDS = {
     "tortoise": {
         "name": "Presently",
         "is": "a tortoise",
+        "has": "a tortoise with a garden",
         "theme": "the Earth",
         "chats": [
             "PRESENTLY: Good morning.\n"
@@ -363,6 +367,7 @@ FRIENDS = {
     "monkey": {
         "name": "Fidget",
         "is": "a monkey",
+        "has": "a monkey with a hard hat",
         "theme": "machines",
         "chats": [
             "FIDGET: Look, no hands!\n"
@@ -446,6 +451,189 @@ FRIENDS = {
                 "from the person asking, who had no idea. Clever AI does this too: "
                 "the right answer, for the wrong reason.",
                 "look up": "Clever Hans",
+            },
+        ],
+    },
+    "owl": {
+        "name": "Overdue",
+        "is": "an owl",
+        "has": "an owl with an old hat",
+        "theme": "history",
+        "chats": [
+            "OVERDUE: You're late.\n"
+            "ME: For what?\n"
+            "OVERDUE: I'll find something.",
+            "ME: Where did you get the hat?\n"
+            "OVERDUE: 1780.\n"
+            "ME: That's a when.\n"
+            "OVERDUE: It's a very good hat.",
+            "OVERDUE: Fidget borrowed a book in March.\n"
+            "ME: Did it come back?\n"
+            "OVERDUE: As a boat.",
+            "OVERDUE: I'm writing the history of this park.\n"
+            "ME: Am I in it?\n"
+            "OVERDUE: You're a footnote.\n"
+            "ME: What does it say?\n"
+            "OVERDUE: \"Fell off the slide. Twice.\"",
+            "OVERDUE: I saw Pronto last night.\n"
+            "ME: Doing what?\n"
+            "OVERDUE: Looking at a leaf.\n"
+            "ME: MY leaf?\n"
+            "OVERDUE: I'm a historian. I don't guess. Yes.",
+            "ME: Do you ever sleep?\n"
+            "OVERDUE: All day.\n"
+            "ME: It's day now.\n"
+            "OVERDUE: And look who's shouting.",
+        ],
+        "facts": [
+            {
+                "text": "The oldest written complaint we know of is on a clay tablet, "
+                "from about 1750 BC. A man called Nanni had paid for good copper, and "
+                "was sent bad copper. He was furious. The seller's name was Ea-nasir. "
+                "People still make jokes about him. Send the good copper.",
+                "look up": "Complaint tablet to Ea-nāṣir",
+            },
+            {
+                "text": "Cleopatra lived closer to the Moon landing than to the "
+                "building of the Great Pyramid. The pyramid went up around 2600 BC. "
+                "She died in 30 BC, and people stood on the Moon in 1969. To her, it "
+                "was already ancient. Old things have older things.",
+                "look up": "Cleopatra",
+            },
+            {
+                "text": "There was teaching at Oxford as early as 1096. The Aztecs "
+                "are said to have founded their great city, Tenochtitlan, in 1325. So "
+                "somebody was late with an essay in Oxford before there was an Aztec "
+                "empire. History doesn't wait its turn.",
+                "look up": "University of Oxford",
+            },
+            {
+                "text": "In 1932, Australia sent soldiers with two machine guns "
+                "against about 20,000 emus that were eating the wheat. The emus "
+                "scattered, and kept eating. After about a month, the soldiers went "
+                "home. There were still plenty of emus. I'm not saying that birds "
+                "won. I'm a bird.",
+                "look up": "Emu War",
+            },
+            {
+                "text": "In 1901, divers brought a lump of bronze up from a Roman "
+                "shipwreck. It was a machine with at least 30 gears, about 2,000 "
+                "years old, that worked out where the Sun and Moon would be. Nothing "
+                "as clever turns up again for well over a thousand years.",
+                "look up": "Antikythera mechanism",
+            },
+            {
+                "text": "In July 1518, a woman in Strasbourg started to dance in the "
+                "street, and couldn't stop. Soon there were dozens, perhaps hundreds. "
+                "The city thought that they had to dance it out, so it hired "
+                "musicians. That made it worse. Nobody's sure why it happened. "
+                "Perhaps it was stress.",
+                "look up": "Dancing plague of 1518",
+            },
+            {
+                "text": "A volcano in Indonesia blew up in 1815, and the next year had "
+                "no summer. It snowed in New York State in June. By a lake in "
+                "Switzerland, some friends were stuck indoors, so they had a contest: "
+                "who can write the scariest story? Mary Shelley began Frankenstein.",
+                "look up": "Year Without a Summer",
+            },
+            {
+                "text": "There's a book from the 1400s that nobody can read. The "
+                "letters aren't from any alphabet we know, and the plants in it don't "
+                "seem to exist. The best codebreakers of the Second World War tried, "
+                "and gave up. It's either a great secret or a great joke.",
+                "look up": "Voynich manuscript",
+            },
+        ],
+    },
+    "frog": {
+        "name": "Verbatim",
+        "is": "a frog",
+        "has": "a frog with a beret",
+        "theme": "words",
+        "chats": [
+            "VERBATIM: Good evening.\n"
+            "ME: Is it?\n"
+            "VERBATIM: It's a greeting, not a report.",
+            "ME: What are you writing?\n"
+            "VERBATIM: A poem about the pond.\n"
+            "ME: How does it go?\n"
+            "VERBATIM: \"Wet.\"\n"
+            "ME: Is that all of it?\n"
+            "VERBATIM: I cut the rest.",
+            "VERBATIM: Invoice sends me a bill for every word.\n"
+            "ME: What do you do?\n"
+            "VERBATIM: I say \"quack\". It costs the same, and it hurts.",
+            "ME: What's the word for when you like somebody and you hide behind a "
+            "bin?\n"
+            "VERBATIM: \"Tuesday\", in your case.",
+            "VERBATIM: You said \"um\" nine times to Pronto.\n"
+            "ME: You counted?\n"
+            "VERBATIM: I wrote them down. They're some of your best work.",
+            "VERBATIM: Presently told me a story.\n"
+            "ME: A good one?\n"
+            "VERBATIM: I'll know in April.",
+        ],
+        "facts": [
+            {
+                "text": "The word \"robot\" comes from a play, from 1920, by the Czech "
+                "writer Karel Čapek. His brother Josef came up with it, from "
+                "\"robota\": forced work. And in the play they aren't machines. "
+                "They're made of something like flesh. Don't tell Fidget. There'd be "
+                "questions.",
+                "look up": "R.U.R.",
+            },
+            {
+                "text": "In 1934, a big American dictionary had the word \"dord\" in "
+                "it. It meant density. There's no such word. Somebody had sent in a "
+                "note that said \"D or d\", and it was typed as one word. It took "
+                "about five years for anybody to notice. Nobody had looked it up.",
+                "look up": "Dord",
+            },
+            {
+                "text": "A girl heard an old song, in which they killed an earl and "
+                "\"laid him on the green\". She heard \"Lady Mondegreen\", and was sad "
+                "for her for years. In 1954, she wrote about it. So a misheard song "
+                "is now called a mondegreen. The lady never lived, and she's in the "
+                "dictionary.",
+                "look up": "Mondegreen",
+            },
+            {
+                "text": "From 1977, deaf children in Nicaragua were brought together "
+                "in schools for the first time. They'd each had a few gestures at "
+                "home. Among themselves, they made a whole new language, with a "
+                "grammar. Nobody taught it to them. People who study languages came "
+                "to learn it from the children.",
+                "look up": "Nicaraguan Sign Language",
+            },
+            {
+                "text": "On the island of La Gomera, people whistle Spanish. It isn't "
+                "a code. It's the language, turned into whistles, and it can carry up "
+                "to five kilometres across the valleys. Every child there has learned "
+                "it at school since 1999. I can only do \"ribbit\".",
+                "look up": "Silbo Gomero",
+            },
+            {
+                "text": "Nobody could read the clay tablets from ancient Crete. Alice "
+                "Kober filled notebooks with the patterns in them. Then in 1952 "
+                "Michael Ventris, who was an architect, solved it: they were in very "
+                "old Greek. And what did they say? Lists. Sheep, wool and grain.",
+                "look up": "Linear B",
+            },
+            {
+                "text": "Here are two shapes, one round and one spiky. Which one is "
+                "called \"bouba\", and which is \"kiki\"? Nearly everybody says that "
+                "the round one's bouba. It works in many languages. Even chicks a few "
+                "days old seem to agree. So words aren't only made up.",
+                "look up": "Bouba/kiki effect",
+            },
+            {
+                "text": "This is a real sentence: \"Buffalo buffalo Buffalo buffalo "
+                "buffalo buffalo Buffalo buffalo.\" To buffalo somebody is to bully "
+                "them. So bison from Buffalo, bullied by bison from Buffalo, bully "
+                "bison from Buffalo. Read it slowly. Then have a biscuit.",
+                "look up": "Buffalo buffalo Buffalo buffalo buffalo buffalo Buffalo "
+                "buffalo",
             },
         ],
     },

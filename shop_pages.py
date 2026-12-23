@@ -46,8 +46,11 @@ class ShopPages(BookPages):
         is_world = self.view == "world"
         if is_world:
             self.show_where_he_is()
-        is_street = self.view in STREET_VIEWS
-        is_park = self.view == "park"
+        is_above = self.from_above and self.is_outdoors()
+        if is_above:
+            self.show_from_above()
+        is_street = self.view in STREET_VIEWS and not is_above
+        is_park = self.view == "park" and not is_above
         if is_park:
             self.ground.show_park()
         is_books = self.view in BOOK_PAGES
@@ -67,7 +70,7 @@ class ShopPages(BookPages):
             self.street.show_street(at)
             if self.street.going_to != self.street.spot_of(at):
                 self.street.walk_to(at)
-        else:
+        elif self.view not in STREET_VIEWS:
             self.bound_for = None
         is_days = self.tabs["day"].isChecked()
         if is_days:
@@ -80,9 +83,10 @@ class ShopPages(BookPages):
         self.street.setVisible(is_street)
         self.world.setVisible(is_world)
         self.ground.setVisible(is_park)
+        self.above.setVisible(is_above)
         self.house.setVisible(is_home)
-        others = (is_street, is_park, is_world, is_home, is_days, self.is_on_moon)
-        self.land.setVisible(not any(others))
+        others = (is_street, is_park, is_above, is_world, is_home, is_days)
+        self.land.setVisible(not any(others) and not self.is_on_moon)
         self.land.update()
 
     def click_moon(self):

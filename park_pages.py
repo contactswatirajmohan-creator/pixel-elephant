@@ -17,13 +17,14 @@ LIST = 176  # how tall the list in the park is
 WELCOME = (
     "Everybody's here. Nobody planned it. That's what makes it a park.\n\n"
     "Click a friend, and I'll walk over. We talk, and then you get to ask for a fact. "
-    "Each of them knows about something different, and has a new one every day.\n\n"
-    "Or click the swing. I'm just saying. The swing's free."
+    "You can see what each of them knows about. That's what the hats are for.\n\n"
+    "The tree stumps are free seats. Somebody's coming. I don't know who. I've dusted."
 )
 OUTSIDE = (
     "Fresh air. I've got my scarf. I've got my leaf. I'm ready for nearly "
     "everything.\n\n"
-    "The shops are that way. The park's round the corner. Where are we going?"
+    "The shops are that way. The park's past the shops, over the bridge. Click where "
+    "you want to go, and I'll walk. Click again if you're in a hurry. I'm not."
 )
 
 
@@ -32,22 +33,73 @@ class ParkPages:
 
     # --- Walking home, and out again ---
 
+    def is_outdoors(self):
+        return self.view in (*STREET_VIEWS, "park")
+
+    def turn_view(self):
+        """From above, or from the front. He stays where he is."""
+        self.from_above = not self.from_above
+        self.remember_view(self.from_above)
+        if self.from_above:
+            self.above.put_him_at(self.where_he_goes())
+            self.above.start_doing()
+        elif self.view == "park":
+            self.ground.put_him_at(self.in_park or "gate")
+            self.ground.chosen = self.in_park
+            self.ground.start_doing()
+        else:
+            self.street.put_him_at(self.where_he_goes())
+        self.refresh()
+        if self.bound_for:  # he was on his way, so now he's there
+            self.has_arrived()
+
+    def show_new_view(self):
+        if not self.from_above:
+            self.turn_view()
+
+    def where_he_goes(self):
+        """Where he should be, or be on his way to, on the page that's open."""
+        if self.view == "park":
+            return self.in_park or "gate"
+        return self.bound_for or (self.shop if self.view == "shops" else "home")
+
+    def show_from_above(self):
+        """He walks there from wherever he was, unless he was indoors."""
+        if not self.house.isHidden():
+            self.above.put_him_at("home")
+        to = self.where_he_goes()
+        self.above.show_map(to)
+        self.above.walk_to("gate" if to == "park" else to)
+
+    def go_from_above(self, name):
+        """You clicked something in the picture from above."""
+        if self.above.is_walking() and name == self.above.chosen:
+            self.above.hurry()
+        elif name == "home":
+            self.walk_home()
+        elif name in SHOPS:
+            self.go_to_shop(name)
+        elif name == "park":
+            self.to_park()
+        else:
+            if self.view != "park":
+                self.look_at("park")
+            self.go_to_friend(name)
+
     def walk_home(self):
         """He walks to his front door, and then goes in. Click again to skip it."""
-        if self.bound_for == "home" and self.street.is_walking():
-            self.street.put_him_at("home")
-            self.go_in()
+        street = self.above if self.from_above else self.street
+        if self.bound_for == "home" and street.is_walking():
+            street.put_him_at("home")
+            street.go_in()
             return
         self.bound_for = "home"
         if self.view not in STREET_VIEWS:
             self.look_at("outside")
-            return
-        self.show_the_right_picture()
-        if not self.street.is_walking():
-            self.go_in()
-
-    def go_in(self):
-        self.street.go_in()
+        else:
+            self.show_the_right_picture()
+        if not street.is_walking():
+            street.go_in()
 
     def go_outside(self):
         """He stands outside his door, until you say where to go."""
@@ -55,7 +107,7 @@ class ParkPages:
         self.look_at("outside")
 
     def to_park(self):
-        """Off to the left, and round the corner. It's quick from his own door."""
+        """Past the shops, and over the bridge. Click again to skip the walk."""
         if self.view not in STREET_VIEWS or self.bound_for == "park":
             self.look_at("park")
             return
@@ -65,7 +117,7 @@ class ParkPages:
     def has_arrived(self):
         """He's walked to where he was going in the street."""
         if self.bound_for == "home":
-            self.go_in()
+            (self.above if self.from_above else self.street).go_in()
         elif self.bound_for == "park":
             self.look_at("park")
 
@@ -84,9 +136,7 @@ class ParkPages:
             row = Entry(what["name"], "shop", False)
             row.picked.connect(lambda shop=shop: self.go_to_shop(shop))
             rows.append(row)
-        count = len(FRIENDS) - len(park.talked_today())
-        side = f"{count} coin{'s' * (count > 1)}" if count else "friends"
-        row = Entry("The park", side, False)
+        row = Entry("The park", "friends", False)
         row.picked.connect(self.to_park)
         rows.insert(0, row)
         self.add_scroll(rows, 196)
@@ -104,7 +154,7 @@ class ParkPages:
             self.leave_park()
             return
         self.in_park = name
-        self.ground.go_to(name)
+        (self.above if self.from_above else self.ground).go_to(name)
         if name in FRIENDS:
             self.chat = park.chat(name)
             self.park_page = len(self.park_pages()) - 1
@@ -115,6 +165,9 @@ class ParkPages:
     def leave_park(self):
         """Out of the gate, and home."""
         self.in_park = None
+        if self.from_above:
+            self.walk_home()
+            return
         self.ground.go_to("out")
         self.show_side()
         if not self.ground.is_walking():  # he hadn't come in yet
@@ -166,13 +219,13 @@ class ParkPages:
         who = self.in_park
         park.tell_fact(who)
         coins.pay_for_talk(who)
-        self.ground.show_park()
+        self.show_the_right_picture()
         self.read_park(len(self.park_pages()) - 1, slowly=True)
         is_all = len(park.talked_today()) == len(FRIENDS)
         self.say("everybody talked" if is_all else "learned something")
         self.show_coins()
         if is_all:
-            self.ground.celebrate()
+            (self.above if self.from_above else self.ground).celebrate()
 
     def show_park(self):
         talked = park.talked_today()
@@ -200,8 +253,9 @@ class ParkPages:
             name = page["fact"]["look up"]
             self.add_buttons(("Read more about it", lambda: self.look_up(name)))
         elif not park.fact_today(self.in_park):
-            pay = " (1 coin)" if coins.TALK == 1 else f" ({coins.TALK} coins)"
-            self.add_buttons((f"Tell me a fact{pay}", self.ask_for_fact), yellow=True)
+            is_paid = len(park.talked_today()) < coins.TALKS_A_DAY
+            words = "Tell me a fact (1 coin)" if is_paid else "Tell me a fact"
+            self.add_buttons((words, self.ask_for_fact), yellow=True)
         else:
             last = len(pages) - 1
             again = ("Today's fact again", lambda: self.read_park(last))
@@ -222,3 +276,5 @@ class ParkPages:
         self.ground.put_him_at("out")
         self.ground.walk_to("gate")
         self.read_park()
+        if self.from_above:
+            self.show_from_above()

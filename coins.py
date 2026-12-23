@@ -30,6 +30,7 @@ WEEK = 10  # extra, for finishing all of them
 GOAL = 25  # a whole goal for the month
 BRAVE_THING = 3
 TALK = 1  # a friend in the park has told you something, once a day for each
+TALKS_A_DAY = 5  # only this many pay, however many friends he makes
 WELCOME = 10  # so that your purse is never empty the first time
 
 GIFT_DAY = 6  # Sunday, because Monday is 0
@@ -122,7 +123,9 @@ def pay_for_habits(day):
 
 
 def pay_for_talk(friend):
-    pay(f"park {habits.today()} {friend}", TALK)
+    today = f"park {habits.today()}"
+    if sum(paid.startswith(today) for paid in read()["earned"]) < TALKS_A_DAY:
+        pay(f"{today} {friend}", TALK)
 
 
 def pay_for_step(tag, was_for_week):

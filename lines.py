@@ -641,6 +641,7 @@ NEW_LETTERS = "I've written you a letter. There's a page for them now. It's got 
 NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into months."
 NEW_YEAR = "I've put what you want from life on my wall, where I can see it from bed."
 NEW_PARK = "There's a park! With my friends in it. Click one. Not Pronto first. Fine. Pronto."
+NEW_VIEW = "Look! You can see everything from up here. Click somewhere, and I'll walk."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
 ON_THE_MOVE = "Can't stop, I'm walking. Ask me again when I've stood still for a bit."
 NEW_LUCK = "Two new pages: Luck, and Him. I'm Him. Start wherever you like."

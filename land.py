@@ -59,6 +59,7 @@ class Land(QWidget):
     picked_moon = Signal()
     arrived = Signal()  # he has walked to where he was going
     stride = STRIDE
+    zoom = ZOOM
     stands_at = GROUND + 3  # where his feet are
 
     def __init__(self):
@@ -129,7 +130,7 @@ class Land(QWidget):
         return self.he_is_at != self.going_to
 
     def celebrate(self):
-        middle = (self.he_is_at + HERO / 2) * ZOOM
+        middle = (self.he_is_at + HERO / 2) * self.zoom
         for _ in range(60):
             colour = random.choice(["#f6c844", "#e8b0b8", "#fdf8ec", "#9fd3c7"])
             across, up = random.uniform(-9, 9), random.uniform(-22, -8)
@@ -199,7 +200,7 @@ class Land(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.drawPixmap(0, 0, self.background)
-        painter.scale(ZOOM, ZOOM)
+        painter.scale(self.zoom, self.zoom)
         self.draw_snow(painter)
 
         self.draw_him(painter)

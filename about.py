@@ -28,7 +28,7 @@ IN_ONE_LINE = {
     "him": "Him: my own life. It carries on, whatever you tick.",
     "world": "World: finish your day to earn lanterns. Lanterns open new places.",
     "life": "The note by his bed: nothing to finish, only to look forward to.",
-    "outside": "Outside his door: the shops one way, the park the other.",
+    "outside": "Outside his door: the shops, and then the park, over the bridge.",
     "park": "The park: talk to a friend, and get a fact. One new one each, every day.",
     "home": "Inside: everything you gave him, and everything he found.",
     "about": "About: how it all works. No exam.",
@@ -166,7 +166,7 @@ SECTIONS = [
         f"A TASK FOR ONE DAY  {coins.TASK}, for the first {coins.TASKS_A_DAY} a day\n"
         f"A STEP OF A GOAL    {coins.STEP}\n"
         f"TODAY'S BRAVE THING {coins.BRAVE_THING}\n"
-        f"A FRIEND'S FACT     {coins.TALK}, from each friend, once a day\n"
+        f"A FRIEND'S FACT     {coins.TALK}, for the first {coins.TALKS_A_DAY} a day\n"
         f"A GOAL FOR THE WEEK {coins.WEEK_GOAL}\n"
         f"ALL OF THE WEEK     {coins.WEEK} extra\n"
         f"A BOOK YOU FINISHED {FOR_READING}\n"
@@ -187,11 +187,11 @@ SECTIONS = [
     ),
     (
         "The park",
-        "It's round the corner from my house. Click \"Go outside\" at home, or "
-        "\"Park\" at the top. Click my house in the street, and I'll walk back.\n\n"
-        "Click a friend. I walk over, we talk, and then you can ask for a fact. Each "
-        "of them has a subject: money, space, the mind, the Earth, and machines. One "
-        "new fact each a day, and one coin for each.\n\n"
+        "It's past the shops, over the bridge. \"See it from above\" shows you all of "
+        "it, and I walk to wherever you click. Click twice to skip the walk.\n\n"
+        "Click a friend. We talk, and then you can ask for a fact. Each of them has a "
+        "subject, and wears something that goes with it. One new fact each a day. The "
+        f"first {coins.TALKS_A_DAY} facts a day pay a coin each.\n\n"
         "Every fact is real, and was checked. \"Read more about it\" opens its page on "
         "Wikipedia. With \"< earlier\" you can go back to what they've told you.\n\n"
         "There's a bench, a swing, a slide, a jungle gym and a bicycle. They pay "
