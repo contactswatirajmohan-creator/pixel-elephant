@@ -1,0 +1,334 @@
+"""The goal pages of the map: big goals, this month, one goal, and putting away.
+
+map_window.py is the window. These are the pages it can show on the left.
+"""
+
+from datetime import date
+
+from PySide6.QtWidgets import QLineEdit, QPushButton
+
+import breakdown
+import goals
+import habits
+from map_rows import LEFT, Entry, Progress, Step
+
+
+def this_month():
+    return date.fromisoformat(habits.today()).strftime("%B")
+
+
+def next_month():
+    month = int(habits.today()[5:7]) % 12 + 1
+    return date(2000, month, 1).strftime("%B")
+
+
+class GoalPages:
+    """MapWindow is built on top of this, so "self" is the window."""
+
+    # --- Big goals ---
+
+    def show_big_goals(self):
+        big = goals.big_goals()
+        if not big:
+            self.add_words(
+                "What do you want from life? A book, a garden, a different job. It "
+                "doesn't have to fit in a month. We'll cut it up together."
+            )
+        rows = []
+        for goal in big:
+            pieces = goals.pieces_of(goal["id"])
+            about = "" if pieces else "break it down >"
+            row = Progress(goal["name"], *goals.count(pieces), about)
+            row.picked.connect(lambda tag=goal["id"]: self.open_big(tag))
+            rows.append(row)
+        self.add_scroll(rows, 220 if big else 130)
+        if len(big) < goals.MOST_BIG:
+            self.add_field("Add a big goal", self.add_big)
+        self.add_buttons(*self.away_button())
+
+    def open_big(self, tag):
+        self.look_at("one big", big=tag)
+
+    def add_big(self, name):
+        tag = goals.add_big(name)
+        if tag:
+            self.tell_the_others()
+            self.open_big(tag)
+            self.say("new big goal")
+        return tag
+
+    def show_one_big(self):
+        goal = self.big_goal()
+        self.add_buttons(("< All big goals", lambda: self.look_at("big")))
+        self.add_title(goal["name"])
+        now = [piece["id"] for piece in goals.on_the_map()]
+        rows = []
+        for piece in goals.pieces_of(goal["id"]):
+            is_now = piece["id"] in now
+            about = "reached" if piece.get("done") else ""
+            row = Progress(piece["name"], *goals.count([piece]), about, is_now)
+            row.picked.connect(lambda tag=piece["id"]: self.choose(tag))
+            rows.append(row)
+        if not rows:
+            rows.append(self.heading("Nothing here yet. Let's cut off a piece."))
+        self.add_scroll(rows, 122)
+        self.add_field(f"A piece of it for {this_month()}", self.add_piece)
+        self.add_buttons(("Help me break it down >", self.break_down), yellow=True)
+        self.add_buttons(
+            ("Edit", lambda: self.look_at("edit big")),
+            ("Ideas for luck >", lambda: self.look_at("ideas")),
+            ("Put away", lambda: self.put_away(goal["id"], "big")),
+        )
+
+    def big_goal(self):
+        big = goals.big_goals()
+        return next((goal for goal in big if goal["id"] == self.chosen_big), None)
+
+    def add_piece(self, name):
+        return self.add_goal(name, big=self.chosen_big)
+
+    # --- Help with breaking it down ---
+
+    def break_down(self):
+        self.look_at("break down")
+
+    def show_break_down(self):
+        goal = self.big_goal()
+        kind = breakdown.kind_of(goal)
+        self.add_title(goal["name"])
+        self.add_buttons((f"Sounds like {breakdown.NAMES[kind]}. Change?", self.rekind))
+        taken = [piece["name"] for piece in goals.pieces_of(goal["id"])]
+        rows = [self.heading(f"Pieces that could fit in {this_month()}")]
+        for name in breakdown.pieces(kind):
+            row = Entry(name, "added" if name in taken else "+ add", name in taken)
+            if name not in taken:
+                row.picked.connect(lambda name=name: self.add_piece(name))
+            rows.append(row)
+        self.add_scroll(rows, 176)
+        self.add_field("Or in your own words", self.add_piece)
+
+    def rekind(self):
+        goal = self.big_goal()
+        kind = breakdown.next_kind(breakdown.kind_of(goal))
+        goals.change_big(goal["id"], kind=kind)
+        self.show_side()
+
+    def show_step_ideas(self):
+        goal = self.goal()
+        big = goals.big_of(goal) or goal
+        self.add_title(goal["name"])
+        taken = [step["name"] for step in goal["steps"]]
+        rows = [self.heading("First steps, if you want them")]
+        for name in breakdown.steps_for(goal["name"], breakdown.kind_of(big)):
+            row = Entry(name, "added" if name in taken else "+ add", name in taken)
+            if name not in taken:
+                row.picked.connect(lambda name=name: self.add_step(name))
+            rows.append(row)
+        self.add_scroll(rows, 180)
+        self.add_step_field(goal)
+        self.add_buttons(("Done", lambda: self.look_at("goal")), yellow=True)
+
+    # --- This month ---
+
+    def show_all_goals(self):
+        """Everything you're working towards this month. Click one to open it."""
+        done, total = goals.count(self.goals)
+        self.add_total(f"{this_month()}, all together", done, total)
+        rows = []
+        for goal in self.goals:
+            big = goals.big_of(goal)
+            about = f"for: {big['name']}" if big else ""
+            about = "reached" if goal.get("done") else about
+            row = Progress(goal["name"], *goals.count([goal]), about)
+            row.picked.connect(lambda tag=goal["id"]: self.choose(tag))
+            rows.append(row)
+        self.add_scroll(rows, 200)
+        buttons = self.away_button()
+        if len(self.goals) < goals.MOST_GOALS:
+            buttons.insert(0, ("+ new goal", self.start_new_goal))
+        self.add_buttons(*buttons)
+
+    def show_new_goal(self):
+        self.add_words(f"What do you want to get done before {next_month()}?")
+        self.add_field("Such as: send five applications", self.add_goal)
+        big = goals.big_goals()
+        if big:
+            self.add_words("Or cut a piece off a big goal:")
+            rows = []
+            for goal in big:
+                row = Entry(goal["name"], "pieces >", is_chosen=False)
+                row.picked.connect(
+                    lambda tag=goal["id"]: self.look_at("break down", big=tag)
+                )
+                rows.append(row)
+            self.add_scroll(rows, 148)
+        if self.goals:
+            self.add_buttons(("< This month", lambda: self.look_at("goals")))
+        else:
+            self.add_buttons(*self.away_button())
+
+    def goal(self):
+        return next(goal for goal in self.goals if goal["id"] == self.chosen)
+
+    def show_way_round(self):
+        """Back to the list, or on to the goal before or after this one."""
+        buttons = [("< This month", lambda: self.look_at("goals"))]
+        if len(self.goals) > 1:
+            buttons.append(("< previous", lambda: self.go_along(-1)))
+            buttons.append(("next >", lambda: self.go_along(1)))
+        self.add_buttons(*buttons)
+
+    def go_along(self, by):
+        """The next goal along the road. After the last comes the first."""
+        tags = [goal["id"] for goal in self.goals]
+        self.choose(tags[(tags.index(self.chosen) + by) % len(tags)])
+
+    def show_goal(self):
+        goal = self.goal()
+        big = goals.big_of(goal)
+        self.show_way_round()
+        about = f"for: {big['name']}" if big else ""
+        bar = Progress(goal["name"], *goals.count([goal]), about, can_click=False)
+        self.rows.addWidget(bar)
+        for step in goal["steps"]:
+            row = Step(step)
+            row.ticked.connect(self.tick_step)
+            row.planned.connect(self.plan_step)
+            row.removed.connect(self.put_away)
+            self.rows.addWidget(row)
+        self.add_step_field(goal)
+
+        is_done = goal.get("done")
+        words = "Not done after all" if is_done else "I did it!"
+        buttons = [(words, lambda: self.tick_goal(goal["id"]))]
+        if not is_done and len(goal["steps"]) < goals.MOST_STEPS:
+            buttons.append(("Ideas", lambda: self.look_at("step ideas")))
+        buttons.append(("Edit", lambda: self.look_at("edit goal")))
+        buttons.append(("Put away", lambda: self.put_away(goal["id"], "goals")))
+        self.add_buttons(*buttons)
+
+    def add_step_field(self, goal):
+        if goal.get("done") or len(goal["steps"]) >= goals.MOST_STEPS:
+            return
+        first = "What's the first small step?"
+        self.add_field("Add the next step" if goal["steps"] else first, self.add_step)
+
+    # --- Changing the words ---
+
+    def show_edit_goal(self):
+        goal = self.goal()
+        self.add_words("Change any words you like. It saves as you type.")
+        self.add_edit(goal["id"], goal["name"])
+        for step in goal["steps"]:
+            self.add_edit(step["id"], step["name"], is_step=True)
+        big = goals.big_of(goal)
+        self.add_buttons(
+            ("Done", lambda: self.look_at("goal")),
+            ("Move it" if big else "Join to a big goal", self.start_moving),
+            ("Make it a big goal", self.make_big),
+            yellow=True,
+        )
+
+    def show_edit_big(self):
+        goal = self.big_goal()
+        self.add_words("Change any words you like. It saves as you type.")
+        self.add_edit(goal["id"], goal["name"])
+        kind = breakdown.NAMES[breakdown.kind_of(goal)]
+        self.add_buttons((f"Sounds like {kind}. Change?", self.rekind))
+        self.add_buttons(("Done", lambda: self.look_at("one big")), yellow=True)
+
+    def add_edit(self, tag, name, is_step=False):
+        field = QLineEdit(name)
+        field.setCursorPosition(0)  # show the start of a long name, not the end
+        field.setMaxLength(60)
+        field.setFixedSize(LEFT - 10, 30)
+        if is_step:
+            field.setTextMargins(14, 0, 0, 0)
+        field.textEdited.connect(lambda text: self.rename(tag, text))
+        field.returnPressed.connect(self.focusNextChild)
+        self.rows.addWidget(field)
+
+    def rename(self, tag, text):
+        """Only the words change, so the page can stay as it is while you type."""
+        goals.rename(tag, " ".join(text.split()))
+        self.goals = goals.on_the_map()
+        self.show_land()
+        self.tell_the_others()
+
+    def start_moving(self):
+        self.look_at("move goal")
+
+    def show_move_goal(self):
+        goal = self.goal()
+        self.add_words("Which big goal is this a piece of?")
+        rows = []
+        for big in goals.big_goals():
+            is_chosen = big["id"] == goal.get("big")
+            row = Entry(big["name"], "this one" if is_chosen else "", is_chosen)
+            row.picked.connect(lambda tag=big["id"]: self.move_under(tag))
+            rows.append(row)
+        row = Entry("None. It stands on its own", "", goals.big_of(goal) is None)
+        row.picked.connect(lambda: self.move_under(None))
+        rows.append(row)
+        self.add_scroll(rows, 250)
+
+    def move_under(self, big):
+        goals.move_under(self.chosen, big)
+        self.goals = goals.on_the_map()
+        self.look_at("goal")
+
+    def make_big(self):
+        big = goals.make_big(self.chosen)
+        if big is None:
+            self.say("big is full")
+            return
+        self.refresh()
+        self.tell_the_others()
+        self.look_at("one big", big=big)
+        self.say("made big")
+
+    # --- Put away ---
+
+    def away_button(self):
+        kept = len(goals.away())
+        return [(f"Put away ({kept})", lambda: self.look_at("away"))] if kept else []
+
+    def put_away(self, tag, then=None):
+        """Off the page, but not gone. "then" is the page to go to after."""
+        goals.put_away(tag)
+        if then:
+            self.view = then
+        self.refresh()
+        self.say("put away")
+        self.tell_the_others()
+
+    def show_away(self):
+        self.add_words("You put these away. Click one to put it back.")
+        rows = []
+        for note in goals.away():
+            name = note["item"]["name"]
+            words = f"Step: {name}" if note["what"] == "step" else name
+            row = Entry(words, "+ back", is_chosen=False)
+            row.picked.connect(lambda tag=note["item"]["id"]: self.bring_back(tag))
+            rows.append(row)
+        self.add_scroll(rows, 220)
+        if not rows:
+            return
+        button = QPushButton("Delete all of these")
+        button.clicked.connect(lambda: self.forget_away(button))
+        self.rows.addWidget(button)
+
+    def bring_back(self, tag):
+        self.say("back again" if goals.bring_back(tag) else "no room")
+        words = self.words.text()
+        self.refresh()
+        self.words.setText(words)
+        self.tell_the_others()
+
+    def forget_away(self, button):
+        if self.sure:
+            goals.forget_away()
+            self.look_at("big")
+        else:
+            self.sure = True
+            button.setText("Sure? This can't be undone. Click again")

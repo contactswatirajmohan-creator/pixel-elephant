@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 import about_you
 import adventure
+import copies
 import diary
 import doorbell
 import goals
@@ -47,6 +48,7 @@ from lines import (
     HOME_AGAIN,
     LINES,
     LIST_OPENS,
+    NEW_BIG_GOALS,
     NEW_BUTTONS,
     NEW_LUCK,
     NEW_MAP,
@@ -209,6 +211,7 @@ class Elephant(QWidget):
         self.personal_lines = Deck(ABOUT_YOU)
         self.remarks_made = 0
         self.meeting = None  # the window where you introduce yourselves
+        copies.make()  # before anything has a chance to change
         self.answers = about_you.read()
         self.last_words = None
         self.bubble = Bubble()
@@ -336,6 +339,7 @@ class Elephant(QWidget):
             return  # no entries while you're away, so the gap shows how long
         if self.habit_list.isVisible() and self.list_day != habits.today():
             self.open_list()  # a new day has started: a fresh list
+        copies.make()
         away = diary.minutes_since(self.last_entry)
         self.write_diary()
         if away is not None and away >= AWAY_AFTER and not self.is_occupied():
@@ -432,6 +436,8 @@ class Elephant(QWidget):
         self.meeting.deleteLater()
         self.meeting = None
         self.answers = about_you.read()
+        if not goals.start_big(self.answers.get("goals") or []):
+            goals.match_big(self.answers.get("goals") or [])
         QTimer.singleShot(1000, self.show_new_map)
 
     # --- Your habits ---
@@ -609,14 +615,15 @@ class Elephant(QWidget):
         if self.habit_list.isVisible():
             self.habit_list.close()
         story.begin()
+        goals.start_big(self.answers.get("goals") or [])
         if self.map is None:
             self.map = map_window.MapWindow()
-            self.map.changed.connect(self.refresh_list)
+            self.map.changed.connect(self.notice_changes)
             self.map.asked_for_list.connect(self.open_list)
             self.map.asked_for_news.connect(self.open_news)
-        self.map.appear(self.answers.get("goals") or [], take_keyboard, view)
-        known = ("knows about weeks", "knows about luck", "knows about buttons")
-        map_window.remember(**dict.fromkeys(known, True))
+        self.map.appear(take_keyboard, view)
+        known = ("weeks", "luck", "buttons", "big goals")
+        map_window.remember(**{f"knows about {thing}": True for thing in known})
 
     def open_plan(self):
         self.open_map(view="week")
@@ -639,11 +646,17 @@ class Elephant(QWidget):
         elif not map_window.knows_about_buttons():
             self.open_map(take_keyboard=False, view=was_open_at)
             self.map.words.setText(NEW_BUTTONS)
+        elif not map_window.knows_about_big_goals():
+            self.open_map(take_keyboard=False, view="big")
+            self.map.words.setText(NEW_BIG_GOALS)
         elif was_open_at:  # you were using it, so carry on where you were
             self.open_map(take_keyboard=False, view=was_open_at)
 
     def open_shelf(self):
         self.open_map(view="shelf")
+
+    def open_about(self):
+        self.open_map(view="about")
 
     def open_luck(self):
         self.open_map(view="luck")
@@ -654,7 +667,12 @@ class Elephant(QWidget):
 
     def refresh_map(self):
         if self.map is not None and self.map.isVisible():
-            self.map.appear(self.answers.get("goals") or [], take_keyboard=False)
+            self.map.appear(take_keyboard=False)
+
+    def notice_changes(self):
+        """You changed something on the map, so the list and his memory should agree."""
+        self.answers["goals"] = [goal["name"] for goal in goals.big_goals()]
+        self.refresh_list()
 
     def refresh_list(self):
         if self.habit_list.isVisible():
@@ -1127,6 +1145,7 @@ class Elephant(QWidget):
         menu.addAction("Tell me something", self.tell_me_something)
         if self.last_words:
             menu.addAction("Say that again", self.say_that_again)
+        menu.addAction("What is all this?", self.open_about)
         menu.addSeparator()
         words = "Change my answers" if about_you.have_met() else "Introduce yourself"
         menu.addAction(words, self.meet)

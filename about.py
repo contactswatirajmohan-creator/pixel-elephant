@@ -1,0 +1,132 @@
+"""What everything is and how it works, in his own words. Change these freely."""
+
+# One line at the bottom of each page
+IN_ONE_LINE = {
+    "big": "Big goals: what you want from life. Too big for a month. That's the point.",
+    "goals": "This month: up to four pieces of your big goals, made of small steps.",
+    "week": "This week: the few steps that matter now. Finish them all, and I travel.",
+    "luck": "Luck: small brave things, and the good things that came later.",
+    "him": "Him: my own life. It carries on, whatever you tick.",
+    "shelf": "Shelf: what I bring back from trips. A really good week earns one.",
+    "about": "About: how it all works. No exam.",
+}
+
+# Each section of the About page: its name, and what he says
+SECTIONS = [
+    (
+        "What this is",
+        "I'm an elephant, and I live on your desktop. You look after your days, and I "
+        "go exploring because of it.\n\n"
+        "Double click me for today's list. Right click me for everything else. If you "
+        "can't find me, use my icon in the Dock.\n\n"
+        "I nap, and I tease, and I'm never ill or cross with you. There are no "
+        "streaks to break. A quiet week is only a quiet week. I'll put the kettle on.",
+    ),
+    (
+        "Goals, from big to small",
+        "Think of a funnel. Wide at the top, and small enough to do at the bottom.\n\n"
+        "BIG GOALS: what you want from life. Up to eight.\n"
+        "THIS MONTH: pieces of those. Up to four.\n"
+        "STEPS: what each piece is made of. Up to six.\n"
+        "THIS WEEK: the steps you pick. Up to seven.\n"
+        "TODAY: the ones you put on today's list.\n\n"
+        "Change your mind whenever you like. \"Edit\" changes the words. \"Put away\" "
+        "keeps a thing safe, and you can put it back.",
+    ),
+    (
+        "Breaking down a big goal",
+        "Open a big goal and click \"Help me break it down\". I'll suggest pieces that "
+        "fit in a month, and then a few first steps.\n\n"
+        "I'm not a clever computer. I look for a word that I know, I guess what kind "
+        "of goal it is, and I offer ideas that somebody wrote for that kind. If I've "
+        "guessed wrong, change the kind.\n\n"
+        "Take what helps, and put it in your own words.",
+    ),
+    (
+        "The map and the fog",
+        "The road is your month. Each goal is a place on it, and each stone is a "
+        "step.\n\n"
+        "Finish a step, and I walk there. The fog lifts behind me and it doesn't come "
+        "back. Reach the goal, and there's a flag.\n\n"
+        "Doors in the sky are brave things that you did this month. And the Moon "
+        "turns a little with each clue. I've stopped mentioning it.",
+    ),
+    (
+        "Habits",
+        "Your habits are on today's list. Double click me to see it, and tick what "
+        "you did.\n\n"
+        "Every third tick turns up a clue in the story. Habits ticked on four days of "
+        "a week make it a really good week.\n\n"
+        "My day ends at three in the morning, so a late night still counts. To change "
+        "your habits, right click me and choose \"Change my answers\".",
+    ),
+    (
+        "Trips",
+        "A really good week sends me on a trip. There are two ways to have one:\n\n"
+        "1. Finish everything you planned for the week.\n"
+        "2. Tick some habits on four different days.\n\n"
+        "One is enough. I pack a bag, leave a sign, and I'm gone for about an hour. "
+        "One trip a week. My first one was short. I was nervous.\n\n"
+        "You don't have to wait for me. I come home by myself, with something for "
+        "you.",
+    ),
+    (
+        "Souvenirs",
+        "They're presents, from me to you. I bring one home from every trip and put "
+        "it on the shelf.\n\n"
+        "Each one comes from a place in the story, so it might mean something later. "
+        "I'm not saying which.\n\n"
+        "And each one has a note of what you did that week to earn it. That's the real "
+        "present. In a year you'll have a shelf full of proof.\n\n"
+        "Click one to hear where I found it.",
+    ),
+    (
+        "The story",
+        "Somebody is stealing days. They take the ones that nobody will miss. I'm "
+        "trying to find out who, and you're helping:\n\n"
+        "A step from your goals turns up a scene.\n"
+        "Every third habit turns up a clue.\n"
+        "A goal you reach turns up a letter.\n\n"
+        "A page you've found is yours. Nothing is ever taken back, and if you're away "
+        "for a while, the story waits.",
+    ),
+    (
+        "Luck",
+        "Once a day, there's a small brave thing on your list. Do it, and a door "
+        "opens.\n\n"
+        "\"Flip through ideas\" is a box of cards. Some go with your big goals, and "
+        "those come first. Put one on today, or in your week.\n\n"
+        "When something good happens, write it down on the Luck page. I'll show you "
+        "which doors you'd opened before it.\n\n"
+        "I can't promise you luck. I only count the doors.",
+    ),
+    (
+        "Him",
+        "That's me. I take a pottery class. I'm in a choir. There's a situation with "
+        "a snail upstairs.\n\n"
+        "Something happens to me most days, whatever you've ticked. You don't have to "
+        "earn it. That's how friends work.\n\n"
+        "I take Sundays off.",
+    ),
+    (
+        "The news",
+        "Ten headlines from the BBC, once a day, each with a line about it. Then it "
+        "stops. There's no more to scroll. That's my favourite thing about it.\n\n"
+        "Click a headline to read the whole story in your browser.",
+    ),
+    (
+        "Sit with me",
+        "For when you have to get something done, and you'd like some company.\n\n"
+        "Open today's list and choose \"Sit with me\". Pick how long. I'll get my own "
+        "paperwork out, and I won't say anything until we're finished.",
+    ),
+    (
+        "What I know about you",
+        "Only what you've told me. It's kept in ordinary files on this computer. "
+        "Nothing you write is sent anywhere, and there's no account.\n\n"
+        "The only thing I fetch from the internet is the news.\n\n"
+        "Once a day I make a copy of your goals, habits and luck, next to the "
+        "originals, and I keep the last fourteen. I'm an elephant. Forgetting "
+        "isn't really an option.",
+    ),
+]

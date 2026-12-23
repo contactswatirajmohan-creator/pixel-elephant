@@ -281,12 +281,56 @@ MAP = {
         "A map with nowhere to go. That's just a drawing of weather.",
         "Tell me where we're going. I've already got my scarf on.",
     ],
+    "big": [
+        "The big ones. You don't do these. You do pieces of them.",
+        "All the way up here, everything looks possible. It's the air.",
+    ],
+    "no big goals": [
+        "Tell me something you want. Say it like nobody's going to check.",
+    ],
+    "new big goal": [
+        "That's a proper one. Now let's cut it up, before it sees us coming.",
+    ],
+    "made big": [
+        "Moved upstairs. It was never going to fit in a month. It's not its fault.",
+    ],
+    "big is full": [
+        "Eight big goals. That's a lot of life. Put one away first.",
+    ],
+    "break down": [
+        "Nobody eats a whole cake. Well. Nobody admits it. Pick a slice.",
+    ],
+    "put away": [
+        "Put away, not thrown away. I've got a drawer for it.",
+        "It's in the drawer. If you miss it, it'll be there. I dust.",
+    ],
+    "back again": [
+        "And it's back. It says it never doubted you.",
+    ],
+    "no room": [
+        "There's no room for that one yet. Finish something, or put one away.",
+    ],
+    "ideas": [
+        "A box of small brave things. Flip through. Nobody's watching. I'm watching.",
+    ],
+    "idea today": [
+        "It's on today's list, with a door next to it. I've oiled the hinge.",
+    ],
+    "door is open": [
+        "You've already opened today's door. Leave some for tomorrow.",
+    ],
+    "idea this week": [
+        "In your week. Future you is going to be a bit annoyed, and then glad.",
+    ],
+    "about": [
+        "You want to know how I work. Nobody's ever asked to see the manual.",
+    ],
     "new goal": [
         "It's on the map now. That makes it a place. We can walk to a place.",
         "Good one. Now make the first step small. Embarrassingly small.",
     ],
     "map is full": [
-        "That's four on the map already. Finish one, or take one off. Four is plenty.",
+        "That's four on the map already. Finish one, or put one away. Four is plenty.",
     ],
     "new step": [
         "One more stone in the road. I tested it. It holds.",
@@ -348,9 +392,6 @@ MAP = {
     "undone": [
         "Not done yet? Fine. The story stays where it is. No refunds, no returns.",
     ],
-    "removed": [
-        "Off the map. Letting go of something is also a decision.",
-    ],
 }
 
 # The first time the map opens by itself, and when something new turns up
@@ -381,6 +422,7 @@ NEWS = {
 SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
+NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into months."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
 ON_THE_MOVE = "Can't stop, I'm walking. Ask me again when I've stood still for a bit."
 NEW_LUCK = "Two new pages: Luck, and Him. I'm Him. Start wherever you like."

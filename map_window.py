@@ -2,8 +2,8 @@
 
 from datetime import date
 
-from PySide6.QtCore import QRect, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtGui import QFont, QPainter
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -13,7 +13,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+import about
 import adventure
+import breakdown
+import dares
 import diary
 import goals
 import habits
@@ -22,53 +25,62 @@ import luck
 import safe_file
 import story
 import week
-from dares import COLOURS
 from deck import Deck
-from habit_list import BOX, HOVER, draw_box
+from goal_pages import GoalPages
 from land import Land
 from lines import HOW_LUCK_WORKS, LUCK_ENDING, MAP, NO_DOORS_BEFORE
 from mac_desktop import app_in_use, give_back_focus, invite_typing, show_quietly
+from map_page import Page
+from map_rows import (
+    LEFT,
+    Choice,
+    Entry,
+    Progress,
+    Shelf,
+    Step,
+    door_icon,
+    elided,
+    star_icon,
+)
 from meeting import STYLE
-from pixels import INK, LINK, draw_door, draw_paper, draw_thing, wrap_for
+from pixels import draw_paper
 from scrolling import scroll
-from souvenirs import SOUVENIRS
-from things_art import STAR
 
 FILE = diary.FOLDER / "map.json"
 MARGIN = 16
-LEFT = 372  # how wide the goals side is
 BELOW = 304  # how tall everything under the land is
 BAR = 32  # how tall the row of buttons at the top is
-FONT = QFont("Menlo", 12)
-STORY_FONT = QFont("Menlo", 11)
+FOOT = 20  # and the line at the bottom
 TITLE_FONT = QFont("Menlo")
 TITLE_FONT.setPixelSize(13)  # the size that STYLE uses for labels
-TODAY = 62  # how wide the "today" button on a step is
-REMOVE = 22
-TYPING = 18  # milliseconds between letters when a new page appears
+WAIT = 600  # milliseconds after your last letter, before half-typed words are kept
 
-SLOTS = 4  # souvenirs on each plank of the shelf
-PLANK = 112  # how tall each part of the shelf is
-WOOD = QColor("#c99b6b")
-
-CHAPTERS = {1: "CHAPTER ONE", 2: "CHAPTER TWO"}
-KINDS = {
-    "clue": "A CLUE",
-    "letter": "A LETTER",
-    "souvenir": "A SOUVENIR",
-    "door": "BEHIND THE DOOR",
-    "good": "SOMETHING GOOD",
-    "luck": "YOUR LUCK",
-    "life": "MEANWHILE, IN MY LIFE",
-}
 TABS = {
-    "goals": "Goals",
+    "big": "Big goals",
+    "goals": "This month",
     "week": "This week",
     "luck": "Luck",
     "him": "Him",
     "shelf": "Shelf",
 }
-OWN_PAGES = ("shelf", "luck", "him")  # these have their own page on the right
+# Pages with no button of their own, and the button that lights up for them
+INSIDE = {
+    "one big": "big",
+    "edit big": "big",
+    "break down": "big",
+    "away": "big",
+    "goal": "goals",
+    "new goal": "goals",
+    "step ideas": "goals",
+    "edit goal": "goals",
+    "move goal": "goals",
+    "planning": "week",
+    "ideas": "luck",
+}
+NEEDS_A_GOAL = ("goal", "step ideas", "edit goal", "move goal")
+NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
+# These have their own page on the right, instead of the story
+OWN_PAGES = ("shelf", "luck", "him", "ideas", "break down", "about")
 
 
 def remember(**notes):
@@ -96,201 +108,16 @@ def knows_about_buttons():
     return bool(safe_file.read(FILE).get("knows about buttons"))
 
 
+def knows_about_big_goals():
+    return bool(safe_file.read(FILE).get("knows about big goals"))
+
+
 def knows_about_luck():
     return bool(safe_file.read(FILE).get("knows about luck"))
 
 
 def knows_about_weeks():
     return bool(safe_file.read(FILE).get("knows about weeks"))
-
-
-class Step(QWidget):
-    """One step. Tick it on the left, or put it on today's list on the right."""
-
-    ticked = Signal(str)
-    planned = Signal(str)
-    removed = Signal(str)
-    can_remove = True
-
-    def __init__(self, step, width=LEFT):
-        super().__init__()
-        self.step = step
-        self.mouse_x = None
-        self.setMouseTracking(True)  # so it knows where the mouse is hovering
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip(step["name"])
-        self.setFixedSize(width, 29)
-
-    def is_ticked(self):
-        return bool(self.step.get("done"))
-
-    def side_words(self):
-        if self.step.get("done"):
-            return ""
-        return "today *" if self.step.get("today") else "today?"
-
-    def buttons_start(self):
-        return self.width() - TODAY - REMOVE
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setFont(FONT)
-        if self.mouse_x is not None:
-            painter.fillRect(self.rect(), HOVER)
-        draw_box(painter, 2, (self.height() - BOX) // 2, self.is_ticked())
-
-        middle = Qt.AlignmentFlag.AlignVCenter
-        room = self.buttons_start() - BOX - 16
-        letters = QFontMetrics(FONT, self)
-        name = self.step["name"]
-        name = letters.elidedText(name, Qt.TextElideMode.ElideRight, room)
-        painter.setPen(INK)
-        painter.drawText(QRect(BOX + 12, 0, room, self.height()), middle, name)
-
-        painter.setPen(LINK)
-        start = self.buttons_start()
-        side = QRect(start, 0, TODAY + 10, self.height())
-        painter.drawText(side, middle, self.side_words())
-        if self.mouse_x is not None and self.can_remove:
-            spot = QRect(start + TODAY, 0, REMOVE, self.height())
-            painter.drawText(spot, Qt.AlignmentFlag.AlignCenter, "x")
-
-    def mouseMoveEvent(self, event):
-        self.mouse_x = event.position().x()
-        self.update()
-
-    def leaveEvent(self, event):
-        self.mouse_x = None
-        self.update()
-
-    def mousePressEvent(self, event):
-        x = event.position().x()
-        if x >= self.buttons_start() + TODAY:
-            self.removed.emit(self.step["id"])
-        elif x >= self.buttons_start() and not self.step.get("done"):
-            self.planned.emit(self.step["id"])
-        else:
-            self.ticked.emit(self.step["id"])
-
-
-class Choice(Step):
-    """A step you could pick for this week. Click anywhere to pick it."""
-
-    def __init__(self, step, width):
-        super().__init__(step, width)
-        self.can_remove = goals.is_loose(step["id"])
-
-    def is_ticked(self):
-        return self.step.get("week") == week.monday()
-
-    def side_words(self):
-        return "last time" if week.is_left_over(self.step) else ""
-
-    def mousePressEvent(self, event):
-        if self.can_remove and event.position().x() >= self.width() - REMOVE:
-            self.removed.emit(self.step["id"])
-        else:
-            self.ticked.emit(self.step["id"])
-
-
-class Shelf(QWidget):
-    """Two planks, with a space for every souvenir. Click one for its story."""
-
-    picked = Signal(int)
-
-    def __init__(self, things, chosen):
-        super().__init__()
-        self.things = things
-        self.chosen = chosen
-        self.across = LEFT // SLOTS
-        rows = -(-len(SOUVENIRS) // SLOTS)  # divide, and round up
-        self.setFixedSize(LEFT, rows * PLANK)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        for number in range(len(SOUVENIRS)):
-            x = number % SLOTS * self.across
-            y = number // SLOTS * PLANK
-            if number == self.chosen and number < len(self.things):
-                painter.fillRect(x, y, self.across, PLANK - 10, HOVER)
-            if number < len(self.things):
-                souvenir, _ = self.things[number]
-                painter.save()
-                painter.translate(x + (self.across - 64) // 2, y + PLANK - 74)
-                draw_thing(painter, souvenir["picture"], 4)
-                painter.restore()
-            else:
-                painter.setFont(FONT)
-                painter.setPen(LINK)
-                spot = QRect(x, y, self.across, PLANK - 10)
-                painter.drawText(spot, Qt.AlignmentFlag.AlignCenter, "?")
-            painter.fillRect(x, y + PLANK - 10, self.across, 6, INK)
-            painter.fillRect(x, y + PLANK - 8, self.across, 2, WOOD)
-
-    def mousePressEvent(self, event):
-        x, y = int(event.position().x()), int(event.position().y())
-        number = y // PLANK * SLOTS + min(x // self.across, SLOTS - 1)
-        if number < len(self.things):
-            self.picked.emit(number)
-
-
-class Entry(QWidget):
-    """One line in a list: a goal, some luck, or part of his life. Click to open it."""
-
-    picked = Signal()
-    removed = Signal()
-
-    def __init__(self, words, side, is_chosen, draw_icon=None, can_remove=False):
-        super().__init__()
-        self.words = words
-        self.side = side  # the few words on the right
-        self.is_chosen = is_chosen
-        self.draw_icon = draw_icon
-        self.can_remove = can_remove
-        self.hovering = False
-        self.setToolTip(words)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFixedSize(LEFT - 12, 29)
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        if self.is_chosen or self.hovering:
-            painter.fillRect(self.rect(), HOVER)
-        left = 6
-        if self.draw_icon:
-            painter.save()
-            painter.translate(2, (self.height() - BOX) // 2)
-            self.draw_icon(painter)
-            painter.restore()
-            left = BOX + 12
-        painter.setFont(FONT)
-        room = QRect(left, 0, self.width() - left - TODAY - REMOVE, self.height())
-        words = QFontMetrics(FONT, self).elidedText(
-            self.words, Qt.TextElideMode.ElideRight, room.width()
-        )
-        painter.setPen(INK)
-        painter.drawText(room, Qt.AlignmentFlag.AlignVCenter, words)
-        painter.setPen(LINK)
-        side = QRect(room.right() + 6, 0, TODAY, self.height())
-        painter.drawText(side, Qt.AlignmentFlag.AlignVCenter, self.side)
-        if self.hovering and self.can_remove:
-            spot = QRect(self.width() - REMOVE, 0, REMOVE, self.height())
-            painter.drawText(spot, Qt.AlignmentFlag.AlignCenter, "x")
-
-    def enterEvent(self, event):
-        self.hovering = True
-        self.update()
-
-    def leaveEvent(self, event):
-        self.hovering = False
-        self.update()
-
-    def mousePressEvent(self, event):
-        if self.can_remove and event.position().x() >= self.width() - REMOVE:
-            self.removed.emit()
-        else:
-            self.picked.emit()
 
 
 def in_short(day):
@@ -305,77 +132,7 @@ def in_full(day):
     return f"{day.day} {day.strftime('%B')}"
 
 
-class Page(QWidget):
-    """One page of the story. A new page types itself out."""
-
-    def __init__(self):
-        super().__init__()
-        self.page = None
-        self.shown = 0  # how many letters you can see so far
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.type_more)
-
-    def turn_to(self, page, slowly=False):
-        self.page = page
-        self.shown = 0 if slowly else len(page["text"])
-        self.timer.stop()
-        if slowly:
-            self.timer.start(TYPING)
-        self.update()
-
-    def type_more(self):
-        self.shown += 1
-        if self.shown >= len(self.page["text"]):
-            self.timer.stop()
-        self.update()
-
-    def mousePressEvent(self, event):
-        self.shown = len(self.page["text"])  # a click finishes the page
-        self.timer.stop()
-        self.update()
-
-    def words_box(self):
-        return self.rect().adjusted(14, 48, -14, -6)
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.fillRect(self.rect(), HOVER)
-        if self.page is None:
-            return
-        painter.setFont(STORY_FONT)
-        painter.setPen(LINK)
-        kind = self.page["kind"]
-        is_scene = kind == "scene"
-        label = CHAPTERS[self.page["chapter"]] if is_scene else KINDS[kind]
-        painter.drawText(14, 20, label)
-        painter.setFont(FONT)
-        painter.setPen(INK)
-        painter.drawText(14, 38, self.page["title"])
-
-        painter.setFont(STORY_FONT)
-        box = self.words_box()
-        text = self.page["text"]
-        wrap = wrap_for(text, QFontMetrics(STORY_FONT, self), box.width())
-        # The hidden letters keep their place, so words never jump to a new line
-        painter.drawText(box, wrap, hide_after(text, self.shown))
-
-
-def door_icon(colour):
-    return lambda painter: draw_door(painter, colour, True, 2)
-
-
-def star_icon(painter):
-    draw_thing(painter, STAR, 2)
-
-
-def hide_after(text, shown):
-    """Finish the word you are on, so that it doesn't move while it is typed."""
-    while 0 < shown < len(text) and not text[shown].isspace():
-        shown += 1
-    return text[:shown]
-
-
-class MapWindow(QWidget):
+class MapWindow(GoalPages, QWidget):
     closed = Signal()
     changed = Signal()  # so that today's list can show the same thing
     asked_for_list = Signal()
@@ -383,17 +140,24 @@ class MapWindow(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.chosen = None
+        self.chosen = None  # which goal on the road
+        self.chosen_big = None  # and which big goal
         self.view = "goals"  # all of them. Or "goal" for one, or any other page.
         self.trail = []  # the pages you came from, so that you can go back
         self.reading = 0  # which line of your luck or his life you are reading
         self.souvenir = 0  # which one you are looking at on the shelf
         self.number = 0  # and which page of the story
-        self.life_goals = []
+        self.idea = 0  # which idea for luck you are looking at
+        self.section = 0  # and which part of the About page
         self.grab_point = None
         self.scrolled = 0  # how far down a long list you are
-        self.sure = False  # have you clicked "Take it off" once already?
+        self.field = None  # the box to type in, if this page has one
+        self.sure = False  # have you clicked "Delete all of these" once already?
         self.lines = {when: Deck(lines) for when, lines in MAP.items()}
+        self.drafts = safe_file.read(FILE).get("half typed") or {}
+        self.draft_timer = QTimer(self)
+        self.draft_timer.setSingleShot(True)
+        self.draft_timer.timeout.connect(self.keep_drafts)
 
         self.setWindowTitle("Pookie pie's map")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
@@ -459,14 +223,25 @@ class MapWindow(QWidget):
         below.setSpacing(MARGIN)
         below.addWidget(self.side)
         below.addLayout(right, 1)
+        self.explains = QLabel()
+        self.explains.setStyleSheet("font-size: 11px; color: #a06a00;")
+        about_button = QPushButton("About")
+        about_button.setObjectName("foot")
+        about_button.setFixedHeight(FOOT)
+        about_button.clicked.connect(lambda: self.look_at("about"))
+        foot = QHBoxLayout()
+        foot.addWidget(self.explains, 1)
+        foot.addWidget(about_button)
+
         everything = QVBoxLayout(self)
-        everything.setContentsMargins(MARGIN, 10, MARGIN, 12)
-        everything.setSpacing(10)
+        everything.setContentsMargins(MARGIN, 8, MARGIN, 8)
+        everything.setSpacing(8)
         everything.addLayout(top)
         everything.addLayout(bar)
         everything.addWidget(self.land)
         everything.addLayout(below)
-        height = 10 + 38 + 10 + BAR + 10 + self.land.height() + 10 + BELOW + 12
+        everything.addLayout(foot)
+        height = 38 + BAR + self.land.height() + BELOW + FOOT + 6 * 8
         self.setFixedSize(self.land.width() + 2 * MARGIN, height)
 
     def bar_button(self, words, action):
@@ -478,18 +253,17 @@ class MapWindow(QWidget):
 
     # --- Opening ---
 
-    def appear(self, life_goals, take_keyboard=True, view=None):
+    def appear(self, take_keyboard=True, view=None):
         """Show the map, and act out anything that happened while it was shut."""
-        self.life_goals = life_goals
         notes = safe_file.read(FILE)
         if not self.isVisible():
             self.trail = []
         elif view and view != self.view:
-            self.trail.append((self.view, self.chosen))
+            self.trail.append(self.where_you_are())
         if view:
             self.view = view
-        elif self.view in ("goal", "new goal") and not self.isVisible():
-            self.view = "goals"  # start from the whole list
+        elif not self.isVisible():
+            self.view = INSIDE.get(self.view, self.view)  # start from the whole list
         if view:
             self.start_reading()
         self.refresh()
@@ -523,12 +297,15 @@ class MapWindow(QWidget):
         if self.chosen not in tags:
             unfinished = [goal["id"] for goal in self.goals if not goal.get("done")]
             self.chosen = (unfinished or tags or [None])[0]
+        self.show_land()
+        self.show_side()
+
+    def show_land(self):
         today = date.fromisoformat(habits.today())
         self.month.setText(today.strftime("%B").upper())
         clues = sum(1 for page in story.pages() if page["kind"] == "clue")
         doors = [luck.kind_of(door) for door in luck.doors_this_month()]
         self.land.show_goals(self.goals, self.chosen, clues, doors)
-        self.show_side()
 
     def say(self, moment):
         self.words.setText(self.lines[moment].draw())
@@ -536,8 +313,10 @@ class MapWindow(QWidget):
     def greet(self):
         if self.view == "shelf":
             self.say("shelf" if adventure.shelf() else "empty shelf")
-        elif self.view in ("planning", "luck", "him"):
+        elif self.view in ("planning", "luck", "him", "ideas", "about", "break down"):
             self.say(self.view)
+        elif self.view == "big":
+            self.say("big" if goals.big_goals() else "no big goals")
         else:
             self.say("opens" if self.goals else "no goals")
 
@@ -546,6 +325,14 @@ class MapWindow(QWidget):
             self.show_newest()
         elif self.view == "luck":
             self.read_luck(self.reading)
+        elif self.view == "ideas":
+            self.read_idea(self.idea)
+        elif self.view == "about":
+            self.read_about(self.section)
+        elif self.view == "break down":
+            title = "Three questions"
+            page = {"kind": "help", "title": title, "text": breakdown.QUESTIONS}
+            self.show_page(page, slowly=False)
         else:
             self.read_life(self.reading)
 
@@ -558,25 +345,35 @@ class MapWindow(QWidget):
                 old.hide()
                 old.deleteLater()
         self.sure = False
+        self.field = None
         if self.view == "week" and not week.plan():
             self.view = "planning"
         self.show_where_you_are()
-        if self.view == "shelf":
-            self.show_shelf()
-        elif self.view == "luck":
-            self.show_luck()
-        elif self.view == "him":
-            self.show_him()
-        elif self.view == "planning":
-            self.show_planning()
-        elif self.view == "week":
-            self.show_week()
-        elif self.view == "new goal" or not self.goals:
-            self.show_new_goal()
-        elif self.view == "goals":
-            self.show_all_goals()
-        else:
-            self.show_goal(next(g for g in self.goals if g["id"] == self.chosen))
+        if self.view in NEEDS_A_BIG_GOAL and self.big_goal() is None:
+            self.view = "big"
+        if self.view in NEEDS_A_GOAL + ("goals",) and not self.goals:
+            self.view = "new goal"
+        pages = {
+            "big": self.show_big_goals,
+            "one big": self.show_one_big,
+            "edit big": self.show_edit_big,
+            "break down": self.show_break_down,
+            "away": self.show_away,
+            "goals": self.show_all_goals,
+            "goal": self.show_goal,
+            "new goal": self.show_new_goal,
+            "step ideas": self.show_step_ideas,
+            "edit goal": self.show_edit_goal,
+            "move goal": self.show_move_goal,
+            "week": self.show_week,
+            "planning": self.show_planning,
+            "luck": self.show_luck,
+            "ideas": self.show_ideas,
+            "him": self.show_him,
+            "shelf": self.show_shelf,
+            "about": self.show_about,
+        }
+        pages[self.view]()
         for place in range(self.rows.count()):
             self.rows.itemAt(place).widget().show()  # now, so nothing flickers
         self.rows.addStretch()
@@ -584,29 +381,38 @@ class MapWindow(QWidget):
 
     def show_where_you_are(self):
         """Light up the button for this page, and offer a way back."""
-        belongs_to = {"goal": "goals", "new goal": "goals", "planning": "week"}
-        now = belongs_to.get(self.view, self.view)
+        now = INSIDE.get(self.view, self.view)
         for view, button in self.tabs.items():
             button.setChecked(view == now)
         self.back.setEnabled(bool(self.trail) or self.view != "goals")
-        remember(**{"open at": now})
+        self.explains.setText(about.IN_ONE_LINE[now])
+        remember(**{"open at": now if now in TABS else "goals"})
+
+    def where_you_are(self):
+        return self.view, self.chosen, self.chosen_big
 
     def go_back(self):
-        """The page you were on before. If there isn't one, all your goals."""
+        """The page you were on before. If there isn't one, this month's goals."""
         tags = [goal["id"] for goal in goals.on_the_map()]
+        big_tags = [goal["id"] for goal in goals.big_goals()]
         while self.trail:
-            view, chosen = self.trail.pop()
-            if view != "goal" or chosen in tags:  # you may have taken it off since
+            view, chosen, chosen_big = self.trail.pop()
+            is_gone = (view in NEEDS_A_GOAL and chosen not in tags) or (
+                view in NEEDS_A_BIG_GOAL and chosen_big not in big_tags
+            )
+            if not is_gone:  # you may have put it away since
                 self.chosen = chosen
-                self.look_at(view, is_back=True)
+                self.look_at(view, is_back=True, big=chosen_big)
                 return
         self.look_at("goals", is_back=True)
 
-    def look_at(self, view, is_back=False):
+    def look_at(self, view, is_back=False, big=None):
         if view == "week" and not week.plan():
             view = "planning"  # there's nothing to show until you've picked some
-        if view != self.view and not is_back:
-            self.trail.append((self.view, self.chosen))
+        is_new = view != self.view or big not in (None, self.chosen_big)
+        if is_new and not is_back and not self.view.startswith("edit"):
+            self.trail.append(self.where_you_are())
+        self.chosen_big = big or self.chosen_big
         had_own_page = self.view in OWN_PAGES
         self.view = view
         self.start_reading()
@@ -656,6 +462,12 @@ class MapWindow(QWidget):
         """Which souvenir, door or episode this is, counting from the oldest."""
         if self.view == "shelf":
             return self.souvenir + 1, len(adventure.shelf())
+        if self.view == "ideas":
+            return self.idea + 1, len(luck.ideas())
+        if self.view == "about":
+            return self.section + 1, len(about.SECTIONS)
+        if self.view == "break down":
+            return 0, 0
         total = len(luck.timeline() if self.view == "luck" else life.episodes())
         return total - self.reading, total
 
@@ -672,6 +484,10 @@ class MapWindow(QWidget):
             self.read_luck(self.reading - by)  # these lists have the newest first
         elif self.view == "him":
             self.read_life(self.reading - by)
+        elif self.view == "ideas":
+            self.read_idea(self.idea + by)
+        elif self.view == "about":
+            self.read_about(self.section + by)
         else:
             self.turn(self.number + by)
 
@@ -682,14 +498,14 @@ class MapWindow(QWidget):
         count = len(luck.doors_this_month())
         month = date.fromisoformat(habits.today()).strftime("%B")
         self.add_words(f"{count} {'door' if count == 1 else 'doors'} open in {month}")
-        self.field = self.add_field(
+        self.add_field(
             "Something good that happened", self.add_good_thing, longest=90
         )
         rows = []
         for number, (kind, day, item) in enumerate(luck.timeline()):
             chosen = number == self.reading
             if kind == "door":
-                colour = COLOURS[luck.kind_of(item)]
+                colour = dares.COLOURS[luck.kind_of(item)]
                 row = Entry(item["dare"], in_short(day), chosen, door_icon(colour))
             else:
                 when = in_short(day)
@@ -697,7 +513,8 @@ class MapWindow(QWidget):
                 row.removed.connect(lambda tag=item["id"]: self.forget(tag))
             row.picked.connect(lambda number=number: self.read_luck(number))
             rows.append(row)
-        self.add_scroll(rows, 224)
+        self.add_scroll(rows, 190)
+        self.add_buttons(("Flip through ideas >", self.open_ideas), yellow=True)
 
     def read_luck(self, number):
         self.reading = number
@@ -727,16 +544,74 @@ class MapWindow(QWidget):
         return "Before that, you'd opened:\n\n" + "\n".join(lines) + LUCK_ENDING
 
     def add_good_thing(self, text):
-        if luck.add_good_thing(text):
+        tag = luck.add_good_thing(text)
+        if tag:
             self.start_reading()
             self.say("good thing")
             self.land.celebrate()
             self.read_luck(0)
+        return tag
 
     def forget(self, tag):
         luck.remove_good_thing(tag)
         self.start_reading()
         self.read_luck(0)
+
+    # --- Ideas for luck ---
+
+    def open_ideas(self):
+        self.idea = 0
+        self.look_at("ideas")
+
+    def show_ideas(self):
+        """Every idea is a card. Flip through them, or pick one from the list."""
+        rows = []
+        for number, idea in enumerate(luck.ideas()):
+            colour = dares.COLOURS[idea["kind"]]
+            side = "for you" if idea["goals"] else ""
+            row = Entry(idea["dare"], side, number == self.idea, door_icon(colour))
+            row.picked.connect(lambda number=number: self.read_idea(number))
+            rows.append(row)
+        self.add_scroll(rows, 256)
+        self.add_buttons(
+            ("Do this one today", self.do_idea_today),
+            ("+ this week", self.do_idea_this_week),
+            yellow=True,
+        )
+
+    def read_idea(self, number):
+        ideas = luck.ideas()
+        self.idea = min(number, len(ideas) - 1)
+        idea = ideas[self.idea]
+        text = f"{idea['dare']}.\n\n{dares.WHY[idea['kind']]}"
+        if idea["goals"]:
+            text += "\n\nIt goes with:\n" + "\n".join(idea["goals"])
+        title = dares.NAMES[idea["kind"]]
+        self.show_page({"kind": "idea", "title": title, "text": text}, slowly=False)
+
+    def do_idea_today(self):
+        chosen = luck.choose(luck.ideas()[self.idea]["dare"])
+        self.say("idea today" if chosen else "door is open")
+        self.changed.emit()
+
+    def do_idea_this_week(self):
+        if self.add_loose(luck.ideas()[self.idea]["dare"]):
+            self.say("idea this week")
+
+    # --- About ---
+
+    def show_about(self):
+        rows = []
+        for number, (title, _) in enumerate(about.SECTIONS):
+            row = Entry(title, "", number == self.section)
+            row.picked.connect(lambda number=number: self.read_about(number))
+            rows.append(row)
+        self.add_scroll(rows, BELOW - 4)
+
+    def read_about(self, number):
+        self.section = number
+        title, text = about.SECTIONS[number]
+        self.show_page({"kind": "about", "title": title, "text": text}, slowly=False)
 
     # --- His life ---
 
@@ -766,7 +641,7 @@ class MapWindow(QWidget):
     def show_week(self):
         steps = week.plan()
         done = sum(1 for step in steps if step.get("done"))
-        self.add_words(f"{week.in_words()}: {done} of {len(steps)} done")
+        self.add_total(week.in_words(), done, len(steps))
         for step in steps:
             row = Step(step)
             row.ticked.connect(self.tick_step)
@@ -790,13 +665,14 @@ class MapWindow(QWidget):
             for step in steps:
                 row = Choice(step, LEFT - 12)
                 row.ticked.connect(self.pick_for_week)
-                row.removed.connect(self.remove)
+                row.removed.connect(self.put_away)
                 rows.append(row)
         self.add_scroll(rows, 200)
-        self.field = self.add_field("Or something else this week", self.add_loose)
+        self.add_field("Or something else this week", self.add_loose)
         count = len(week.plan())
         if count:
-            self.add_buttons((f"That's my week ({count})", self.finish_planning))
+            words = f"That's my week ({count})"
+            self.add_buttons((words, self.finish_planning), yellow=True)
 
     def add_scroll(self, rows, height):
         """A list that can be longer than the space it has."""
@@ -806,48 +682,29 @@ class MapWindow(QWidget):
     def remember_scroll(self, value):
         self.scrolled = value
 
-    def add_buttons(self, *buttons):
-        """A row of buttons. Each one has its words, and what it does."""
+    def add_total(self, words, done, total):
+        self.rows.addWidget(Progress(words, done, total, can_click=False))
+
+    def add_buttons(self, *buttons, yellow=False):
+        """A row of buttons. Each one has its words, and what it does.
+
+        If it's yellow, the first button is the one you probably want.
+        """
+        if not buttons:
+            return
         row = QWidget()
         line = QHBoxLayout(row)
         line.setContentsMargins(0, 0, 0, 0)
         line.setSpacing(0)
-        for words, action in buttons:
+        for place, (words, action) in enumerate(buttons):
             button = QPushButton(words)
             button.clicked.connect(lambda _, action=action: action())
-            if action == self.finish_planning:
-                button.setObjectName("next")  # the yellow one
+            if yellow and place == 0:
+                button.setObjectName("tab")
+                button.setProperty("yellow", True)
             line.addWidget(button)
         line.addStretch()
         self.rows.addWidget(row)
-
-    def show_all_goals(self):
-        """Everything you're working towards. Click one to open it."""
-        rows = [self.heading("On your map this month")]
-        for goal in self.goals:
-            done = sum(1 for step in goal["steps"] if step.get("done"))
-            side = f"{done} of {len(goal['steps'])}" if goal["steps"] else "start >"
-            side = "reached" if goal.get("done") else side
-            row = Entry(goal["name"], side, is_chosen=False)
-            row.picked.connect(lambda tag=goal["id"]: self.choose(tag))
-            rows.append(row)
-        ideas = self.other_life_goals()
-        if ideas:
-            rows.append(self.heading("Your other goals, not on the map yet"))
-        rows += [self.idea_row(name) for name in ideas]
-        self.add_scroll(rows, 260)
-        if len(self.goals) < goals.MOST_GOALS:
-            self.add_buttons(("+ new goal", self.start_new_goal))
-
-    def other_life_goals(self):
-        """What you told him you want from life, and haven't put on the map."""
-        used = [goal["name"] for goal in self.goals]
-        return [name for name in self.life_goals if name not in used]
-
-    def idea_row(self, name):
-        row = Entry(name, "+ add", is_chosen=False)
-        row.picked.connect(lambda: self.add_goal(name))
-        return row
 
     def heading(self, words):
         label = QLabel(words)
@@ -856,66 +713,9 @@ class MapWindow(QWidget):
         label.setFixedSize(LEFT - 12, 24)
         return label
 
-    def show_new_goal(self):
-        next_month = (int(habits.today()[5:7]) % 12) + 1
-        name = date(2000, next_month, 1).strftime("%B")
-        self.add_words(f"What do you want to get done before {name}?")
-        self.field = self.add_field("Such as: convert that job", self.add_goal)
-        ideas = self.other_life_goals()
-        if ideas:
-            self.add_words("Or start with something you told me about:")
-            self.add_scroll([self.idea_row(name) for name in ideas], 148)
-        if self.goals:
-            self.add_buttons(("< All goals", lambda: self.look_at("goals")))
-
-    def show_way_round(self):
-        """Back to the list, or on to the goal before or after this one."""
-        buttons = [("< All goals", lambda: self.look_at("goals"))]
-        if len(self.goals) > 1:
-            buttons.append(("< previous", lambda: self.go_along(-1)))
-            buttons.append(("next >", lambda: self.go_along(1)))
-        self.add_buttons(*buttons)
-
-    def go_along(self, by):
-        """The next goal along the road. After the last comes the first."""
-        tags = [goal["id"] for goal in self.goals]
-        self.choose(tags[(tags.index(self.chosen) + by) % len(tags)])
-
-    def show_goal(self, goal):
-        self.field = None
-        self.show_way_round()
-        self.add_title(goal["name"])
-        for step in goal["steps"]:
-            row = Step(step)
-            row.ticked.connect(self.tick_step)
-            row.planned.connect(self.plan_step)
-            row.removed.connect(self.remove)
-            self.rows.addWidget(row)
-        if not goal.get("done") and len(goal["steps"]) < goals.MOST_STEPS:
-            example = "Add the next step"
-            if not goal["steps"]:
-                example = "What's the first small step?"
-            self.field = self.add_field(example, self.add_step)
-
-        buttons = QWidget()
-        line = QHBoxLayout(buttons)
-        line.setContentsMargins(0, 4, 0, 0)
-        line.setSpacing(0)
-        words = "Not done after all" if goal.get("done") else "I did it!"
-        done = QPushButton(words)
-        done.clicked.connect(lambda: self.tick_goal(goal["id"]))
-        line.addWidget(done)
-        take_off = QPushButton("Take it off")
-        take_off.clicked.connect(lambda: self.take_off(take_off, goal["id"]))
-        line.addWidget(take_off)
-        line.addStretch()
-        self.rows.addWidget(buttons)
-
     def add_title(self, name):
         """One line, however long the name is. Hover over it to read it all."""
-        letters = QFontMetrics(TITLE_FONT, self)
-        short = letters.elidedText(name, Qt.TextElideMode.ElideRight, LEFT - 8)
-        self.add_words(short)
+        self.add_words(elided(self, TITLE_FONT, name, LEFT - 8))
         self.rows.itemAt(self.rows.count() - 1).widget().setToolTip(name)
 
     def add_words(self, text):
@@ -927,38 +727,66 @@ class MapWindow(QWidget):
         self.rows.addWidget(label)
 
     def add_field(self, example, action, longest=60):
-        field = QLineEdit()
+        """A box to type in, with a button to add it. Return adds it too."""
+        name = self.draft_name()
+        field = QLineEdit(self.drafts.get(name, ""))
         field.setPlaceholderText(example)
         field.setMaxLength(longest)
-        field.setFixedSize(LEFT - 10, 32)
-        field.returnPressed.connect(lambda: action(" ".join(field.text().split())))
-        self.rows.addWidget(field)
+        field.setFixedHeight(32)
+        field.textEdited.connect(lambda text: self.write_draft(name, text))
+
+        def add():
+            text = field.text()
+            self.write_draft(name, "")  # first, because the page is about to change
+            if text.strip() and not action(" ".join(text.split())):
+                self.write_draft(name, text)  # there was no room, so keep your words
+
+        field.returnPressed.connect(add)
+        button = QPushButton("Add")
+        button.setObjectName("tab")
+        button.clicked.connect(add)
+        row = QWidget()
+        row.setFixedWidth(LEFT - 8)
+        line = QHBoxLayout(row)
+        line.setContentsMargins(0, 2, 0, 2)
+        line.setSpacing(8)
+        line.addWidget(field, 1)
+        line.addWidget(button)
+        self.rows.addWidget(row)
+        self.field = field
         QTimer.singleShot(0, field, field.setFocus)
-        return field
 
     # --- What you can do ---
 
     def choose(self, tag):
         if self.view == "goal" and tag != self.chosen:
-            self.trail.append((self.view, self.chosen))
+            self.trail.append(self.where_you_are())
         self.chosen = tag
         self.look_at("goal")
 
     def start_new_goal(self):
         self.look_at("new goal")
 
-    def add_goal(self, name):
-        tag = goals.add_goal(name)
+    def tell_the_others(self):
+        self.changed.emit()
+
+    def add_goal(self, name, big=None):
+        tag = goals.add_goal(name, big)
         if tag:
+            self.goals = goals.on_the_map()
+            self.show_land()
             self.choose(tag)
             self.say("new goal")
         elif name:
             self.say("map is full")
+        return tag
 
     def add_step(self, name):
-        if goals.add_step(self.chosen, name):
+        tag = goals.add_step(self.chosen, name)
+        if tag:
             self.refresh()
             self.say("new step")
+        return tag
 
     def plan_step(self, tag):
         self.say("planned" if goals.plan_for_today(tag) else "not today")
@@ -973,9 +801,13 @@ class MapWindow(QWidget):
         self.changed.emit()
 
     def add_loose(self, name):
+        if name and len(week.plan()) >= week.MOST:
+            self.say("week is full")
+            return None
         tag = goals.add_loose(name)
         if tag:
             self.pick_for_week(tag)
+        return tag
 
     def finish_planning(self):
         self.look_at("week")
@@ -997,20 +829,6 @@ class MapWindow(QWidget):
             self.say("undone")
             self.refresh()
         self.changed.emit()
-
-    def remove(self, tag):
-        goals.remove(tag)
-        self.say("removed")
-        self.refresh()
-        self.changed.emit()
-
-    def take_off(self, button, tag):
-        if self.sure:
-            self.view = "goals"
-            self.remove(tag)
-        else:
-            self.sure = True
-            button.setText("Sure? Click again")
 
     def reward(self, tag, found_page, moment):
         """He walks there, the fog lifts, and the story moves on."""
@@ -1039,9 +857,29 @@ class MapWindow(QWidget):
         if self.number + 1 > pages_seen():
             remember(**{"pages seen": self.number + 1})
 
-    # --- The window itself ---
+    # --- Half-typed words ---
+
+    def draft_name(self):
+        """Which box this is, so that its words come back to the right one."""
+        chosen = {"goal": self.chosen, "step ideas": self.chosen}
+        if self.view in NEEDS_A_BIG_GOAL:
+            return f"{self.view} {self.chosen_big}"
+        return f"{self.view} {chosen.get(self.view, '')}".strip()
+
+    def write_draft(self, name, text):
+        """Hold on to what's in a box, even if you never press Add."""
+        self.drafts.pop(name, None)
+        if text.strip():
+            self.drafts[name] = text
+        self.draft_timer.start(WAIT)
+
+    def keep_drafts(self):
+        remember(**{"half typed": self.drafts})
+
+    # --- Closing and dragging ---
 
     def closeEvent(self, event):
+        self.keep_drafts()
         remember(**{"open at": None})
         give_back_focus(app_in_use())
         self.closed.emit()

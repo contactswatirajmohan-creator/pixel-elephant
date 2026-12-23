@@ -3,13 +3,19 @@
 import random
 from datetime import date, timedelta
 
+import breakdown
 import diary
+import goals
 import habits
 import safe_file
-from dares import BEHIND, DARES
+from dares import BEHIND, DARES, FOR_GOALS
 
 FILE = diary.FOLDER / "luck.json"
 KINDS = {dare: kind for kind, dares in DARES.items() for dare in dares}
+ANY_TIME = list(KINDS)  # these go with any goal
+for ideas_for_goal in FOR_GOALS.values():
+    KINDS.update(ideas_for_goal)
+FOR_YOUR_GOALS = 0.5  # how often today's brave thing goes with a big goal
 LOOK_BACK = 60  # days. Doors older than this aren't shown beside a good thing.
 MOST_BEFORE = 3  # how many doors to show beside it
 
@@ -69,14 +75,44 @@ def for_today():
 
 def offer_another(notes):
     """Pick one you haven't seen for a while."""
-    fresh = [dare for dare in KINDS if dare not in notes["offered"]]
+    yours = [idea["dare"] for idea in ideas() if idea["goals"]]
+    fresh = [dare for dare in ANY_TIME + yours if dare not in notes["offered"]]
     if not fresh:  # you've seen them all, so start again
         notes["offered"] = [notes["dare"]]
-        fresh = [dare for dare in KINDS if dare != notes["dare"]]
+        fresh = [dare for dare in ANY_TIME + yours if dare != notes["dare"]]
+    fitting = [dare for dare in fresh if dare in yours]
+    if fitting and random.random() < FOR_YOUR_GOALS:
+        fresh = fitting
+    offer(notes, random.choice(fresh))
+
+
+def offer(notes, dare):
     notes["day"] = habits.today()
-    notes["dare"] = random.choice(fresh)
-    notes["offered"].append(notes["dare"])
+    notes["dare"] = dare
+    notes["offered"].append(dare)
     safe_file.write(FILE, notes)
+
+
+def ideas():
+    """Every idea on its own card. The ones that go with your big goals come first."""
+    fits = {}  # each idea, and the big goals it goes with
+    for goal in goals.big_goals():
+        for dare in FOR_GOALS.get(breakdown.kind_of(goal), {}):
+            fits.setdefault(dare, []).append(goal["name"])
+    others = [dare for dare in ANY_TIME if dare not in fits]
+    return [
+        {"dare": dare, "kind": KINDS[dare], "goals": fits.get(dare, [])}
+        for dare in [*fits, *others]
+    ]
+
+
+def choose(dare):
+    """Make this today's brave thing. False if you've already done today's."""
+    notes = read()
+    if notes["day"] == habits.today() and is_open(notes):
+        return False
+    offer(notes, dare)
+    return True
 
 
 def swap():

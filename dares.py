@@ -48,6 +48,86 @@ DARES = {
     ],
 }
 
+# Ideas that go with a kind of big goal. The kinds are the ones in breakdown.py.
+FOR_GOALS = {
+    "write": {
+        "Read one page of yours to someone": "show",
+        "Write to an author about a line you loved": "hello",
+        "Write a page in a place you've never written": "try",
+        "Find one use for a page you threw away": "turn",
+    },
+    "work": {
+        "Ask someone how they got the job they have": "hello",
+        "Tell one person exactly what job you want": "show",
+        "Write to someone you used to work with": "hello",
+        "Apply for one that feels a bit too big": "try",
+        "Ask for one thing to improve, after a no": "turn",
+    },
+    "business": {
+        "Tell a stranger what you're making": "show",
+        "Ask someone what they'd pay for it": "show",
+        "Write to someone two years ahead of you": "hello",
+        "Thank an early customer or helper by name": "thank",
+    },
+    "money": {
+        "Ask for a better price, once, politely": "show",
+        "Ask someone how they learned about money": "hello",
+        "Offer to do one thing you're good at, for pay": "show",
+        "Read one page about how pay works in your field": "try",
+    },
+    "health": {
+        "Ask someone to go for a walk with you": "hello",
+        "Try a class where you know nobody": "try",
+        "Tell someone what you're trying to change": "show",
+        "Do the thing you quit, for five minutes": "turn",
+    },
+    "learn": {
+        "Ask someone to teach you one small thing": "hello",
+        "Explain what you learned to a friend": "show",
+        "Write to someone who teaches it": "hello",
+        "Show someone your worst mistake so far": "turn",
+    },
+    "people": {
+        "Invite someone, with a day and a place": "hello",
+        "Be the one who writes first": "hello",
+        "Tell a friend what they mean to you": "thank",
+        "Mend one small thing between you": "turn",
+    },
+    "place": {
+        "Ask someone what it's like to live there": "hello",
+        "Walk down a street you've never been on": "try",
+        "Tell three people what you're looking for": "show",
+        "Thank a neighbour for something small": "thank",
+    },
+    "make": {
+        "Show somebody the unfinished version": "show",
+        "Ask a maker you like how they started": "hello",
+        "Make a bad one on purpose": "try",
+        "Turn a failed one into something else": "turn",
+    },
+}
+
+NAMES = {
+    "hello": "Say hello",
+    "show": "Show yourself",
+    "try": "Try something",
+    "thank": "Say thank you",
+    "turn": "Turn it round",
+}
+
+WHY = {
+    "hello": "Good news mostly travels by people, and often by people you don't know "
+    "very well. They're usually gladder to hear from you than you'd guess.",
+    "show": "Nobody can help with something they've never seen. It doesn't need to be "
+    "finished. Finished things are harder to join in with.",
+    "try": "Do what you always do, and you'll meet who you always meet. I like them. "
+    "But there are others.",
+    "thank": "People tend to guess that it'll be awkward. It mostly isn't, and it "
+    "means more than you'd think.",
+    "turn": "It's already gone wrong. You've paid for it. You may as well take "
+    "something home.",
+}
+
 COLOURS = {
     "hello": "#e8b0b8",
     "show": "#f6c844",

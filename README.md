@@ -51,6 +51,12 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `goals.py`: the rules for goals and steps
 - `week.py`: the rules for planning your week
 - `map_window.py`: the map window
+- `goal_pages.py`: its goal pages: big goals, this month, and putting things away
+- `map_rows.py`: the rows on its left side, and the progress bars
+- `map_page.py`: the page on its right side
+- `breakdown.py`: ideas for breaking a big goal down, easy to edit
+- `about.py`: the About page, easy to edit
+- `copies.py`: keeps a daily copy of what you wrote, for 14 days
 - `land.py`: draws the land, the places and the fog
 - `story.py`: the rules and the pages of the story (spoilers!)
 - `adventure.py`: the rules for adventures (change `GOOD_DAYS` to change what a good week is)
