@@ -122,7 +122,7 @@ KINDS = [
         "is": "Half dinosaur, half bird. It had proper wings, but also teeth and a "
         "long, bony tail.",
         "facts": [
-            "It was about the size of a magpie.",
+            "It lived about 150 million years ago, in what's now Germany.",
             "The first fossil of it to be found was only one feather.",
             "At least one of its wing feathers was black. We can still tell.",
         ],
