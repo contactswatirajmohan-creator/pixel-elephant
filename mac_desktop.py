@@ -29,6 +29,13 @@ def bring_to_front(widget):
     window.orderFrontRegardless()
 
 
+def invite_typing(widget):
+    """Bring an ordinary window forward, ready for you to type in."""
+    app = AppKit.NSApplication.sharedApplication()
+    app.activateIgnoringOtherApps_(True)
+    mac_window(widget).makeKeyAndOrderFront_(None)
+
+
 def hide_dock_icon():
     """The Dock only needs one elephant: the 'Find my elephant' icon."""
     app = AppKit.NSApplication.sharedApplication()

@@ -1,7 +1,7 @@
-import json
-import os
 from datetime import datetime
 from pathlib import Path
+
+import safe_file
 
 # One readable file, next to the code. It never goes to GitHub.
 FOLDER = Path(__file__).parent / "data"
@@ -10,38 +10,11 @@ FILE = FOLDER / "diary.json"
 
 def read():
     """Return what the elephant remembers, or an empty diary."""
-    try:
-        notes = json.loads(FILE.read_text(encoding="utf-8"))
-        if isinstance(notes, dict):
-            return notes
-    except FileNotFoundError:
-        return {}  # we have never met
-    except (OSError, ValueError):
-        pass
-
-    # The file is damaged. Keep it for a look later, and start a fresh one.
-    try:
-        FILE.replace(FOLDER / "diary-damaged.json")
-    except OSError:
-        pass
-    return {}
+    return safe_file.read(FILE)
 
 
 def write(notes):
-    """Save the whole diary, or leave the old one untouched if that fails."""
-    draft = FOLDER / "diary-draft.json"
-    try:
-        FOLDER.mkdir(exist_ok=True)
-        draft.write_text(json.dumps(notes, indent=2), encoding="utf-8")
-        os.replace(draft, FILE)  # swap the finished page in, all at once
-    except OSError as problem:
-        print("Couldn't write the diary:", problem)
-
-
-def list_in(notes, name):
-    """Fetch a list from the diary, or an empty one if it isn't there."""
-    found = notes.get(name)
-    return found if isinstance(found, list) else []
+    safe_file.write(FILE, notes)
 
 
 def now():

@@ -10,6 +10,7 @@ A small pixel elephant that lives on your Mac desktop, behind your windows.
 - Dangles its legs when you pick it up
 - Talks in silent speech bubbles, and shares a fact or a book every two hours
 - Keeps a diary, so it remembers its spot, what it has told you, and how long you were gone
+- Introduces itself, and asks your name, goals and habits
 - Can open by itself when you log in (right click to switch it on or off)
 - Hops in front of your windows when you click "Find my elephant" in the Dock
 
@@ -32,6 +33,10 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `lines.py`: everything it says, easy to edit
 - `bubble.py`: the speech bubble
 - `diary.py`: what it remembers, and the time away
+- `meeting.py`: the window where you introduce yourselves
+- `about_you.py`: keeps your answers
+- `safe_file.py`: saves files without losing the old one
+- `pixels.py`: draws the elephant and the paper
 - `login.py`: opens it when you log in
 - `make_app.py`: makes the Dock icon
 - `doorbell.py`: how the Dock icon calls an elephant that is already out
@@ -39,4 +44,4 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `square.py`: the first experiment
 - `mac_desktop.py`: keeps it on the desktop, behind other windows
 
-The diary is `data/diary.json`. It stays on your Mac and is never uploaded.
+The diary and your answers are in the `data` folder. They stay on your Mac and are never uploaded.

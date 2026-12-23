@@ -51,6 +51,43 @@ LINES = {
 # The very first time you meet
 FIRST_MEETING = "Hello. I'm the elephant. I live here now. We don't have to make it weird."
 
+# What it says in the window where you introduce yourselves.
+# {you} is your name, and {me} is the elephant's name.
+MEETING = {
+    "hello": "So. We live together, and I don't know your name. That's on both of us. What should I call you?",
+    "hello again": "Changed your mind? Good. I've changed mine about soup. Start with your name.",
+    "your name: given": "{you}. I'll remember that. Remembering is more or less my whole thing.",
+    "your name: skipped": "Mysterious. Fine. I'll just look at you meaningfully.",
+    "my name": "Now, what am I called? Choose carefully. I'll be hearing it a lot.",
+    "my name: given": "{me}. Yes. I've got the ears for it.",
+    "my name: skipped": "No rush. I've been 'the elephant' for years. It's steady work.",
+    "goals": "What do you want from life? Big or small. You can add more than one.",
+    "goals: given": "Good. Those are going on the wall. I don't have a wall. They're going on it.",
+    "goals: skipped": "Nothing yet? Some of the best ones turn up late and don't even apologise.",
+    "habits": "What should we do most days? I've started a list. Remove anything that sounds like a lie.",
+    "habits: given": "A respectable list. I've seen longer ones. They didn't end well.",
+    "habits: a lot": "That's a lot of habits. Three good ones beat eight guilty ones. But I'll carry them.",
+    "habits: skipped": "No habits. Bold. We'll just stand here, then.",
+    "less of": "Anything you'd like to do less of? I won't keep score. I'll only raise an eyebrow.",
+    "less of: given": "Understood. I'll say nothing. I'll say it quite loudly.",
+    "less of: skipped": "Nothing to confess. Interesting. I'm writing down 'interesting'.",
+    "goodbye": "That's us introduced. It all stays on this Mac. To change any of it, right click me.",
+}
+
+# Every few remarks, it says something about you instead.
+# A line is only used if you gave that answer.
+ABOUT_YOU = [
+    "{you}. No, nothing. I was just checking it still works.",
+    "I told a magpie about you, {you}. Only good things. It didn't ask.",
+    "You look like you're thinking, {you}. Don't let me stop you. I just wanted to be included.",
+    "{me}. I say it to myself sometimes. It holds up.",
+    "You said \"{goal}\". I wrote it down in pen.",
+    "\"{goal}\" is still on the wall. It looks good there. It'd look better with a small start.",
+    "I'm not saying anything about \"{less}\". I'm just standing here. Near it. Silently.",
+    "\"{less}\" called. I said you were out.",
+    "Quick question about \"{less}\". No question, actually. I just wanted to say it out loud.",
+]
+
 # When you come back. {time} becomes "nine hours", and {Time} becomes "An hour".
 AWAY = {
     "minutes": [

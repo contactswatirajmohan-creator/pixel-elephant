@@ -1,19 +1,16 @@
 from urllib.parse import quote
 
 from PySide6.QtCore import QRect, Qt, QTimer, QUrl
-from PySide6.QtGui import QColor, QDesktopServices, QFont, QFontMetrics, QPainter
+from PySide6.QtGui import QDesktopServices, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 from mac_desktop import bring_to_front, send_to_desktop
+from pixels import INK, LINK, PAPER, PIXEL, draw_paper
 
-PIXEL = 2  # the same chunky pixels as the elephant
 PADDING = 12
 TEXT_WIDTH = 230
 TAIL = 8  # the little pointer towards the elephant
-
-PAPER = QColor("#fdf8ec")
-INK = QColor("#3e3c4e")
-LINK = QColor("#a06a00")
+WRAP = Qt.TextFlag.TextWordWrap | Qt.TextFlag.TextWrapAnywhere  # splits long words
 
 WIKIPEDIA = "https://en.wikipedia.org/w/index.php?search="
 
@@ -42,12 +39,10 @@ class Bubble(QWidget):
 
         words = QFontMetrics(self.font())
         space = QRect(0, 0, TEXT_WIDTH, 1000)
-        self.text_box = words.boundingRect(space, Qt.TextFlag.TextWordWrap, text)
+        self.text_box = words.boundingRect(space, WRAP, text)
         self.link_box = QRect()
         if look_up:
-            self.link_box = words.boundingRect(
-                space, Qt.TextFlag.TextWordWrap, self.link_text()
-            )
+            self.link_box = words.boundingRect(space, WRAP, self.link_text())
         gap = 8 if look_up else 0
         height = self.text_box.height() + gap + self.link_box.height()
         width = max(self.text_box.width(), self.link_box.width())
@@ -91,14 +86,7 @@ class Bubble(QWidget):
         height = self.height() - TAIL
         top = 0 if self.points_down else TAIL
 
-        # The outline, then the paper inside it, with stepped pixel corners
-        for colour, edge in ((INK, 0), (PAPER, PIXEL)):
-            for step in range(3):
-                side = edge + (2 - step) * PIXEL
-                ends = edge + step * PIXEL
-                painter.fillRect(
-                    side, top + ends, width - 2 * side, height - 2 * ends, colour
-                )
+        draw_paper(painter, top, width, height)
 
         # The tail gets narrower as it nears the elephant
         for step in range(TAIL // PIXEL):
@@ -112,14 +100,13 @@ class Bubble(QWidget):
                 self.tail_x - half + PIXEL, y, 2 * (half - PIXEL), PIXEL, PAPER
             )
 
-        wrap = Qt.TextFlag.TextWordWrap
         box = QRect(PADDING, top + PADDING, TEXT_WIDTH, self.text_box.height())
         painter.setPen(INK)
-        painter.drawText(box, wrap, self.text)
+        painter.drawText(box, WRAP, self.text)
         if self.look_up:
             box = QRect(PADDING, box.bottom() + 9, TEXT_WIDTH, self.link_box.height())
             painter.setPen(LINK)
-            painter.drawText(box, wrap, self.link_text())
+            painter.drawText(box, WRAP, self.link_text())
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:

@@ -3,22 +3,25 @@ import sys
 from datetime import timedelta
 
 from PySide6.QtCore import QLockFile, QPoint, Qt, QTimer
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
+import about_you
 import diary
 import doorbell
 import login
+import safe_file
 from bubble import Bubble
 from deck import Deck
-from elephant_art import COLOURS, FRAMES
-from lines import AWAY, BOOKS, FACTS, FIRST_MEETING, FOUND, LINES
+from lines import ABOUT_YOU, AWAY, BOOKS, FACTS, FIRST_MEETING, FOUND, LINES
 from mac_desktop import (
     bring_to_front,
     hide_dock_icon,
     send_to_desktop,
     someone_is_here,
 )
+from meeting import Meeting
+from pixels import draw_elephant
 
 GRID = 32  # the drawing is 32 pixels wide and tall
 SCALE = 2  # each pixel is drawn 2 times bigger
@@ -73,6 +76,7 @@ PATCH = 150  # how far it will wander from where you put it
 
 # Talking
 MINUTE = 60 * 1000
+PERSONAL_EVERY = 4  # every fourth remark is about you
 REMARK_GAP = (8, 12)  # minutes between remarks: at least, at most
 FIRST_FACT = 15  # minutes before the first fact
 FACT_GAP = 120  # minutes between facts
@@ -114,6 +118,10 @@ class Elephant(QWidget):
         self.lines = {moment: Deck(lines) for moment, lines in LINES.items()}
         self.away_lines = {length: Deck(lines) for length, lines in AWAY.items()}
         self.found_lines = Deck(FOUND)
+        self.personal_lines = Deck(ABOUT_YOU)
+        self.remarks_made = 0
+        self.meeting = None  # the window where you introduce yourselves
+        self.answers = about_you.read()
         self.last_words = None
         self.bubble = Bubble()
 
@@ -142,12 +150,12 @@ class Elephant(QWidget):
         notes = diary.read()
         self.first_met = notes.get("first met") or diary.now().isoformat()
         self.last_entry = notes.get("last entry")
-        self.facts = Deck(FACTS, diary.list_in(notes, "facts told"))
-        self.books = Deck(BOOKS, diary.list_in(notes, "books told"))
+        self.facts = Deck(FACTS, safe_file.list_in(notes, "facts told"))
+        self.books = Deck(BOOKS, safe_file.list_in(notes, "books told"))
         told = notes.get("times told")
         self.times_told = told if isinstance(told, int) else 0
 
-        spot = diary.list_in(notes, "spot")
+        spot = safe_file.list_in(notes, "spot")
         if on_a_screen(spot):
             self.move(*spot)
             self.home_x = self.x()
@@ -230,6 +238,22 @@ class Elephant(QWidget):
         self.in_front = False
         send_to_desktop(self)
 
+    # --- Getting to know you ---
+
+    def meet(self):
+        """Open the introductions, or bring them forward if they are open."""
+        if self.meeting is None:
+            self.meeting = Meeting()
+            self.meeting.finished.connect(self.finish_meeting)
+            self.meeting.appear()
+        else:
+            self.meeting.come_forward()
+
+    def finish_meeting(self):
+        self.meeting.deleteLater()
+        self.meeting = None
+        self.answers = about_you.read()
+
     # --- What it does next ---
 
     def change_mood(self, mood):
@@ -302,15 +326,39 @@ class Elephant(QWidget):
         self.bubble.say(self, text, look_up)
 
     def busy(self):
-        return self.mood in ("napping", "carried") or self.bubble.isVisible()
+        return (
+            self.mood in ("napping", "carried")
+            or self.bubble.isVisible()
+            or self.meeting is not None
+        )
 
     def make_remark(self):
         if self.busy():
             self.remark_timer.start(MINUTE)  # try again in a minute
             return
-        moment = self.mood if self.mood in self.lines else "thinking"
-        self.say(self.lines[moment].draw())
+        self.remarks_made += 1
+        line = None
+        if self.remarks_made % PERSONAL_EVERY == 0:
+            line = self.personal_line()
+        if line is None:
+            moment = self.mood if self.mood in self.lines else "thinking"
+            line = self.lines[moment].draw()
+        self.say(line)
         self.remark_timer.start(random.randint(*REMARK_GAP) * MINUTE)
+
+    def personal_line(self):
+        """A line about you, using only what you chose to tell it."""
+        known = {
+            "you": self.answers.get("your name"),
+            "me": self.answers.get("my name"),
+            "goal": pick_one(self.answers.get("goals")),
+            "less": pick_one(self.answers.get("less of")),
+        }
+        for _ in ABOUT_YOU:
+            line = self.personal_lines.draw()
+            if all(known[gap] for gap in known if "{" + gap + "}" in line):
+                return line.format(**known)
+        return None
 
     def share_fact(self):
         if self.busy():
@@ -337,13 +385,7 @@ class Elephant(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        for y, row in enumerate(FRAMES[self.frame]):
-            if self.facing == LEFT:
-                row = row[::-1]  # read the row backwards: a mirror image
-            for x, letter in enumerate(row):
-                if letter != ".":
-                    colour = QColor(COLOURS[letter])
-                    painter.fillRect(x * SCALE, y * SCALE, SCALE, SCALE, colour)
+        draw_elephant(painter, self.frame, SCALE, mirrored=self.facing == LEFT)
 
     # --- When you touch it ---
 
@@ -377,12 +419,18 @@ class Elephant(QWidget):
         if self.last_words:
             menu.addAction("Say that again", self.say_that_again)
         menu.addSeparator()
+        words = "Change my answers" if about_you.have_met() else "Introduce yourself"
+        menu.addAction(words, self.meet)
         at_login = menu.addAction("Open when I log in")
         at_login.setCheckable(True)
         at_login.setChecked(login.is_on())
         at_login.toggled.connect(login.switch)
         menu.addAction("Close", QApplication.quit)
         menu.exec(event.globalPos())
+
+
+def pick_one(items):
+    return random.choice(items) if items else None
 
 
 def on_a_screen(spot):
@@ -423,6 +471,8 @@ def main():
         QTimer.singleShot(500, elephant.come_here)
     else:
         QTimer.singleShot(3000, elephant.greet)
+    if not about_you.have_met():
+        QTimer.singleShot(4000, elephant.meet)
     app.exec()
 
 
