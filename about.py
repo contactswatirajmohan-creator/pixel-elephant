@@ -14,12 +14,12 @@ IN_ONE_LINE = {
     "luck": "Luck: small brave things, and the good things that came later.",
     "letters": "Letters: one from me every day. One from you, whenever you like.",
     "shops": "The shops: coins come from things you finish. They never go away.",
-    "presents": "Gifts: what we've given each other. There's one for you every week.",
+    "presents": "His home: click \"Go inside\". There's a gift for you every week.",
     "talk": "His books: read one too, and he'd love to know what you thought.",
     "why": "Your note stays with the present, on this computer.",
     "him": "Him: my own life. It carries on, whatever you tick.",
     "world": "World: finish your day to earn lanterns. Lanterns open new places.",
-    "home": "His house: everything you gave him, and everything he found.",
+    "home": "Inside: everything you gave him, and everything he found.",
     "about": "About: how it all works. No exam.",
 }
 
@@ -131,7 +131,7 @@ SECTIONS = [
     (
         "Souvenirs",
         "They're presents, from me to you. I bring one home from every trip and put "
-        "it on the shelf in my house.\n\n"
+        "it on the shelf in my home.\n\n"
         "Each one comes from a place in the story, so it might mean something later. "
         "I'm not saying which.\n\n"
         "Each one says what you did that week to earn it, and has a little note from "
@@ -147,8 +147,8 @@ SECTIONS = [
         "Click your coins at the top to go to the shops. I'll wear a hat, eat a bun, "
         "or put a plant in the hall. The jewels cost a lot. That's the point of them. "
         "If it was a big day, write me a note about why.\n\n"
-        "Click \"House\" to see everything you've given me. Click a thing in the "
-        "picture to hear about it.\n\n"
+        "Click \"Home\", then \"Go inside\", to see everything you've given me. Click "
+        "a thing in the picture to hear about it.\n\n"
         "On Sundays, around four, I have a small present for you. It's not a prize. "
         "You get it whatever kind of week it was.",
     ),

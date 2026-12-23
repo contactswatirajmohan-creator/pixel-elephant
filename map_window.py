@@ -78,7 +78,7 @@ TABS = {
     "letters": "Letters",
     "him": "Him",
     "world": "World",
-    "home": "House",
+    "presents": "Home",
 }
 # Pages with no button of their own, and the button that lights up for them
 INSIDE = {
@@ -101,9 +101,9 @@ INSIDE = {
     "link step": "week",
     "sorting": "week",
     "habits": "week",
-    "presents": "shops",
-    "why": "shops",
-    "talk": "home",
+    "home": "presents",
+    "why": "presents",
+    "talk": "presents",
     "ideas": "luck",
     "write": "letters",
     "question": "letters",

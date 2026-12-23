@@ -60,8 +60,8 @@ class HousePages:
             self.add_book_buttons(name)
         else:
             self.add_buttons(
+                ("< Go outside", lambda: self.look_at("presents")),
                 ("The shops", lambda: self.look_at("shops")),
-                ("Gifts and notes", lambda: self.look_at("presents")),
             )
 
     def open_home(self):

@@ -512,7 +512,7 @@ SEE_SHELF = "See what I brought you >"
 PLAN_WEEK = "Plan my week >"
 PICK_TODAY = "Pick one for today >"
 NEW_SHOPS = "There are shops now. You have coins, from before. I counted. And there's a gift."
-NEW_HOUSE = "This is my house. I've tidied. Don't open anything that's closed."
+NEW_HOUSE = "This is my home. I've tidied. Don't open anything that's closed."
 BOOK_NEWS = [
     "I've read a bit more. I've got something to say, and I'd like you sitting down.",
     "About that book you gave me. I have feelings. They're in order.",

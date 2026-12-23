@@ -1380,7 +1380,7 @@ class Elephant(QWidget):
         menu.addAction("Today's list", self.open_list)
         menu.addAction("Letters", self.open_letters)
         menu.addAction("The shops", self.open_shops)
-        menu.addAction("His house", self.open_house)
+        menu.addAction("His home", self.open_house)
         menu.addAction("Your luck", self.open_luck)
         menu.addAction("What he's been up to", self.open_his_life)
         menu.addAction("Today's news", self.open_news)

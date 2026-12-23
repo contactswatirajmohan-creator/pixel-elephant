@@ -56,7 +56,7 @@ class BookPages:
         example = "Say it again, better" if said else "I think..."
         self.add_field(example, self.answer_him, longest=SHORT_ANSWER)
         self.add_buttons(
-            ("< His house", lambda: self.look_at("home")),
+            ("< His home", lambda: self.look_at("home")),
             ("I haven't finished it", self.unfinish_book),
         )
 

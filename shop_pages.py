@@ -55,8 +55,9 @@ class ShopPages(BookPages):
         self.land.setVisible(not is_street and not is_world and not is_home)
 
     def go_to_shop(self, shop):
-        if shop == "home":
-            self.look_at("presents" if coins.has_gift() else "home")
+        if shop == "home":  # the first click is his front door, and the next goes in
+            is_there = self.view == "presents" and not coins.has_gift()
+            self.look_at("home" if is_there else "presents")
             return
         self.shop = shop
         self.item = 0
@@ -109,7 +110,7 @@ class ShopPages(BookPages):
                 change = (words, lambda: self.change_clothes(name))
                 self.add_buttons(change, yellow=True)
             else:
-                self.add_buttons(("It's in his house", lambda: self.look_at("home")))
+                self.add_buttons(("It's in his home", lambda: self.look_at("home")))
         elif short > 0:
             words = f"{in_coins(short)} to go"
             self.add_buttons((words, lambda: self.say("not enough coins")))
@@ -120,7 +121,7 @@ class ShopPages(BookPages):
             (what["door"], lambda shop=shop: self.go_to_shop(shop))
             for shop, what in SHOPS.items()
         ]
-        self.add_buttons(*doors, ("Gifts", lambda: self.look_at("presents")))
+        self.add_buttons(*doors, ("Home", lambda: self.look_at("presents")))
 
     def read_item(self, number):
         self.item = max(0, min(number, len(self.for_sale()) - 1))
@@ -200,9 +201,16 @@ class ShopPages(BookPages):
         rows = []
         if coins.has_gift():
             self.add_words("There's something on the step. It's got your name on it.")
-            self.add_buttons(("Unwrap it", self.unwrap), yellow=True)
+            first = [("Unwrap it", self.unwrap)]
         else:
-            self.add_words("What he gave you, and what you gave him.")
+            self.add_words("His front door, and everything you've given each other.")
+            first = []
+        self.add_buttons(
+            *first,
+            ("Go inside", lambda: self.look_at("home")),
+            ("The shops", lambda: self.look_at("shops")),
+            yellow=True,
+        )
         for number, (who, what, note) in enumerate(self.presents()):
             is_wrapped = who == "from him" and not note.get("opened")
             if is_wrapped:
@@ -213,11 +221,7 @@ class ShopPages(BookPages):
                 row = Entry(what["name"], side, number == self.present)
                 row.picked.connect(lambda number=number: self.read_present(number))
             rows.append(row)
-        self.add_scroll(rows, 170 if coins.has_gift() else 208)
-        self.add_buttons(
-            ("< The shops", lambda: self.look_at("shops")),
-            ("His house", lambda: self.look_at("home")),
-        )
+        self.add_scroll(rows, 208)
 
     def read_present(self, number, slowly=False):
         presents = self.presents()
