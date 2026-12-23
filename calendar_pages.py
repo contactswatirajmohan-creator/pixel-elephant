@@ -12,8 +12,8 @@ import months
 import week
 from habit_list import HOVER, TICKED, draw_box
 from map_rows import FONT, LEFT, SMALL, Entry, elided
+from month_sets import draw_picture
 from pixels import INK, LINK, PAPER, PIXEL
-from sky import draw_sky
 
 ACROSS = 4  # months in each row of the calendar
 MONTH_WIDTH = LEFT // ACROSS
@@ -57,7 +57,9 @@ class Calendar(QWidget):
             below = "now" if is_now else month[:4]
             painter.drawText(x + 8, y + 35, below)
             if self.skies.get(month) is not None:
-                draw_sky(painter, box.right() - 34, y + 6, self.skies[month], 2)
+                draw_picture(
+                    painter, box.right() - 34, y + 6, self.skies[month], month, 2
+                )
             for number, is_done in enumerate(done):
                 left = x + 8 + number * (DOT + 6)
                 painter.fillRect(left, y + 46, DOT, DOT, INK)

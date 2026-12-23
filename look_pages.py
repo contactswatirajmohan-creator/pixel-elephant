@@ -9,29 +9,30 @@ from PySide6.QtWidgets import QWidget
 import about_you
 import habits
 import look_back
+import month_sets
 import months
-import sky
 from calendar_pages import DAY_FONT, LETTERS, HabitWeek
 from habit_list import HOVER
 from map_page import NOTHING, STORY_FONT, bars_that_fit, cut_into_pages
 from map_rows import FONT, LEFT, SMALL
+from month_sets import fact_for, in_words, legend_pages
 from pixels import INK, LINK
-from sky_facts import fact_for, in_words, legend_pages
 
 SCALE = 2
-PICTURE = sky.WIDE * SCALE  # how wide one day's picture is
+PICTURE = month_sets.WIDE * SCALE  # how wide one day's picture is
 START = 62  # where Monday begins, after the date
 COLUMN = 33  # how wide each day is
 END = START + 7 * COLUMN
 ROW = 35
 MIDDLE = Qt.AlignmentFlag.AlignCenter
 
-def draw_day(painter, x, y, part):
-    """A star or a planet for a day that counts, and a dot for one that doesn't."""
-    if part is None:
+
+def draw_day(painter, x, y, day):
+    """Its picture if the day counts, and a dot if it doesn't."""
+    if day["part"] is None:
         painter.fillRect(x + PICTURE // 2 - 2, y + 20, 4, 4, NOTHING)
     else:
-        sky.draw_sky(painter, x, y, part, SCALE)
+        month_sets.draw_picture(painter, x, y, day["part"], day["day"], SCALE)
 
 
 class DayLetters(QWidget):
@@ -80,7 +81,7 @@ class WeekRow(QWidget):
         painter.drawText(spot, Qt.AlignmentFlag.AlignVCenter, words)
         for place, day in enumerate(self.days):
             x = START + place * COLUMN + (COLUMN - PICTURE) // 2
-            draw_day(painter, x, 1, day["part"])
+            draw_day(painter, x, 1, day)
         if self.count:
             painter.setFont(FONT)
             painter.setPen(LINK)
@@ -125,7 +126,7 @@ class WeekSky(QWidget):
         for place, day in enumerate(self.days):
             if day["day"] == self.chosen:
                 painter.fillRect(place * wide, 0, wide, self.height(), HOVER)
-            draw_day(painter, place * wide + (wide - PICTURE) // 2, 0, day["part"])
+            draw_day(painter, place * wide + (wide - PICTURE) // 2, 0, day)
             painter.setFont(DAY_FONT)
             painter.setPen(INK if day["part"] is not None else LINK)
             number = date.fromisoformat(day["day"]).day
@@ -270,7 +271,7 @@ class LookPages:
         title = f"{first.day} {first:%b} to {last.day} {last:%b}"
         if total:
             so_far = " so far" if sunday >= habits.today() else ""
-            text = f"{in_words(done / total)} {done} of {total} ticks{so_far}."
+            text = f"{in_words(done / total, monday)} {done} of {total} ticks{so_far}."
             text += "\n\n" + fact_for(done / total, monday)
         else:
             text = "We didn't know each other yet, or it hasn't happened."
@@ -282,7 +283,8 @@ class LookPages:
         for day, name, is_goal in things:
             weekday = date.fromisoformat(day).strftime("%a")
             text += f"\n{weekday}: {name}" + (" (a whole goal!)" if is_goal else "")
-        page = {**self.words_page(title, text), "sky": done / total if total else 0}
+        part = done / total if total else 0
+        page = {**self.words_page(title, text), "sky": (part, monday)}
         box = self.page.words_box(page)
         letters = QFontMetrics(STORY_FONT, self.page)
         return [{**page, "text": part} for part in cut_into_pages(text, letters, box)]
@@ -296,8 +298,14 @@ class LookPages:
         else:
             self.read_look(self.reading)
 
+    def looking_at(self):
+        """The day that decides which month's pictures the legend shows."""
+        if self.view == "one day":
+            return self.day_open
+        return self.week_open if self.view == "one week" else self.month_open
+
     def read_legend(self, number):
-        pages = legend_pages()
+        pages = legend_pages(self.looking_at())
         self.legend = max(0, min(number, len(pages) - 1))
         self.show_page(pages[self.legend], slowly=False)
 
@@ -310,7 +318,7 @@ class LookPages:
     def place_in_look(self):
         if self.legend is None:
             return self.reading + 1, self.look_total
-        return self.legend + 1, len(legend_pages())
+        return self.legend + 1, len(legend_pages(self.looking_at()))
 
     def look_pages(self):
         if self.view == "one day":

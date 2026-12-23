@@ -60,7 +60,7 @@ def days_between(first, last):
     """Each day, with what you ticked. "part" is how much of it you did.
 
     It's None for days that haven't come yet, and for the days before you began.
-    Those aren't stars that didn't light. There was no star.
+    Those aren't days that you missed. They were never yours to miss.
     """
     book = diary_of_ticks()
     began = min(book, default=habits.today())

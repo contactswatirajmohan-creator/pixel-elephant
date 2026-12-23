@@ -6,9 +6,8 @@ from PySide6.QtWidgets import QWidget
 
 from habit_list import HOVER
 from map_rows import BAR_WIDTH, FONT, SMALL, draw_bar, elided
+from month_sets import NO_DAY, draw_picture, set_for
 from pixels import INK, LINK, draw_elephant, draw_thing, wrap_for
-from sky import draw_sky
-import sky_facts
 
 STORY_FONT = QFont("Menlo", 11)
 NOTHING = QColor("#d8c9a0")  # the dot for a day that doesn't count
@@ -41,7 +40,7 @@ KINDS = {
     "look back": "LOOKING BACK",
     "world": "HIS WORLD",
     "card": "A POSTCARD",
-    "real space": "REAL SPACE",
+    "for real": "FOR REAL",
 }
 
 
@@ -91,7 +90,7 @@ class Page(QWidget):
             rows = self.page["picture"]
             draw_thing(painter, rows, PICTURE // len(rows))
         elif "sky" in self.page:
-            draw_sky(painter, 4, 0, self.page["sky"], 6)
+            draw_picture(painter, 4, 0, *self.page["sky"], 6)
         painter.restore()
 
     def draw_bars(self, painter):
@@ -115,8 +114,10 @@ class Page(QWidget):
         box = self.words_box()
         painter.setFont(STORY_FONT)
         painter.setPen(INK)
-        cells = [(None, *sky_facts.NO_DAY)]
-        cells += [(kind["least"], kind["name"], kind["means"]) for kind in sky_facts.KINDS]
+        day = self.page["legend"]
+        cells = [(None, *NO_DAY)]
+        kinds = set_for(day).KINDS
+        cells += [(kind["least"], kind["name"], kind["means"]) for kind in kinds]
         half = len(cells) // 2  # two columns, and you read down each one
         wide, tall = box.width() // 2, box.height() // half
         middle = Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap
@@ -126,7 +127,7 @@ class Page(QWidget):
             if part is None:
                 painter.fillRect(left + 12, top + tall // 2 - 2, 4, 4, NOTHING)
             else:
-                draw_sky(painter, left, top + (tall - 32) // 2, part, 2)
+                draw_picture(painter, left, top + (tall - 32) // 2, part, day, 2)
             spot = QRect(left + 40, top, wide - 44, tall)
             painter.drawText(spot, middle, f"{name.upper()}\n{means}")
 

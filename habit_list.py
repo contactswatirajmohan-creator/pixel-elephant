@@ -10,9 +10,9 @@ from company import LENGTHS
 from dares import COLOURS
 from mac_desktop import bring_to_front, invite_typing
 from meeting import STYLE
+from month_sets import WIDE, draw_picture
 from pixels import INK, LINK, PIXEL, draw_door, draw_paper, wrap_for
 from scrolling import scroll
-from sky import WIDE, draw_sky
 
 WIDTH = 270
 MARGIN = 14
@@ -201,7 +201,7 @@ class Week(QWidget):
             painter.drawText(box, Qt.AlignmentFlag.AlignCenter, letter)
 
             part = len(day["done"]) / day["total"] if day["done"] else 0
-            draw_sky(painter, x, 24, part, PIXEL)
+            draw_picture(painter, x, 24, part, day["day"], PIXEL)
 
     def mousePressEvent(self, event):
         place = int(event.position().x()) // self.step

@@ -1,15 +1,119 @@
-"""What each picture of a day is called, what it is in real space, and true facts.
+"""December's pictures: a star, then a planet, and a black hole when it's all done.
 
-Every fact was checked against its source on 23 December 2026. Add your own, but
-check them first. "least" is how much of the day has to be done, and it goes with
-the pictures in sky.py, so change them together.
+Every set of pictures has the same shape: ABOUT, COLOURS, KINDS and HONEST. A kind
+is one picture. "least" is how much of the day has to be done before you see it, and
+the rest is its real name and true facts. Every fact was checked against its source
+on 23 December 2026. Add your own, but check them first.
 """
 
-from datetime import date
+ABOUT = "from a baby star to a black hole"
 
+# k is the outline, y is starlight and w is the brightest part. A small star is
+# cooler than a big one, so it's red: e is red, and o is orange.
+NOT_LIT = [
+    *[""] * 6,
+    "......uu......",
+    ".....u..u.....",
+    ".....u..u.....",
+    "......uu......",
+]
+SMALL_STAR = [
+    *[""] * 5,
+    "......kk......",
+    ".....keek.....",
+    "....keooek....",
+    "....keooek....",
+    ".....keek.....",
+    "......kk......",
+]
+BIG_STAR = [
+    *[""] * 2,
+    "......kk......",
+    ".....kyyk.....",
+    ".....kyyk.....",
+    "....kyyyyk....",
+    ".kkkkywwykkkk.",
+    "kyyyywwwwyyyyk",
+    "kyyyywwwwyyyyk",
+    ".kkkkywwykkkk.",
+    "....kyyyyk....",
+    ".....kyyk.....",
+    ".....kyyk.....",
+    "......kk......",
+]
+# b is blue, l is light and d is dark
+PLANET = [
+    *[""] * 3,
+    "....kkkkkk....",
+    "...kbbbbbbk...",
+    "..kbllbbbbbk..",
+    "..kblbbbbbdk..",
+    "..kbbbbbdddk..",
+    "..kdddbbbbbk..",
+    "..kbbbbbbddk..",
+    "...kbbbdddk...",
+    "....kkkkkk....",
+]
+# p is purple, q is darker, and r is the ring
+RINGED = [
+    *[""] * 2,
+    "....kkkkkk....",
+    "...kppppppk...",
+    "..kpllppppqk..",
+    "..kplppppqqkrr",
+    "..kppppppqqrrr",
+    "..kppppprrrrr.",
+    ".rrrrrrrrrqqk.",
+    "rrrrrrpppqqqk.",
+    "rrkpppppqqqk..",
+    "...kppqqqqk...",
+    "....kkkkkk....",
+]
+WITH_MOONS = [
+    "...........mm.",
+    ".y.........mm.",
+    *RINGED[2:],
+    "",
+    ".m..........y.",
+]
+# e is the edge of the glow, o is orange, and k is nothing at all
+BLACK_HOLE = [
+    ".....eooe.....",
+    "...eoyyyyoe...",
+    "..eoykkkkyoe..",
+    ".eoykkkkkkyoe.",
+    ".oykkkkkkkkyo.",
+    "eoykkkkkkkkyoe",
+    "oykkkkkkkkkkyo",
+    "oykkkkkkkkkkyo",
+    "yyyyyyyyyyyyyy",
+    "wwwwwwwwwwwwww",
+    "yyyyyyyyyyyyyy",
+    "eoykkkkkkkkyoe",
+    ".eoykkkkkkyoe.",
+    "..eoykkkkyoe..",
+    "...eoyyyyoe...",
+    ".....eooe.....",
+]
+COLOURS = {
+    "k": "#2b2640",
+    "u": "#b9add2",
+    "y": "#f6c844",
+    "w": "#fff3b8",
+    "m": "#9a94ad",  # a pale moon, dark enough to see on cream paper
+    "b": "#5b9fd6",
+    "l": "#c6e4f7",
+    "d": "#3f74ad",
+    "p": "#a77fd0",
+    "q": "#7a56a8",
+    "r": "#f0a24a",
+    "e": "#d9553f",
+    "o": "#f28a3c",
+}
 KINDS = [
     {
         "least": 0,
+        "picture": NOT_LIT,
         "name": "Protostar",
         "like": "",
         "means": "No ticks yet",
@@ -26,6 +130,7 @@ KINDS = [
     },
     {
         "least": 0.001,
+        "picture": SMALL_STAR,
         "name": "Red dwarf",
         "like": "",
         "means": "Under a quarter",
@@ -43,6 +148,7 @@ KINDS = [
     },
     {
         "least": 0.25,
+        "picture": BIG_STAR,
         "name": "Yellow dwarf",
         "like": "like our Sun",
         "means": "A quarter or more",
@@ -60,6 +166,7 @@ KINDS = [
     },
     {
         "least": 0.45,
+        "picture": PLANET,
         "name": "Ice giant",
         "like": "like Neptune",
         "means": "About half",
@@ -78,6 +185,7 @@ KINDS = [
     },
     {
         "least": 0.6,
+        "picture": RINGED,
         "name": "Gas giant",
         "like": "like Saturn",
         "means": "Most of them",
@@ -95,6 +203,7 @@ KINDS = [
     },
     {
         "least": 0.8,
+        "picture": WITH_MOONS,
         "name": "Giant with moons",
         "like": "Saturn again, with company",
         "means": "Nearly all",
@@ -114,6 +223,7 @@ KINDS = [
     },
     {
         "least": 1,
+        "picture": BLACK_HOLE,
         "name": "Black hole",
         "like": "",
         "means": "Every single one",
@@ -135,40 +245,10 @@ KINDS = [
     },
 ]
 
-NO_DAY = ("Only a dot", "Not a day with me yet")
-REAL_ORDER = (
+HONEST = (
     "I put these in my order, not in space's order.\n\n"
     "Stars don't grow up into planets, and planets don't turn into black holes. Even "
     "the smallest star is much heavier than Saturn.\n\n"
     "A black hole comes from a huge star. Our Sun is too small for that. In about 5 "
     "billion years it swells into a red giant, and it ends as a white dwarf."
 )
-
-
-def kind_of(part):
-    """Which of these a day is. Part is how much of it is done, from 0 to 1."""
-    return [kind for kind in KINDS if part >= kind["least"]][-1]
-
-
-def in_words(part):
-    """Such as "GAS GIANT, like Saturn. It's got rings."."""
-    kind = kind_of(part)
-    like = f", {kind['like']}" if kind["like"] else ""
-    return f"{kind['name'].upper()}{like}. {kind['says']}"
-
-
-def fact_for(part, day):
-    """One true thing about it. Each day has its own, and it stays the same."""
-    facts = kind_of(part)["facts"]
-    return "In real space: " + facts[date.fromisoformat(day).toordinal() % len(facts)]
-
-
-def legend_pages():
-    """The key comes first, and then a page for each one."""
-    pages = [{"title": "What the pictures mean", "text": "", "legend": True}]
-    for kind in KINDS:
-        facts = "\n\n".join(kind["facts"][:3])
-        text = f"{kind['is']}\n\n{facts}"
-        pages.append({"title": kind["name"], "text": text, "sky": kind["least"]})
-    pages.append({"title": "The honest bit", "text": REAL_ORDER})
-    return [{"kind": "real space", **page} for page in pages]

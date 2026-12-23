@@ -57,9 +57,10 @@ SECTIONS = [
         "\"Edit\" on This week.",
     ),
     (
-        "Stars, planets, black holes",
-        "Every day starts as a baby star. Tick your habits, and it grows. Tick them "
-        "all, and it's a black hole. \"Legend\" has their real names.\n\n"
+        "The pictures of your days",
+        "Tick your habits, and the day grows. December goes from a baby star to a "
+        "black hole, and January goes from dust to Jupiter. \"Legend\" has the real "
+        "names and facts.\n\n"
         "Click any of them to see that day: what you did, and at what time. I only "
         "know what you tick. I never look at your screen.\n\n"
         "THIS MONTH, then \"Calendar\", then this month: every week in a row, with "

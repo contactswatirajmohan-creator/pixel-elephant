@@ -15,7 +15,7 @@ from calendar_pages import tick_icon
 from look_pages import WeekSky
 from map_page import STORY_FONT, cut_into_pages
 from map_rows import Entry, star_icon
-from sky_facts import fact_for, in_words
+from month_sets import fact_for, in_words
 from world_places import PLACES
 
 
@@ -144,7 +144,7 @@ class DayPages:
         ]
         things.sort(key=by_the_clock)
         if part is not None:
-            text = in_words(part)
+            text = in_words(part, day)
         elif things:
             text = "This was before we started on habits."
         else:
@@ -170,7 +170,7 @@ class DayPages:
                 else "Nothing written down. Some days are like that. It's allowed."
             )
         title = f"{date.fromisoformat(day):%A}, {diary.in_full(day)}"
-        page = {**self.words_page(title, text), "sky": part or 0}
+        page = {**self.words_page(title, text), "sky": (part or 0, day)}
         box = self.page.words_box(page)
         letters = QFontMetrics(STORY_FONT, self.page)
         return [{**page, "text": cut} for cut in cut_into_pages(text, letters, box)]

@@ -346,15 +346,15 @@ MAP = {
         "All of today, finished. Two lanterns! Look in World.",
     ],
     "look back": [
-        "Every day starts as a star. Click one to visit it. Bring snacks.",
-        "Your month, from up here. Some of them never lit. I like those ones too.",
+        "Every day grows into something. Click one to visit it. Bring snacks.",
+        "Your month, from up here. Some days stayed small. I like those ones too.",
     ],
     "one day": [
         "One whole day. You were in it. I saw you.",
         "This one again! I liked this one. I say that about all of them.",
     ],
     "one week": [
-        "Seven days, up close. I'm not judging. I'm only the astronomer.",
+        "Seven days, up close. I'm not judging. I'm only the museum guide.",
         "Here's how that one went. I remember it well. I was napping for most of it.",
     ],
     "about": [
@@ -534,7 +534,7 @@ SEE_MONTH = "See this month >"
 NEW_WORLD = "I've got a whole world out here, and it's mostly dark. Bring lanterns."
 SEE_PLACE = "A new place has opened >"
 SEE_CARD = "I sent you a postcard >"
-NEW_LOOK_BACK = "Your days are stars now. Tick habits, and they grow into something enormous."
+NEW_LOOK_BACK = "Your days have pictures now. Tick habits, and they grow into something enormous."
 NEW_LETTERS = "I've written you a letter. There's a page for them now. It's got a flap."
 NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into months."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
