@@ -422,8 +422,9 @@ class MapWindow(QWidget):
         area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         area.setFixedSize(LEFT, 172)
         self.rows.addWidget(area)
-        area.verticalScrollBar().setValue(self.scrolled)
-        area.verticalScrollBar().valueChanged.connect(self.remember_scroll)
+        bar = area.verticalScrollBar()
+        bar.rangeChanged.connect(lambda: bar.setValue(self.scrolled))
+        bar.valueChanged.connect(self.remember_scroll)
         self.field = self.add_field("Or something else this week", self.add_loose)
         count = len(week.plan())
         if count:
