@@ -36,6 +36,17 @@ def invite_typing(widget):
     mac_window(widget).makeKeyAndOrderFront_(None)
 
 
+def app_in_use():
+    """The app you are working in right now."""
+    return AppKit.NSWorkspace.sharedWorkspace().frontmostApplication()
+
+
+def give_back_focus(app):
+    """Opening the elephant makes it the active app. Hand that back to yours."""
+    if app is not None and AppKit.NSApplication.sharedApplication().isActive():
+        app.activateWithOptions_(0)
+
+
 def hide_dock_icon():
     """The Dock only needs one elephant: the 'Find my elephant' icon."""
     app = AppKit.NSApplication.sharedApplication()

@@ -145,6 +145,41 @@ ALL_DONE = [
     "Everything. Done. I did a little hop. If anyone asks, it was a big hop.",
 ]
 
+# What it says about your last seven days, by how many of them have a tick.
+WEEK = {
+    "0 days": [
+        "A blank week. Very minimalist. People pay for that.",
+        "Nothing here yet. That's not a verdict. It's just an empty page with good posture.",
+    ],
+    "1 to 2 days": [
+        "It's started. Everything good looks a bit empty at the beginning. Look at the moon.",
+        "A few squares. I've seen whole careers built on less.",
+    ],
+    "3 to 5 days": [
+        "That's a proper week. It has a shape. I'm a big fan of shapes.",
+        "Some days yes, some days no. That's called a life. I like yours.",
+    ],
+    "6 to 7 days": [
+        "Look at this. LOOK at it. I'd frame it, but you'd have to buy the frame.",
+        "Nearly every day. I told a magpie. It changed the subject. That's how you know.",
+    ],
+}
+
+# When you click a day in that week.
+DAY = {
+    "nothing": [
+        "Nothing written down. Maybe you rested. Maybe you forgot to tell me. Both are allowed.",
+        "A quiet one. I probably napped through it too.",
+    ],
+    "some": [
+        "Here's what you did. You did these. Nobody can take them back.",
+        "Not bad for a day that also had everything else in it.",
+    ],
+    "all": [
+        "Everything. The whole list. I still think about this day.",
+    ],
+}
+
 # Every few remarks, it says something about you instead.
 # A line is only used if you gave that answer.
 ABOUT_YOU = [

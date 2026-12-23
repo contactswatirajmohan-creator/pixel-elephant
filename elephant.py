@@ -1,6 +1,6 @@
 import random
 import sys
-from datetime import timedelta
+from datetime import date, timedelta
 
 from PySide6.QtCore import QLockFile, QPoint, Qt, QTimer
 from PySide6.QtGui import QPainter
@@ -20,6 +20,7 @@ from lines import (
     ALL_DONE,
     AWAY,
     BOOKS,
+    DAY,
     FACTS,
     FIRST_MEETING,
     FOUND,
@@ -27,9 +28,12 @@ from lines import (
     LIST_OPENS,
     TICKED,
     UNTICKED,
+    WEEK,
 )
 from mac_desktop import (
+    app_in_use,
     bring_to_front,
+    give_back_focus,
     hide_dock_icon,
     send_to_desktop,
     someone_is_here,
@@ -149,7 +153,12 @@ class Elephant(QWidget):
         self.tick_lines = {word: Deck(lines) for word, lines in TICKED.items()}
         self.untick_lines = Deck(UNTICKED)
         self.all_done_lines = Deck(ALL_DONE)
+        self.week_lines = {days: Deck(lines) for days, lines in WEEK.items()}
+        self.day_lines = {amount: Deck(lines) for amount, lines in DAY.items()}
         self.habit_list = HabitList()
+        self.habit_list.asked_for_week.connect(self.show_week)
+        self.habit_list.asked_for_today.connect(self.open_list)
+        self.habit_list.picked_day.connect(self.show_day)
         self.habit_list.picked.connect(self.tick_habit)
         self.habit_list.asked_for_habits.connect(self.meet)
         self.habit_list.closed.connect(self.finish_list)
@@ -217,7 +226,7 @@ class Elephant(QWidget):
         if not someone_is_here():
             return  # no entries while you're away, so the gap shows how long
         if self.habit_list.isVisible() and self.list_day != habits.today():
-            self.open_list()  # it is past midnight: a fresh list
+            self.open_list()  # a new day has started: a fresh list
         away = diary.minutes_since(self.last_entry)
         self.write_diary()
         if away is not None and away >= AWAY_AFTER:
@@ -316,14 +325,14 @@ class Elephant(QWidget):
             when = "some"
         else:
             when = "all"
-        self.habit_list.fill(self.list_lines[when].draw(), all_habits, done)
+        self.habit_list.show_today(self.list_lines[when].draw(), all_habits, done)
         self.step_forward()
         self.habit_list.open_beside(self)
         self.change_mood("sitting")
 
     def tick_habit(self, habit):
         if self.list_day != habits.today():
-            self.open_list()  # midnight has just passed, so show the new day first
+            self.open_list()  # a new day has just started, so show it first
             return
         all_habits = self.answers.get("habits") or []
         if not habits.tick(habit, all_habits):
@@ -334,7 +343,7 @@ class Elephant(QWidget):
         else:
             words = self.line_for(habit)
         done = habits.done_on(self.list_day)
-        self.habit_list.fill(words, all_habits, done)
+        self.habit_list.show_today(words, all_habits, done)
         self.habit_list.stay_beside(self)
 
     def line_for(self, habit):
@@ -342,6 +351,37 @@ class Elephant(QWidget):
             if word in habit.lower():
                 return deck.draw()
         return self.tick_lines["anything"].draw()
+
+    def show_week(self):
+        week = habits.last_seven_days()
+        days = sum(1 for day in week if day["done"])
+        if days == 0:
+            amount = "0 days"
+        elif days <= 2:
+            amount = "1 to 2 days"
+        elif days <= 5:
+            amount = "3 to 5 days"
+        else:
+            amount = "6 to 7 days"
+        self.habit_list.show_week(self.week_lines[amount].draw(), week)
+        self.habit_list.stay_beside(self)
+
+    def show_day(self, chosen):
+        week = habits.last_seven_days()
+        done, total = 0, 0
+        for day in week:
+            if day["day"] == chosen:
+                done, total = len(day["done"]), day["total"]
+        if done == 0:
+            amount = "nothing"
+        elif done < total:
+            amount = "some"
+        else:
+            amount = "all"
+        name = date.fromisoformat(chosen).strftime("%A")  # such as "Tuesday"
+        words = f"{name}. {self.day_lines[amount].draw()}"
+        self.habit_list.show_week(words, week, chosen)
+        self.habit_list.stay_beside(self)
 
     def finish_list(self):
         if not self.picked_up:
@@ -610,8 +650,10 @@ def main():
             print("The elephant is already on your desktop.")
         return
 
+    your_app = app_in_use()
     app = QApplication([])
     hide_dock_icon()
+    QTimer.singleShot(600, lambda: give_back_focus(your_app))
 
     elephant = Elephant()
     app.aboutToQuit.connect(elephant.write_diary)

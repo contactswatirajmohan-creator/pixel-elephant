@@ -1,5 +1,7 @@
 """The little list of habits that opens beside the elephant."""
 
+from datetime import date
+
 from PySide6.QtCore import QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QVBoxLayout, QWidget
@@ -27,6 +29,7 @@ TICK = [
     "..x....",
 ]
 BOX = 11 * PIXEL
+SQUARE = 14 * PIXEL  # one day in the week
 
 
 class Row(QWidget):
@@ -34,12 +37,14 @@ class Row(QWidget):
 
     clicked = Signal(str)
 
-    def __init__(self, text, ticked=None):
+    def __init__(self, text, ticked=None, can_click=True):
         super().__init__()
         self.text = text
         self.ticked = ticked  # None means there is no box to tick
+        self.can_click = can_click
         self.hovering = False
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        if can_click:
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         self.left = 6 if ticked is None else BOX + 16
         space = QRect(0, 0, WIDTH - 2 * MARGIN - self.left - 4, 1000)
@@ -79,7 +84,7 @@ class Row(QWidget):
                         )
 
     def enterEvent(self, event):
-        self.hovering = True
+        self.hovering = self.can_click
         self.update()
 
     def leaveEvent(self, event):
@@ -87,8 +92,50 @@ class Row(QWidget):
         self.update()
 
     def mousePressEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton:
+        if event.button() == Qt.MouseButton.LeftButton and self.can_click:
             self.clicked.emit(self.text)
+
+
+class Week(QWidget):
+    """Seven squares, one for each day. The more you ticked, the fuller it is."""
+
+    day_clicked = Signal(str)
+
+    def __init__(self, days, chosen):
+        super().__init__()
+        self.days = days
+        self.chosen = chosen
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFixedSize(WIDTH - 2 * MARGIN, 66)
+        self.step = self.width() // len(days)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setFont(FONT)
+        for place, day in enumerate(self.days):
+            x = place * self.step + (self.step - SQUARE) // 2
+            is_chosen = day["day"] == self.chosen
+            if is_chosen:
+                painter.fillRect(place * self.step, 0, self.step, 60, HOVER)
+
+            painter.setPen(LINK if is_chosen else INK)
+            letter = date.fromisoformat(day["day"]).strftime("%a")[0]
+            box = QRect(place * self.step, 4, self.step, 18)
+            painter.drawText(box, Qt.AlignmentFlag.AlignCenter, letter)
+
+            painter.fillRect(x, 26, SQUARE, SQUARE, INK)
+            room = SQUARE - 2 * PIXEL
+            painter.fillRect(x + PIXEL, 26 + PIXEL, room, room, QColor("#ffffff"))
+            if day["done"]:
+                part = len(day["done"]) / day["total"]
+                full = max(1, round(part * room / PIXEL)) * PIXEL
+                bottom = 26 + PIXEL + room
+                painter.fillRect(x + PIXEL, bottom - full, room, full, TICKED)
+
+    def mousePressEvent(self, event):
+        place = int(event.position().x()) // self.step
+        if place < len(self.days):
+            self.day_clicked.emit(self.days[place]["day"])
 
 
 class Words(QWidget):
@@ -114,6 +161,9 @@ class Words(QWidget):
 class HabitList(QWidget):
     picked = Signal(str)  # you clicked a habit
     asked_for_habits = Signal()  # you have none yet, and want to choose some
+    asked_for_week = Signal()
+    asked_for_today = Signal()
+    picked_day = Signal(str)
     closed = Signal()
 
     def __init__(self):
@@ -129,26 +179,48 @@ class HabitList(QWidget):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.close_if_forgotten)
 
-    def fill(self, words, habits, done):
-        """Write the whole list again."""
-        while self.rows.count():
-            old = self.rows.takeAt(0).widget()
-            old.hide()
-            old.deleteLater()
-
+    def show_today(self, words, habits, done):
+        self.clear()
         self.rows.addWidget(Words(words))
         for habit in habits:
             row = Row(habit, ticked=habit in done)
             row.clicked.connect(self.picked)
             self.rows.addWidget(row)
         if not habits:
-            row = Row("Choose some habits >")
-            row.clicked.connect(lambda _: self.asked_for_habits.emit())
-            self.rows.addWidget(row)
-        close = Row("Close")
-        close.clicked.connect(lambda _: self.close())
-        self.rows.addWidget(close)
+            self.add_link("Choose some habits >", self.asked_for_habits.emit)
+        self.add_link("This week >", self.asked_for_week.emit)
+        self.finish()
 
+    def show_week(self, words, days, chosen=None):
+        """The last seven days. If you chose one, also show what you did."""
+        self.clear()
+        week = Week(days, chosen)
+        week.day_clicked.connect(self.picked_day)
+        self.rows.addWidget(week)
+        self.rows.addWidget(Words(words))
+        for day in days:
+            if day["day"] == chosen:
+                for habit in day["done"]:
+                    self.rows.addWidget(Row(habit, ticked=True, can_click=False))
+        self.add_link("< Today", self.asked_for_today.emit)
+        self.finish()
+
+    # --- Building a page ---
+
+    def clear(self):
+        while self.rows.count():
+            old = self.rows.takeAt(0).widget()
+            old.hide()
+            old.deleteLater()
+
+    def add_link(self, text, action):
+        row = Row(text)
+        row.clicked.connect(lambda _: action())
+        self.rows.addWidget(row)
+
+    def finish(self):
+        """Add the last line, and make the window fit what is in it."""
+        self.add_link("Close", self.close)
         height = 2 * MARGIN - 4
         for place in range(self.rows.count()):
             row = self.rows.itemAt(place).widget()
@@ -157,6 +229,8 @@ class HabitList(QWidget):
         self.setFixedSize(WIDTH, height)
         self.update()
         self.timer.start(STAYS_OPEN)
+
+    # --- Where it goes ---
 
     def open_beside(self, elephant):
         self.stay_beside(elephant)
