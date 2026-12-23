@@ -243,7 +243,7 @@ class GoalPages:
             self.put_away(tag)
 
     def add_step_field(self, goal):
-        if goal.get("done") or len(goal["steps"]) >= goals.MOST_STEPS:
+        if goal.get("done") or len(goals.steps_of(goal)) >= goals.MOST_STEPS:
             return
         first = "What's the first small step?"
         self.add_field("Add the next step" if goal["steps"] else first, self.add_step)
@@ -276,8 +276,8 @@ class GoalPages:
 
     def add_edit(self, tag, name, is_step=False):
         field = QLineEdit(name)
-        field.setCursorPosition(0)  # show the start of a long name, not the end
         field.setMaxLength(60)
+        field.setCursorPosition(0)  # show the start of a long name, not the end
         field.setFixedSize(LEFT - 10, 30)
         if is_step:
             field.setTextMargins(14, 0, 0, 0)

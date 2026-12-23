@@ -347,8 +347,8 @@ class CalendarPages:
 
     def habit_field(self, place, habit):
         field = QLineEdit(habit)
-        field.setCursorPosition(0)
         field.setMaxLength(60)
+        field.setCursorPosition(0)
         field.textEdited.connect(lambda text: self.rename_habit(place, text))
         remove = QPushButton("x")
         remove.setToolTip("Put away")
