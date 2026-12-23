@@ -103,6 +103,17 @@ STAGES = [
     (0.45, PLANET),
     (0.25, BIG_STAR),
 ]
+# What each picture means, for the legend. None is a day that doesn't count.
+LEGEND = [
+    (None, "Not here yet, or before we met"),
+    (0, "No ticks. It can wait."),
+    (0.1, "Under a quarter of your habits"),
+    (0.25, "A quarter or more"),
+    (0.45, "About half"),
+    (0.6, "Most of them"),
+    (0.8, "Nearly all"),
+    (1, "Every single one"),
+]
 COLOURS = {
     "k": "#2b2640",
     "u": "#b9add2",

@@ -3,7 +3,7 @@
 from datetime import date
 
 from PySide6.QtCore import QRect, Qt, Signal
-from PySide6.QtGui import QColor, QFontMetrics, QPainter
+from PySide6.QtGui import QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 import about_you
@@ -13,7 +13,7 @@ import months
 import sky
 from calendar_pages import DAY_FONT, LETTERS, HabitWeek
 from habit_list import HOVER
-from map_page import STORY_FONT, bars_that_fit, cut_into_pages
+from map_page import NOTHING, STORY_FONT, bars_that_fit, cut_into_pages
 from map_rows import FONT, LEFT, SMALL
 from pixels import INK, LINK
 
@@ -23,7 +23,6 @@ START = 62  # where Monday begins, after the date
 COLUMN = 33  # how wide each day is
 END = START + 7 * COLUMN
 ROW = 35
-NOTHING = QColor("#d8c9a0")  # the dot for a day that doesn't count
 MIDDLE = Qt.AlignmentFlag.AlignCenter
 
 # How far it grew, in his words. Each one is for this much, or more. They go with
@@ -41,6 +40,9 @@ HOW_FAR = [
 
 def in_words(part):
     return next(words for least, words in HOW_FAR if part >= least)
+
+
+LEGEND = {"kind": "look back", "title": "What the pictures mean", "text": ""}
 
 
 def draw_day(painter, x, y, part):
@@ -169,6 +171,7 @@ class LookPages:
         buttons = [("< Calendar", lambda: self.look_at("calendar"))]
         if month == months.this_month():
             buttons.append(("This month's goals", lambda: self.look_at("goals")))
+        buttons.append(("Legend", self.show_legend))
         self.add_buttons(*buttons)
         self.rows.addWidget(DayLetters())
         for monday in look_back.mondays_in(month):
@@ -233,6 +236,7 @@ class LookPages:
         self.add_buttons(
             (back, lambda: self.look_at("look back")),
             ("Edit my habits", lambda: self.look_at("habits")),
+            ("Legend", self.show_legend),
         )
         skies = WeekSky(days)
         skies.picked.connect(self.open_day)
@@ -302,6 +306,13 @@ class LookPages:
         return [{**page, "text": part} for part in cut_into_pages(text, letters, box)]
 
     # --- The page on the right, for all three ---
+
+    def show_legend(self):
+        """What each picture means. Click it again to go back to reading."""
+        if self.page.page.get("legend"):
+            self.read_look(self.reading)
+        else:
+            self.page.turn_to({**LEGEND, "legend": True})
 
     def look_pages(self):
         if self.view == "one day":

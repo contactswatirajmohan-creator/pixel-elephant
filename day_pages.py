@@ -51,6 +51,7 @@ class DayPages:
         self.add_buttons(
             (back, lambda: self.open_week(monday)),
             ("Edit my habits", lambda: self.look_at("habits")),
+            ("Legend", self.show_legend),
         )
         skies = WeekSky(look_back.week_from(monday), day)
         skies.picked.connect(self.open_day)

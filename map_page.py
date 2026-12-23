@@ -1,15 +1,16 @@
 """The page on the right of the map, for the story and everything else he tells you."""
 
 from PySide6.QtCore import QRect, Qt, QTimer
-from PySide6.QtGui import QFont, QFontMetrics, QPainter
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 from habit_list import HOVER
 from map_rows import BAR_WIDTH, FONT, SMALL, draw_bar, elided
 from pixels import INK, LINK, draw_elephant, draw_thing, wrap_for
-from sky import draw_sky
+from sky import LEGEND, draw_sky
 
 STORY_FONT = QFont("Menlo", 11)
+NOTHING = QColor("#d8c9a0")  # the dot for a day that doesn't count
 PICTURE = 96  # how much room a picture gets
 BAR = 22  # how tall one line of a chart is
 NAMES = 176  # and how much room the names in it get
@@ -107,6 +108,23 @@ class Page(QWidget):
             left += BAR_WIDTH + 8
             painter.drawText(QRect(left, top, box.right() - left, BAR), middle, words)
 
+    def draw_legend(self, painter):
+        """Every picture a day can have, and what it means."""
+        box = self.words_box()
+        painter.setFont(STORY_FONT)
+        painter.setPen(INK)
+        half = len(LEGEND) // 2  # two columns, and you read down each one
+        wide, tall = box.width() // 2, box.height() // half
+        middle = Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap
+        for place, (part, words) in enumerate(LEGEND):
+            left = box.x() + place // half * wide
+            top = box.y() + place % half * tall
+            if part is None:
+                painter.fillRect(left + 12, top + tall // 2 - 2, 4, 4, NOTHING)
+            else:
+                draw_sky(painter, left, top + (tall - 32) // 2, part, 2)
+            painter.drawText(QRect(left + 40, top, wide - 48, tall), middle, words)
+
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.fillRect(self.rect(), HOVER)
@@ -123,6 +141,9 @@ class Page(QWidget):
         painter.drawText(14, 38, self.page["title"])
 
         self.draw_picture(painter)
+        if "legend" in self.page:
+            self.draw_legend(painter)
+            return
         if "bars" in self.page:
             self.draw_bars(painter)
             return
