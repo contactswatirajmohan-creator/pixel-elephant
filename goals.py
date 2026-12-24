@@ -210,20 +210,6 @@ def rename(tag, name):
         save_life(life)
 
 
-def count(goals):
-    """How many steps are done, and how many there are. For the progress bars."""
-    everything = read()
-    finished = {}  # by name tag, so that a step in two goals counts only once
-    for goal in goals:
-        steps = steps_of(goal, everything)
-        for step in steps:  # if you got there, whatever was left doesn't matter
-            is_done = bool(step.get("done") or goal.get("done"))
-            finished[step["id"]] = finished.get(step["id"], False) or is_done
-        if goal.get("done") and not steps:
-            finished[goal["id"]] = True
-    return sum(finished.values()), len(finished)
-
-
 # --- Belonging to more than one ---
 
 
@@ -274,17 +260,6 @@ def set_homes(tag, homes):
     step["also"] = [place for place in places if place != home]
     by_tag[home]["steps"].append(step)
     write(goals)
-
-
-def open_goals():
-    """This month's goals that you haven't reached yet."""
-    return [goal for goal in on_the_map() if not goal.get("done")]
-
-
-def live_homes(tag):
-    """The goals a step is for, as goals."""
-    homes = homes_of(tag)
-    return [goal for goal in read() if goal["id"] in homes]
 
 
 def unlink(tag, goal_id):
@@ -420,19 +395,8 @@ def add_life(name):
     return goal["id"]
 
 
-def lives_of(goal):
-    """What a goal for the year is for."""
-    tags = safe_file.list_in(goal, "lives")
-    return [life for life in life_goals() if life["id"] in tags]
-
-
 def set_lives(tag, lives):
     change_big(tag, lives=lives)
-
-
-def years_for(tag):
-    """The goals for the year that help this."""
-    return [goal for goal in big_goals() if tag in safe_file.list_in(goal, "lives")]
 
 
 def move_to_year(tag):
@@ -482,12 +446,6 @@ def big_tags(goal):
     if isinstance(goal.get("bigs"), list):
         return [tag for tag in goal["bigs"] if isinstance(tag, str)]
     return [goal["big"]] if isinstance(goal.get("big"), str) else []
-
-
-def bigs_of(goal):
-    """The big goals that this one is a piece of."""
-    tags = big_tags(goal)
-    return [big for big in big_goals() if big["id"] in tags]
 
 
 def pieces_of(tag):
@@ -596,6 +554,44 @@ def bring_back(tag):
         write(goals)
     save(away=[a for a in away() if a["item"]["id"] != tag])
     return True
+
+
+def start_fresh():
+    """Every goal and task goes in the drawer together, and you begin again.
+
+    Habits, coins, lanterns and the story stay. There's a copy of the file as well.
+    """
+    notes = safe_file.read(FILE)
+    stamp = diary.now().isoformat()
+    copy = f"goals-before-{stamp[:16].replace(':', '-')}.json"
+    safe_file.write(FILE.with_name(copy), notes)
+    kept = [("life", goal, None) for goal in life_goals()]
+    kept += [("big", goal, None) for goal in big_goals()]
+    kept += [("goal", goal, None) for goal in read() if goal["id"] != LOOSE]
+    kept += [("step", step, LOOSE) for step in loose_steps()]
+    day = habits.today()
+    drawer = [
+        {"what": what, "item": item, "from": home, "day": day, "fresh": stamp}
+        for what, item, home in kept
+    ]
+    loose = {"id": LOOSE, "name": LOOSE, "done": None, "steps": []}
+    save(away=[*drawer, *away()], goals=[loose], big=[])
+    save_life([])
+
+
+def fresh_starts():
+    """When you started again, and how many things went in the drawer each time."""
+    found = {}
+    for note in away():
+        if note.get("fresh"):
+            found[note["fresh"]] = found.get(note["fresh"], 0) + 1
+    return found
+
+
+def undo_fresh(stamp):
+    """Bring all of it back. True if there was room for everything."""
+    tags = [note["item"]["id"] for note in away() if note.get("fresh") == stamp]
+    return all([bring_back(tag) for tag in tags])
 
 
 def forget_away():

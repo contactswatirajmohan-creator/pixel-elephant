@@ -7,6 +7,7 @@ to any other day, with him. When you add something, he asks which goal it's for.
 from datetime import date
 
 import about_you
+import chain
 import goals
 import habits
 import look_back
@@ -42,7 +43,7 @@ class TaskRow(Step):
 
     def __init__(self, step):
         super().__init__(step, LEFT - 12)
-        self.show_homes(week.bigger_than(step))
+        self.show_homes(chain.for_what(step["id"]))
 
     def show_homes(self, homes):
         names = [goal["name"] for goal in homes]
@@ -60,7 +61,7 @@ class HabitRow(TaskRow):
 
     def __init__(self, habit, is_done):
         Step.__init__(self, {"id": habit, "name": habit, "done": is_done}, LEFT - 12)
-        self.show_homes(week.habit_homes(habit))
+        self.show_homes(chain.for_what_habit(habit))
 
     def mousePressEvent(self, event):
         if event.position().x() >= self.buttons_start():
@@ -146,12 +147,14 @@ class PlannerPages:
             return row
         row = TaskRow(task)
         row.ticked.connect(self.tick_step)
-        row.planned.connect(lambda tag: self.ask_which_goal(tag, then="day"))
+        row.planned.connect(lambda tag: self.ask_what_for(tag, then="day"))
         row.removed.connect(self.take_off_day)
         return row
 
     def take_off_day(self, tag):
         """Not that day after all. It isn't gone: it's in your odds and ends."""
+        if self.show_new_day():
+            return
         goals.set_day(tag, None)
         self.say("not today")
         self.refresh()
@@ -165,19 +168,18 @@ class PlannerPages:
         return row
 
     def tick_free_day(self):
+        if self.show_new_day():
+            return
         self.say("free day" if world.tick_free() else "undone")
         self.refresh()
         self.tell_the_others()
 
     def add_task(self, name):
-        """Something for this day. Then he asks which of the week's goals it's for."""
+        """Something for this day. Then he asks which goal it's for."""
         tag = goals.add_loose(name)
         goals.set_day(tag, max(self.day_open, habits.today()))
         self.tell_the_others()
-        if week.choices():
-            self.ask_which_goal(tag, then="day")
-        else:
-            self.refresh()
+        self.ask_if_useful(tag, then="day")
         self.say("new task")
         return tag
 
@@ -226,28 +228,13 @@ class PlannerPages:
             row.stay_still()
         return row
 
-    # --- Which goals is a habit for? ---
-
-    def ask_habit_goal(self, name, then):
-        self.linking_habit, self.after_linking = name, then
-        self.look_at("link habit")
-
-    def show_link_habit(self):
-        name = self.linking_habit
-        self.add_title(name)
-        self.add_words("A habit. Which goals for this week does it help? Or none.")
-        homes = week.habit_homes(name)
-        linked = [goal["id"] for goal in homes]
-        choices = week.choices(homes)
-        self.add_week_links(choices, linked, goals.set_habit_homes, name)
-
     # --- Which day is a task for? ---
 
     def buttons_for_task(self, tag):
         """On the page that asks what it's for: its day, and the week's plan."""
         day = goals.day_of(goals.find(tag))
         words = f"For {day_name(day)}" if day else "Which day?"
-        buttons = [(words, lambda: self.ask_which_day(tag, then="link step"))]
+        buttons = [(words, lambda: self.ask_which_day(tag, then="link"))]
         plan = [step["id"] for step in week.plan()]
         if plan and tag not in plan:
             buttons.append(("+ my week", lambda: self.pick_for_week(tag)))

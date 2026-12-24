@@ -1,10 +1,11 @@
-"""The calendar, the links between goals, and the page for your habits."""
+"""The calendar, and the page for your habits."""
 
 from PySide6.QtCore import QRect, Qt, Signal
 from PySide6.QtGui import QFont, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QPushButton, QWidget
 
 import about_you
+import chain
 import goals
 import habits
 import look_back
@@ -208,11 +209,8 @@ class CalendarPages:
         if tag:
             self.say("waits")
             self.tell_the_others()
-            if goals.big_goals():
-                self.waiting_open = tag
-                self.ask_which_big(tag, then="month")
-            else:
-                self.refresh()
+            self.waiting_open = tag
+            self.ask_if_useful(tag, then="month")
         return tag
 
     def open_waiting(self, tag):
@@ -241,7 +239,7 @@ class CalendarPages:
             self.add_field("A first step, if you know one", self.add_waiting_step)
         self.add_buttons(
             ("Start it now", lambda: self.move_to_month(months.this_month())),
-            ("What for?", lambda: self.ask_which_big(goal["id"], "waiting goal")),
+            ("What for?", lambda: self.ask_what_for(goal["id"], "waiting goal")),
             yellow=True,
         )
         buttons = []
@@ -294,118 +292,16 @@ class CalendarPages:
         self.month_open = months.this_month()
         self.look_at("month")
 
-    # --- Which goals does it belong to? ---
-
-    def for_words(self, goal):
-        """Such as "for: Write a book", or "for: Write a book + 1 more"."""
-        names = [big["name"] for big in goals.bigs_of(goal)]
-        more = f" + {len(names) - 1} more" if len(names) > 1 else ""
-        return f"for: {names[0]}{more}" if names else ""
-
-    def ask_which_big(self, tag, then):
-        self.linking, self.after_linking = tag, then
-        self.look_at("link goal")
-
-    def ask_which_goal(self, tag, then):
-        self.linking, self.after_linking = tag, then
-        self.look_at("link step")
-
-    def show_link_goal(self):
-        goal = goals.find(self.linking)
-        self.add_title(goal["name"])
-        year = months.goal_year()
-        self.add_words(f"Which goals for {year} does this help? Up to three, or none.")
-        linked = [big["id"] for big in goals.bigs_of(goal)]
-        self.add_links(goals.big_goals(), linked, goals.set_bigs)
-
-    def show_link_big(self):
-        goal = self.big_goal()
-        self.add_title(goal["name"])
-        self.add_words("What is it for, in the end? This is the note on his wall.")
-        linked = [life["id"] for life in goals.lives_of(goal)]
-        self.add_links(goals.life_goals(), linked, goals.set_lives, goal["id"])
-
-    def ask_which_life(self):
-        self.after_linking = "one big"
-        self.look_at("link big")
-
-    def show_link_step(self):
-        step = goals.find(self.linking)
-        self.add_edit(step["id"], step["name"])
-        if not week.is_goal(step["id"]):
-            self.show_link_task(step)
-            return
-        name = months.name(months.this_month())
-        self.add_words(f"It's for this week. Which goals for {name} does it help?")
-        open_goals = [goal for goal in self.goals if not goal.get("done")]
-        linked = goals.homes_of(self.linking)
-        buttons = self.buttons_for_task(self.linking)
-        self.add_links(open_goals, linked, goals.set_homes, buttons=buttons)
-
-    def show_link_task(self, step):
-        """A task for one day. It helps the week, and the week helps the month."""
-        homes = week.homes_of(step)
-        linked = [goal["id"] for goal in homes]
-        self.add_words("Which goals for this week does it help? Or none.")
-        choices = week.choices(homes, but=step["id"])
-        buttons = self.buttons_for_task(step["id"])
-        self.add_week_links(choices, linked, goals.set_helps, step["id"], buttons)
-
-    def add_week_links(self, choices, linked, save, about, buttons=()):
-        """This week's goals, and a box to add one that's missing."""
-
-        def add(name):
-            tag = week.add(name)
-            if tag is None:
-                self.say("week is full")
-            elif len(linked) < goals.MOST_LINKS:
-                save(about, [*linked, tag])
-            self.refresh()
-            self.tell_the_others()
-            return tag
-
-        self.add_links(choices, linked, save, about, buttons, add)
-
-    def add_links(self, choices, linked, save, about=None, buttons=(), add=None):
-        """The goals to choose from. "about" is what they're for."""
-        rows = []
-
-        def change(tags):
-            if len(tags) > goals.MOST_LINKS:
-                self.say("three is plenty")
-                return
-            save(about or self.linking, tags)
-            self.refresh()
-            self.tell_the_others()
-
-        for goal in choices:
-            tag = goal["id"]
-            is_linked = tag in linked
-            tags = [t for t in linked if t != tag] if is_linked else [*linked, tag]
-            row = Entry(goal["name"], "", is_linked, tick_icon(is_linked))
-            row.picked.connect(lambda tags=tags: change(tags))
-            rows.append(row)
-        row = Entry("None. It stands on its own", "", not linked, tick_icon(not linked))
-        row.picked.connect(lambda: change([]))
-        rows.append(row)
-        self.add_scroll(rows, 150 if add else 190)
-        if add:
-            self.add_field("Or add a goal for this week", add, box=about)
-        self.add_buttons(("Done", self.finish_linking), *buttons, yellow=True)
-
-    def finish_linking(self):
-        self.look_at(self.after_linking)
-
     def show_sorting(self):
         """This week's goals, to put in better words or to link to the month."""
         self.add_words("Click one to change its words, or what it's for.")
         rows = []
         for step in week.plan():
-            count = len(goals.homes_of(step["id"]))
+            count = len(chain.for_what(step["id"]))
             side = ("none", "1 goal")[count] if count < 2 else f"{count} goals"
             row = Entry(step["name"], side, is_chosen=False)
             row.picked.connect(
-                lambda tag=step["id"]: self.ask_which_goal(tag, "sorting")
+                lambda tag=step["id"]: self.ask_what_for(tag, "sorting")
             )
             rows.append(row)
         self.add_scroll(rows, 220)
@@ -460,7 +356,7 @@ class CalendarPages:
             self.say("no new habit")
             return None
         self.tell_the_others()
-        if week.choices():
+        if chain.choices("habit"):
             then = "habits" if self.view == "habits" else "day"
             self.ask_habit_goal(name, then)
         else:

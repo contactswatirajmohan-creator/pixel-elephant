@@ -9,6 +9,8 @@ HALF, MOST, ALL = [paid for _, paid in coins.HABITS]
 IN_ONE_LINE = {
     "progress": "Progress: everything on one page. Click any line to open it.",
     "day": "Day: click any day, and I'll walk there. A day with no tasks is fine.",
+    "chain": "All your goals: life, year, month, week, day. Each helps one above it.",
+    "fresh": "Start fresh: your goals go in the drawer, and you can bring them back.",
     "big": "The year: up to eight goals. Cut pieces off them for each month.",
     "goals": "This month: up to four goals. Each one can help a goal for the year.",
     "calendar": "Calendar: look back at this month, or plan a later one.",
@@ -27,7 +29,7 @@ IN_ONE_LINE = {
     "why": "Your note stays with the present, on this computer.",
     "him": "Him: my own life. It carries on, whatever you tick.",
     "world": "World: finish your day to earn lanterns. Lanterns open new places.",
-    "life": "The note by his bed: nothing to finish, only to look forward to.",
+    "life": "Life goals: the top of the tree, and the notes on the wall by his bed.",
     "outside": "Outside his door: the shops, and then the park, over the bridge.",
     "park": "The park: talk to a friend, and get a fact. One new one each, every day.",
     "home": "Inside: everything you gave him, and everything he found.",
@@ -50,27 +52,27 @@ SECTIONS = [
     ),
     (
         "Goals, from big to small",
-        "It's a chain. Each link helps the one above it, if you want it to.\n\n"
-        "DAY: tasks and habits. They help a goal for the week.\n"
-        "THIS WEEK: up to seven goals. They help the month.\n"
-        "THIS MONTH: up to four, made of steps. They help the year.\n"
-        "THE YEAR: up to eight. They help what you want from life.\n\n"
-        "That last one isn't a list. It's a note on the wall by my bed.\n\n"
+        "Click \"Goals\" to see all of them on one tree.\n\n"
+        "1 LIFE: what you want, one day. Also the notes on my wall.\n"
+        "2 YEAR: up to eight goals.\n"
+        "3 MONTH: up to four.\n"
+        "4 WEEK: up to seven.\n"
+        "5 DAY: tasks and habits.\n\n"
+        "Each one can help something bigger. Click + beside a goal to add something "
+        "smaller under it. Click its name to change it.\n\n"
         "If something has a time, write it at the end: \"call the bank 3pm\". I'll "
         "tell you when it's time, once.\n\n"
-        "Change your mind whenever you like. \"Edit\" changes the words. \"Put away\" "
-        "keeps a thing safe, and you can put it back.",
+        "\"Put away\" keeps a thing safe. \"Start fresh\" puts away all of them.",
     ),
     (
         "What belongs to what",
-        "When you add something, I ask what it's for. I only show the next link up: "
-        "the week for a task, the month for a goal of the week. Pick up to three, or "
-        "none. Some things are only for you.\n\n"
-        "Finish a goal for the week, and the bar moves for the month and the year. A "
-        "task or a habit doesn't move it by itself.\n\n"
-        "To change it, click \"what for?\" on Day, \"Edit goals\" on This week, or "
-        "\"Edit\" on a goal. A habit asks again each week, because the week's goals "
-        "are new.",
+        "When you add something, I ask what it's for. You can pick anything bigger, up "
+        "to three, or none. A task can go straight to a life goal. Some things are "
+        "only for you.\n\n"
+        "If the bigger goal isn't there yet, write it in the box, and I'll add it.\n\n"
+        "Finish something, and the bars move for everything above it. A habit doesn't "
+        "move a bar, because it's never finished. It's only listed there.\n\n"
+        "To change it, click the name on the tree, or \"what for?\" on Day.",
     ),
     (
         "The pictures of your days",

@@ -2,10 +2,8 @@
 
 from datetime import date, timedelta
 
-import about_you
 import goals
 import habits
-import safe_file
 import story
 
 MOST = 7  # one a day is already ambitious
@@ -62,52 +60,14 @@ def finish_step(tag):
     return "step done", found
 
 
-# --- What a task or a habit is for: a goal for this week ---
-
-
 def is_goal(tag):
     """Did you pick this for the week? Then it isn't only a task for one day."""
     return any(step["id"] == tag for step in plan())
 
 
-def homes_of(task):
-    """The week's goals that this task is for, even if that week has gone by."""
-    found = [goals.find(tag) for tag in goals.helps(task)]
-    return [goal for goal in found if goal]
-
-
-def bigger_than(task):
-    """One link up the chain. A goal for the week is for a goal for the month."""
-    if is_goal(task["id"]):
-        return goals.live_homes(task["id"])
-    return homes_of(task) or goals.live_homes(task["id"])
-
-
-def habit_homes(name):
-    """The week's goals that this habit is for. A new week is a new question."""
-    tags = safe_file.list_in(goals.habit_links(), name)
-    return [step for step in plan() if step["id"] in tags]
-
-
-def choices(linked=(), but=None):
-    """The goals for this week that aren't finished, and any that it's for already."""
-    now = [s for s in plan() if s["id"] != but and not s.get("done")]
-    return now + [goal for goal in linked if goal not in now]
-
-
 def tasks_for(tag):
     """The tasks that help this goal for the week."""
     return [task for task in goals.live_steps() if tag in goals.helps(task)]
-
-
-def habits_for(tag):
-    """The habits that help this goal for the month or the year, through the week."""
-    found = []
-    for name in about_you.read().get("habits") or []:
-        months = [m for step in habit_homes(name) for m in goals.live_homes(step["id"])]
-        if any(tag == month["id"] or tag in goals.big_tags(month) for month in months):
-            found.append(name)
-    return found
 
 
 def add(name):

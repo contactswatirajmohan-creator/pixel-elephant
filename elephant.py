@@ -11,6 +11,7 @@ import about_you
 import adventure
 import bedtime
 import clock_words
+import chain
 import coins
 import copies
 import diary
@@ -84,6 +85,7 @@ from lines import (
     NEW_TASK,
     NEW_WEEK,
     NEW_PARK,
+    NEW_TREE,
     NEW_VIEW,
     NEW_WORLD,
     NEW_YEAR,
@@ -605,9 +607,15 @@ class Elephant(QWidget):
             links["away"] = True
         return links
 
+    def show_new_day(self):
+        """Is this still yesterday's list? Then nothing on it changes. Show today's."""
+        if self.list_day == habits.today():
+            return False
+        self.open_list()
+        return True
+
     def tick_habit(self, habit):
-        if self.list_day != habits.today():
-            self.open_list()  # a new day has just started, so show it first
+        if self.show_new_day():
             return
         words = self.mark_habit(habit)
         self.show_today(words)
@@ -648,6 +656,8 @@ class Elephant(QWidget):
 
     def tick_step(self, tag):
         """You finished a step from your map, on today's list."""
+        if self.show_new_day():
+            return
         moment, _ = self.earn(lambda: coins.finish_step(tag))
         if moment == "undone":
             words = self.untick_lines.draw()
@@ -688,45 +698,32 @@ class Elephant(QWidget):
             self.habit_list.stay_beside(self)
             return
         self.answers["habits"] = about_you.read().get("habits") or []
-        self.asking = ("habit", name)
+        self.asking = ("habit", chain.HABIT + name)
         self.ask_what_for(self.new_habit_lines.draw())
         self.refresh_map()
 
     def ask_what_for(self, words=None):
         """Which goals is it for? If you have no goals, there's nothing to ask."""
         what, tag = self.asking
-        if what == "habit":
-            homes = week.habit_homes(tag)
-            groups = [("This week", week.choices(homes))]
-            chosen = [goal["id"] for goal in homes]
-        elif not week.is_goal(tag):
-            homes = week.homes_of(goals.find(tag))
-            groups = [("This week", week.choices(homes, but=tag))]
-            chosen = [goal["id"] for goal in homes]
-        else:
-            groups = [("This month", goals.open_goals())]
-            chosen = goals.homes_of(tag)
+        chosen = [goal["id"] for goal in chain.for_what(tag)]
+        level = "habit" if what == "habit" else "week" if week.is_goal(tag) else "day"
+        groups = {}
+        for goal in chain.choices(level, but=tag):
+            groups.setdefault(chain.HEADINGS[goal["level"]], []).append(goal)
         in_week = None
         if what == "task" and week.plan():
             in_week = week.is_goal(tag)
-        if in_week is None and not any(choices for _, choices in groups):
+        if in_week is None and not groups:
             self.show_today(words)
         else:
             words = f"{words} {WHAT_FOR}" if words else WHAT_FOR
-            self.habit_list.show_asking(words, groups, chosen, in_week)
+            self.habit_list.show_asking(words, groups.items(), chosen, in_week)
         self.habit_list.stay_beside(self)
 
     def pick_home(self, goal):
         """Tick a goal that it's for, or untick it. Three is plenty."""
-        what, tag = self.asking
-        if what == "habit":
-            chosen = [home["id"] for home in week.habit_homes(tag)]
-            save = goals.set_habit_homes
-        elif not week.is_goal(tag):
-            chosen = [home["id"] for home in week.homes_of(goals.find(tag))]
-            save = goals.set_helps
-        else:
-            chosen, save = goals.homes_of(tag), goals.set_homes
+        tag = self.asking[1]
+        chosen = [home["id"] for home in chain.for_what(tag)]
         if goal in chosen:
             chosen.remove(goal)
         elif len(chosen) >= goals.MOST_LINKS:
@@ -734,7 +731,7 @@ class Elephant(QWidget):
             return
         else:
             chosen.append(goal)
-        save(tag, chosen)
+        chain.link(tag, chosen)
         self.ask_what_for()
         self.refresh_map()
 
@@ -745,6 +742,8 @@ class Elephant(QWidget):
 
     def tick_free_day(self):
         """Some days have no tasks, and that's fine."""
+        if self.show_new_day():
+            return
         is_free = world.tick_free()
         self.show_today((self.free_lines if is_free else self.untick_lines).draw())
         self.habit_list.stay_beside(self)
@@ -752,14 +751,15 @@ class Elephant(QWidget):
 
     def drop_task(self, tag):
         """Off today's list, but still in your week or your odds and ends."""
+        if self.show_new_day():
+            return
         goals.plan_for_today(tag)
         self.show_today(NOT_TODAY)
         self.habit_list.stay_beside(self)
         self.refresh_map()
 
     def tick_brave_thing(self):
-        if self.list_day != habits.today():
-            self.open_list()  # a new day has just started, so show it first
+        if self.show_new_day():
             return
         if luck.tick():
             tag = f"brave {self.list_day}"
@@ -870,7 +870,8 @@ class Elephant(QWidget):
             self.map.asked_for_old_news.connect(self.open_old_news)
         self.map.appear(take_keyboard, view)
         known = "weeks,luck,buttons,big goals,letters,calendar,shops,"
-        known += "looking back,his world,his house,progress,the year,the park,the view"
+        known += "looking back,his world,his house,progress,the year,the park,the view,"
+        known += "the tree"
         known = known.split(",")
         map_window.remember(**{f"knows about {thing}": True for thing in known})
 
@@ -942,6 +943,9 @@ class Elephant(QWidget):
             self.open_map(take_keyboard=False, view="outside")
             self.map.show_new_view()
             self.map.words.setText(NEW_VIEW)
+        elif not map_window.knows_about_the_tree():
+            self.open_map(take_keyboard=False, view="chain")
+            self.map.words.setText(NEW_TREE)
         elif not map_window.knows_about_progress():
             self.open_map(take_keyboard=False, view="progress")
             self.map.words.setText(NEW_PROGRESS)

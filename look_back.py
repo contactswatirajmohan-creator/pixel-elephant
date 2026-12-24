@@ -140,8 +140,11 @@ def finished(first, last):
 
 def finished_by_tag(first, last):
     found = {}  # by name tag, in case a step turns up twice
-    for goal in goals.read():
-        things = [(step, False) for step in goal["steps"]]
+    drawer = [note["item"] for note in goals.away() if note["what"] == "goal"]
+    steps = [note["item"] for note in goals.away() if note["what"] == "step"]
+    drawer.append({"id": goals.LOOSE, "steps": steps})
+    for goal in goals.read() + drawer:  # you did it, wherever it is now
+        things = [(step, False) for step in safe_file.list_in(goal, "steps")]
         if goal["id"] != goals.LOOSE:
             things.append((goal, True))
         for thing, is_goal in things:

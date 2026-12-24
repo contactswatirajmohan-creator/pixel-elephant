@@ -1,10 +1,7 @@
-"""The note on his wall: what you want from life, and what this year does about it.
+"""Your life goals, which are the notes on his wall. They're the top of the tree."""
 
-There are no bars here. You don't finish these. They're something to look forward to.
-"""
-
+import chain
 import goals
-import months
 from map_rows import Entry
 
 LIFE_PAGES = ("life", "edit life")
@@ -16,13 +13,13 @@ EMPTY_NOTE = (
     "Write the first one on the left. You can cross it out. I've got more notes."
 )
 NOTHING_YET = (
-    "There's nothing about it in your goals for {year}. That's allowed. It's on the "
-    "wall so that we can look forward to it.\n\n"
-    "If you do want to start, add a goal for the year, and say that it's for this."
+    "There's nothing under it yet. That's allowed. It's on the wall so that we can "
+    "look forward to it.\n\n"
+    "When you want to start, click \"Break down\". First comes a goal for the year, "
+    "then one for the month, then the week, then today."
 )
-SOMETHING = (
-    "This is the part you're doing in {year}:\n\n{goals}\n\nI look at it from my bed."
-)
+MOST_LINES = 14  # how many fit on the page
+LONGEST = 60  # letters in one line
 
 
 class LifePages:
@@ -36,12 +33,12 @@ class LifePages:
 
     def show_life(self):
         life = goals.life_goals()
-        self.add_words("What you want from life. No hurry, and no bars.")
+        self.add_words("Your life goals. They're also the notes on his wall.")
         now = self.life_goal()
         rows = []
         for goal in life:
-            count = len(goals.years_for(goal["id"]))
-            side = f"{count} this year" if count else ""
+            done, total = chain.count(goal["id"])
+            side = f"{done} of {total}" if total else ""
             row = Entry(goal["name"], side, goal is now or goal == now)
             row.picked.connect(lambda tag=goal["id"]: self.read_note(tag))
             rows.append(row)
@@ -50,9 +47,11 @@ class LifePages:
             self.add_field("Something you'd love, one day", self.add_life)
         if now:
             self.add_buttons(
+                ("Break down >", lambda: self.open_tree(self.life_goal()["id"])),
                 ("Edit", lambda: self.look_at("edit life")),
-                ("Move to the year", self.move_to_year),
+                ("To the year", self.move_to_year),
                 ("Put away", lambda: self.put_away(self.life_goal()["id"], "life")),
+                yellow=True,
             )
 
     def show_edit_life(self):
@@ -102,8 +101,19 @@ class LifePages:
 
 
 def words_about(goal):
-    year = months.goal_year()
-    now = goals.years_for(goal["id"])
-    if not now:
-        return NOTHING_YET.format(year=year)
-    return SOMETHING.format(year=year, goals="\n".join(g["name"] for g in now))
+    """Everything under it, from big to small. Each size starts further in."""
+    lines = [line for line in chain.tree(goal["id"]) if line["depth"]]
+    if not lines:
+        return NOTHING_YET
+    words = []
+    for line in lines[:MOST_LINES]:
+        start = f"{'  ' * (line['depth'] - 1)}{line['level'].upper()}  "
+        mark = " (done)" if line["done"] else ""
+        words.append(start + shorten(line["name"], LONGEST - len(start + mark)) + mark)
+    if len(lines) > MOST_LINES:
+        words.append(f"And {len(lines) - MOST_LINES} more.")
+    return "This is what helps it:\n\n" + "\n".join(words)
+
+
+def shorten(name, room):
+    return name if len(name) <= room else name[: room - 3].rstrip() + "..."

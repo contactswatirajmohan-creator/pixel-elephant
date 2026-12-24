@@ -8,10 +8,11 @@ from datetime import date
 from PySide6.QtWidgets import QLineEdit, QPushButton
 
 import breakdown
+import chain
+import diary
 import goals
 import habits
 import months
-import week
 from map_rows import LEFT, SMALL, Entry, Progress, Step, elided
 
 
@@ -42,16 +43,16 @@ class GoalPages:
         self.add_words(words)
         rows = []
         for goal in big:
-            pieces = goals.pieces_of(goal["id"])
-            about = "" if pieces else "break it down >"
-            row = Progress(goal["name"], *goals.count(pieces), about)
+            done, total = chain.count(goal["id"])
+            about = self.for_words(goal) if total else "break it down >"
+            row = Progress(goal["name"], done, total, about)
             row.picked.connect(lambda tag=goal["id"]: self.open_big(tag))
             rows.append(row)
         self.add_scroll(rows, 184 if big else 20)
         if len(big) < goals.MOST_BIG:
             self.add_field("Add a goal for the year", self.add_big)
-        note = ("The note on his wall >", lambda: self.look_at("life"))
-        self.add_buttons(note, *self.away_button())
+        tree = ("See it all on one tree >", self.open_tree)
+        self.add_buttons(tree, *self.away_button())
 
     def open_big(self, tag):
         self.look_at("one big", big=tag)
@@ -61,8 +62,7 @@ class GoalPages:
         if tag:
             self.tell_the_others()
             self.open_big(tag)
-            if goals.life_goals():
-                self.ask_which_life()
+            self.ask_if_useful(tag, then="one big")
             self.say("new big goal")
         return tag
 
@@ -71,8 +71,7 @@ class GoalPages:
         self.add_buttons(("< The year", lambda: self.look_at("big")))
         self.add_title(goal["name"])
         now = [piece["id"] for piece in goals.on_the_map()]
-        lives = ", ".join(life["name"] for life in goals.lives_of(goal))
-        lives = elided(self, SMALL, f"for: {lives}", LEFT - 30) if lives else ""
+        lives = elided(self, SMALL, self.for_words(goal), LEFT - 30)
         rows = [self.heading(lives)] if lives else []
         pieces = goals.pieces_of(goal["id"])
         for piece in pieces:
@@ -83,12 +82,12 @@ class GoalPages:
                 about = f"in {months.name(piece['waiting'])}"
                 action = self.open_waiting
             can_click = is_now or bool(piece.get("waiting"))
-            row = Progress(piece["name"], *goals.count([piece]), about, can_click)
+            row = Progress(piece["name"], *chain.count(piece["id"]), about, can_click)
             row.picked.connect(lambda tag=piece["id"], action=action: action(tag))
             rows.append(row)
         if not pieces:
             rows.append(self.heading("Nothing here yet. Let's cut off a piece."))
-        helpers = week.habits_for(goal["id"])
+        helpers = chain.habits_under(goal["id"])
         if helpers:
             rows.append(self.heading("Habits that help"))
         for habit in helpers:
@@ -139,11 +138,11 @@ class GoalPages:
 
     def show_step_ideas(self):
         goal = self.goal()
-        big = (goals.bigs_of(goal) or [goal])[0]
+        big = [up["item"] for up in chain.for_what(goal["id"])] + [goal]
         self.add_title(goal["name"])
         taken = [step["name"] for step in goal["steps"]]
         rows = [self.heading("First steps, if you want them")]
-        for name in breakdown.steps_for(goal["name"], breakdown.kind_of(big)):
+        for name in breakdown.steps_for(goal["name"], breakdown.kind_of(big[0])):
             row = Entry(name, "added" if name in taken else "+ add", name in taken)
             if name not in taken:
                 row.picked.connect(lambda name=name: self.add_step(name))
@@ -156,12 +155,12 @@ class GoalPages:
 
     def show_all_goals(self):
         """Everything you're working towards this month. Click one to open it."""
-        done, total = goals.count(self.goals)
+        done, total = chain.count(*(goal["id"] for goal in self.goals))
         self.add_total(f"{this_month()}, all together", done, total)
         rows = []
         for goal in self.goals:
             about = "reached" if goal.get("done") else self.for_words(goal)
-            row = Progress(goal["name"], *goals.count([goal]), about)
+            row = Progress(goal["name"], *chain.count(goal["id"]), about)
             row.picked.connect(lambda tag=goal["id"]: self.choose(tag))
             rows.append(row)
         waiting = len(goals.waiting_for(months.this_month()))
@@ -200,8 +199,8 @@ class GoalPages:
     def add_goal_and_ask(self, name):
         """A goal for this month. Then he asks what it's for."""
         tag = self.add_goal(name)
-        if tag and goals.big_goals():
-            self.ask_which_big(tag, then="goal")
+        if tag:
+            self.ask_if_useful(tag, then="goal")
         return tag
 
     def goal(self):
@@ -223,10 +222,10 @@ class GoalPages:
     def show_goal(self):
         goal = self.goal()
         self.show_way_round()
-        helpers = len(week.habits_for(goal["id"]))
+        helpers = len(chain.habits_under(goal["id"]))
         about = f"{helpers} habit{'s' * (helpers > 1)}" if helpers else ""
         about = ", ".join(words for words in (about, self.for_words(goal)) if words)
-        bar = Progress(goal["name"], *goals.count([goal]), about, can_click=False)
+        bar = Progress(goal["name"], *chain.count(goal["id"]), about, can_click=False)
         self.rows.addWidget(bar)
         steps = goals.steps_of(goal)
         has_room = len(steps) <= goals.MOST_STEPS
@@ -278,7 +277,7 @@ class GoalPages:
             self.add_edit(step["id"], step["name"], is_step=True)
         buttons = [
             ("Done", lambda: self.look_at("goal")),
-            ("What for?", lambda: self.ask_which_big(goal["id"], "goal")),
+            ("What for?", lambda: self.ask_what_for(goal["id"], "goal")),
             ("For the year", self.make_big),
         ]
         if not goal.get("done"):
@@ -293,7 +292,7 @@ class GoalPages:
         self.add_buttons((f"Sounds like {kind}. Change?", self.rekind))
         self.add_buttons(
             ("Done", lambda: self.look_at("one big")),
-            ("What for?", self.ask_which_life),
+            ("What for?", lambda: self.ask_what_for(goal["id"], "one big")),
             ("Move to his wall", self.move_to_life),
             yellow=True,
         )
@@ -344,7 +343,14 @@ class GoalPages:
     def show_away(self):
         self.add_words("You put these away. Click one to put it back.")
         rows = []
+        for stamp, count in goals.fresh_starts().items():
+            words = f"All of it, from {diary.in_short(stamp[:10])}"
+            row = Entry(words, f"{count} things", is_chosen=False)
+            row.picked.connect(lambda stamp=stamp: self.undo_fresh(stamp))
+            rows.append(row)
         for note in goals.away():
+            if note.get("fresh"):
+                continue  # that's all one line
             name = note["item"]["name"]
             what = KEPT_FROM.get(note["what"], "")
             words = what + name

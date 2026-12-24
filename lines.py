@@ -345,6 +345,20 @@ MAP = {
     "no room": [
         "There's no room for that one yet. Finish something, or put one away.",
     ],
+    "chain": [
+        "Everything you want, on one set of stairs. I'll be on the bottom one, with a bun.",
+        "Life at the top, today at the bottom. Today's the only one I can reach.",
+    ],
+    "new branch": [
+        "It's on the tree. You can add another one, or break this one down.",
+        "Got it. I've tied it on with a small knot.",
+    ],
+    "fresh": [
+        "Starting again is allowed. I do it every Tuesday, around lunch.",
+    ],
+    "fresh start": [
+        "Everything's in the drawer, safe. Now, from the top: what do you want?",
+    ],
     "ideas": [
         "A box of small brave things. Flip through. Nobody's watching. I'm watching.",
     ],
@@ -642,6 +656,7 @@ NEW_BIG_GOALS = "Your big goals have their own page now. We'll cut them into mon
 NEW_YEAR = "I've put what you want from life on my wall, where I can see it from bed."
 NEW_PARK = "There's a park! With my friends in it. Click one. Not Pronto first. Fine. Pronto."
 NEW_VIEW = "Look! You can see everything from up here. Click somewhere, and I'll walk."
+NEW_TREE = "All your goals, on one tree. Life at the top, today at the bottom."
 NEW_BUTTONS = "I've put buttons along the top. You can go anywhere now. Even back."
 ON_THE_MOVE = "Can't stop, I'm walking. Ask me again when I've stood still for a bit."
 NEW_LUCK = "Two new pages: Luck, and Him. I'm Him. Start wherever you like."

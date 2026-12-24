@@ -3,7 +3,7 @@
 import random
 from datetime import date
 
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 
 import about
 import breakdown
+import chain
 import coins
 import dares
 import diary
@@ -34,6 +35,8 @@ import week
 import your_books
 from about import IN_ONE_LINE
 from calendar_pages import CalendarPages
+from chain_pages import ChainPages
+from chain_picture import Stairs
 from day_pages import DayPages
 from days_picture import Days
 from deck import Deck
@@ -86,7 +89,13 @@ WAIT = 600  # milliseconds after your last letter, before half-typed words are k
 GROUPS = {
     "Progress": {"progress": "Progress"},
     "Day": {"day": "Day"},
-    "Goals": {"week": "This week", "goals": "This month", "big": "The year"},
+    "Goals": {
+        "chain": "All",
+        "life": "Life",
+        "big": "Year",
+        "goals": "Month",
+        "week": "Week",
+    },
     "Pookie pie": {
         "letters": "Letters",
         "luck": "Luck",
@@ -101,13 +110,12 @@ GROUPS = {
         "park": "Park",
     },
 }
-OPENS = {"Goals": "goals"}  # the others open on their first page
 TABS = {view: words for pages in GROUPS.values() for view, words in pages.items()}
 # Pages with no button of their own, and the button that lights up for them
 INSIDE = {
     "outside": "shops",
-    "life": "home",
-    "edit life": "home",
+    "edit life": "life",
+    "fresh": "chain",
     "one big": "big",
     "edit big": "big",
     "break down": "big",
@@ -116,7 +124,6 @@ INSIDE = {
     "new goal": "goals",
     "step ideas": "goals",
     "edit goal": "goals",
-    "link goal": "goals",
     "calendar": "goals",
     "month": "goals",
     "look back": "goals",
@@ -124,7 +131,6 @@ INSIDE = {
     "one day": "day",
     "waiting goal": "goals",
     "planning": "week",
-    "link step": "week",
     "sorting": "week",
     "habits": "day",
     "why": "shops",
@@ -149,10 +155,9 @@ NAMES = {
     "new goal": "A new goal",
     "step ideas": "First steps",
     "edit goal": "Change a goal",
-    "link goal": "What's it for?",
-    "link step": "What's it for?",
-    "link habit": "What's it for?",
-    "link big": "What's it for?",
+    "link": "What's it for?",
+    "chain": "All your goals",
+    "fresh": "Start fresh",
     "calendar": "Calendar",
     "month": "Calendar",
     "waiting goal": "Calendar",
@@ -171,13 +176,13 @@ NAMES = {
     "question": "His question",
 }
 NEEDS_A_GOAL = ("goal", "step ideas", "edit goal")
-NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down", "link big")
+NEEDS_A_BIG_GOAL = ("one big", "edit big", "break down")
 # These have their own page on the right, instead of the story
 LETTER_PAGES = ("letters", "write", "question")
 SHOP_PAGES = ("shops", "presents", "why")
 LOOK_PAGES = ("look back", "one week", "one day")
 OWN_PAGES = (
-    "day",
+    *("day", "chain", "fresh"),
     *("home", "luck", "him", "ideas", "break down", "about"),
     *LETTER_PAGES,
     *SHOP_PAGES,
@@ -238,6 +243,10 @@ def knows_about_the_view():
     return bool(safe_file.read(FILE).get("knows about the view"))
 
 
+def knows_about_the_tree():
+    return bool(safe_file.read(FILE).get("knows about the tree"))
+
+
 def sees_from_above():
     """Which of the two views of the outdoors you used last."""
     return bool(safe_file.read(FILE).get("from above"))
@@ -285,6 +294,7 @@ def knows_about_weeks():
 
 class MapWindow(
     GoalPages,
+    ChainPages,
     CalendarPages,
     LookPages,
     DayPages,
@@ -348,9 +358,12 @@ class MapWindow(
         self.legend = None  # which page of the legend, when it's open
         self.waiting_open = None  # which goal in the calendar
         self.linking = None  # the goal or step that he's asking about
+        self.link_next = None  # and the next one, if you just added it
+        self.chain_only = None  # the one goal that the tree shows, or None for all
+        self.adding = None  # where the box to type in is: which size, under what
+        self.folded = set(safe_file.list_in(safe_file.read(FILE), "folded"))
         self.dating = None  # the task you're choosing a day for
         self.after_dating = "week"
-        self.linking_habit = None  # or the habit
         self.after_linking = "goals"  # and where to go when you've answered
         self.habit_names = []
         self.new_names = {}  # habits you're renaming, by their place on the list
@@ -405,10 +418,12 @@ class MapWindow(
         bar.addWidget(self.back)
         bar.addSpacing(4)
         for name, pages in GROUPS.items():
-            first = OPENS.get(name, next(iter(pages)))
+            first = next(iter(pages))
             action = lambda view=first: self.look_at(view)  # noqa: E731
             if name == "Day":
                 action = self.open_today
+            elif name == "Goals":
+                action = self.open_tree
             button = self.bar_button(name, action)
             button.setCheckable(True)
             self.groups[name] = button
@@ -454,6 +469,9 @@ class MapWindow(
         self.days.hide()
         self.house = House()
         self.house.picked_thing.connect(self.go_to_thing)
+        self.stairs = Stairs()
+        self.stairs.picked_level.connect(self.open_stair)
+        self.stairs.hide()
         self.sky_shown = sun.sky_now()
         self.sun_timer = QTimer(self)  # so that it gets dark while you're looking
         self.sun_timer.timeout.connect(self.follow_the_sun)
@@ -491,6 +509,14 @@ class MapWindow(
         right.addWidget(self.other, 1)
         right.addLayout(turning)
 
+        self.whole = QWidget()  # the tree of goals takes all the room there is
+        room = self.land.height() + BELOW - self.stairs.height()
+        self.whole.setFixedSize(self.land.width(), room)
+        self.whole_rows = QVBoxLayout(self.whole)
+        self.whole_rows.setContentsMargins(0, 0, 0, 0)
+        self.whole_rows.setSpacing(0)
+        self.whole.hide()
+
         below = QHBoxLayout()
         below.setSpacing(MARGIN)
         below.addWidget(self.side)
@@ -518,11 +544,16 @@ class MapWindow(
         everything.addWidget(self.world)
         everything.addWidget(self.days)
         everything.addWidget(self.house)
+        everything.addWidget(self.stairs)
+        everything.addWidget(self.whole)
         everything.addLayout(below)
         everything.addLayout(foot)
         height = 38 + BAR + self.land.height() + BELOW + FOOT + 6 * 8
         self.setFixedSize(self.land.width() + 2 * MARGIN, height)
         everything.activate()  # now, because letters are cut to fit the page
+
+    def keep_folded(self):
+        remember(folded=sorted(tag for tag in self.folded if tag))
 
     def remember_view(self, from_above):
         remember(**{"from above": from_above})
@@ -579,15 +610,36 @@ class MapWindow(
         if going_to and going_to != notes.get("he is at"):
             QTimer.singleShot(700, self, lambda: self.go_to(going_to))
 
+    def show_new_day(self):
+        """A new day began while this was open, so show that first. True if so."""
+        if not self.is_from_yesterday():
+            return False
+        self.refresh()
+        if self.view in OWN_PAGES:
+            self.show_own_page()
+        return True
+
+    def event(self, event):
+        """The moment you look at it again, it's today."""
+        looked = event.type() in (QEvent.Type.Enter, QEvent.Type.WindowActivate)
+        if looked and self.shown_on != habits.today():
+            QTimer.singleShot(0, self, self.show_new_day)
+        return super().event(event)
+
     def follow_the_sun(self):
-        """Once a minute: has the sky changed? Then draw everything outside again."""
+        """Once a minute: is it a new day? And has the sky changed?"""
+        self.show_new_day()
         if self.sky_shown == sun.sky_now():
             return
         self.sky_shown = sun.sky_now()
-        for picture in (self.street, self.ground, self.above, self.house):
+        for picture in self.outside_pictures():
             if not picture.isHidden():  # the others are drawn when you open them
                 picture.background = picture.draw_background()
                 picture.update()
+
+    def outside_pictures(self):
+        every = (self.street, self.ground, self.above, self.house, self.stairs)
+        return (*every, self.land, self.days, self.world)
 
     def refresh(self):
         goals.welcome()
@@ -620,8 +672,11 @@ class MapWindow(
             self.say("opens" if self.goals else "no goals")
 
     def show_own_page(self):
-        if self.view == "day":
-            return  # it has two lists, and no page to read
+        if self.view in ("day", "chain"):
+            return  # there's no page to read
+        if self.view == "fresh":
+            self.read_fresh()
+            return
         if self.view == "home":
             self.open_home()
         elif self.view == "luck":
@@ -672,7 +727,7 @@ class MapWindow(
 
     def show_side(self):
         self.keep_habit_names()
-        for rows in (self.rows, self.other_rows):
+        for rows in (self.rows, self.other_rows, self.whole_rows):
             while rows.count():
                 old = rows.takeAt(0).widget()
                 if old is not None:
@@ -699,8 +754,7 @@ class MapWindow(
             self.view = "life"
         if self.view == "link day" and goals.find(self.dating) is None:
             self.view = self.after_dating
-        asks_about_one = self.view in ("link goal", "link step")
-        if asks_about_one and goals.find(self.linking) is None:
+        if self.view == "link" and self.linked_thing() is None:
             self.view = self.after_linking
         if self.view in NEEDS_A_GOAL + ("goals",) and not self.goals:
             self.view = "new goal"
@@ -708,7 +762,8 @@ class MapWindow(
             "progress": self.show_progress,
             "day": self.show_day,
             "link day": self.show_link_day,
-            "link habit": self.show_link_habit,
+            "link": self.show_link,
+            "fresh": self.show_fresh,
             "big": self.show_big_goals,
             "one big": self.show_one_big,
             "edit big": self.show_edit_big,
@@ -719,13 +774,10 @@ class MapWindow(
             "new goal": self.show_new_goal,
             "step ideas": self.show_step_ideas,
             "edit goal": self.show_edit_goal,
-            "link goal": self.show_link_goal,
-            "link big": self.show_link_big,
             "life": self.show_life,
             "park": self.show_park,
             "outside": self.show_outside,
             "edit life": self.show_edit_life,
-            "link step": self.show_link_step,
             "sorting": self.show_sorting,
             "habits": self.show_habits,
             "calendar": self.show_calendar,
@@ -753,12 +805,19 @@ class MapWindow(
             "about": self.show_about,
         }
         self.show_the_right_picture()
-        has_two_lists = self.view == "day"
+        has_two_lists, is_tree = self.view == "day", self.view == "chain"
         for part in (self.page, self.earlier, self.count, self.later):
-            part.setVisible(not has_two_lists)
+            part.setVisible(not has_two_lists and not is_tree)
         self.other.setVisible(has_two_lists)
-        pages[self.view]()
-        for rows in (self.rows, self.other_rows):
+        self.side.setVisible(not is_tree)
+        self.whole.setVisible(is_tree)
+        if is_tree:  # it has the whole window, with the same tools
+            left, self.rows = self.rows, self.whole_rows
+            self.show_chain()
+            self.rows = left
+        else:
+            pages[self.view]()
+        for rows in (self.rows, self.other_rows, self.whole_rows):
             for place in range(rows.count()):
                 rows.itemAt(place).widget().show()  # now, so nothing flickers
             rows.addStretch()
@@ -768,7 +827,7 @@ class MapWindow(
         """Light up the buttons for this page, name it, and offer a way back."""
         is_asking = self.view.startswith("link")
         page = self.after_linking if is_asking else self.view
-        if self.view == "link day" and self.after_dating != "link step":
+        if self.view == "link day" and self.after_dating != "link":
             page = self.after_dating
         now = INSIDE.get(page, page)
         inside = ""
@@ -855,7 +914,7 @@ class MapWindow(
             return self.item + 1, len(self.for_sale())
         if self.view == "presents":
             return self.present + 1, len(self.presents())
-        if self.view in ("question", "why", "talk", "outside", *LIFE_PAGES):
+        if self.view in ("question", "why", "talk", "outside", "fresh", *LIFE_PAGES):
             return 0, 0
         if self.view == "park":
             return self.place_in_park()
@@ -1117,15 +1176,16 @@ class MapWindow(
     def add_to_week(self, name):
         """Something new for this week. Then he asks what it's for, and which day."""
         tag = self.add_loose(name)
-        if tag and goals.open_goals():
-            self.ask_which_goal(tag, then="planning")
+        if tag and chain.choices("week", but=tag):
+            self.ask_what_for(tag, then="planning")
         elif tag:
             self.ask_which_day(tag, then="planning")
         return tag
 
-    def add_scroll(self, rows, height):
+    def add_scroll(self, rows, height, wide=False):
         """A list that can be longer than the space it has."""
-        area = scroll(rows, LEFT, height, lambda: self.scrolled, self.remember_scroll)
+        width = self.whole.width() if wide else LEFT
+        area = scroll(rows, width, height, lambda: self.scrolled, self.remember_scroll)
         self.rows.addWidget(area)
 
     def remember_scroll(self, value):
@@ -1180,6 +1240,9 @@ class MapWindow(
 
         "box" is its own name, for a page that has two of them.
         """
+        self.rows.addWidget(self.make_field(example, action, longest, box))
+
+    def make_field(self, example, action, longest=60, box=""):
         name = f"{self.draft_name()} {box}".strip()
         field = QLineEdit(self.drafts.get(name, ""))
         field.setPlaceholderText(example)
@@ -1204,10 +1267,10 @@ class MapWindow(
         line.setSpacing(8)
         line.addWidget(field, 1)
         line.addWidget(button)
-        self.rows.addWidget(row)
         if self.field is None or (field.text() and not self.field.text()):
             self.field = field  # the first one, unless you were typing in this one
             QTimer.singleShot(0, field, field.setFocus)
+        return row
 
     # --- What you can do ---
 
@@ -1266,6 +1329,8 @@ class MapWindow(
         self.say("week planned")
 
     def tick_step(self, tag):
+        if self.show_new_day():
+            return  # you clicked yesterday's page, and nothing on it should change
         moment, found_page = coins.finish_step(tag)
         if moment == "undone":
             self.say("undone")
@@ -1293,7 +1358,8 @@ class MapWindow(
             self.turn(pages_seen(), slowly=True)  # the first one you haven't read
 
     def go_to(self, tag):
-        (self.days if self.view == "day" else self.land).celebrate()
+        pictures = {"day": self.days, "chain": self.stairs}
+        pictures.get(self.view, self.land).celebrate()
         if not self.land.has_spot(tag):
             return  # odds and ends aren't on the road
         self.land.walk_to(tag)
@@ -1306,7 +1372,7 @@ class MapWindow(
 
     def turn(self, number, slowly=False):
         pages = story.pages()
-        if not pages or self.view == "day":  # there's nowhere to read it there
+        if not pages or self.view in ("day", "chain"):  # nowhere to read it there
             return
         self.number = max(0, min(number, len(pages) - 1))
         self.page.turn_to(pages[self.number], slowly)

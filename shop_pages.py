@@ -3,6 +3,7 @@
 from PySide6.QtCore import QTimer
 
 import about
+import chain
 import coins
 import diary
 import goals
@@ -85,7 +86,9 @@ class ShopPages(BookPages):
         self.ground.setVisible(is_park)
         self.above.setVisible(is_above)
         self.house.setVisible(is_home)
-        others = (is_street, is_park, is_above, is_world, is_home, is_days)
+        is_tree = self.view == "chain"
+        self.stairs.setVisible(is_tree)
+        others = (is_street, is_park, is_above, is_world, is_home, is_days, is_tree)
         self.land.setVisible(not any(others) and not self.is_on_moon)
         self.land.update()
 
@@ -97,9 +100,7 @@ class ShopPages(BookPages):
     def show_sky(self):
         signs = []
         for goal in goals.life_goals():
-            years = goals.years_for(goal["id"])
-            pieces = [p for year in years for p in goals.pieces_of(year["id"])]
-            done, total = goals.count(pieces)
+            done, total = chain.count(goal["id"])
             signs.append((goal["id"], goal["name"], done / total if total else 0))
         self.sky.show_signs(signs, self.life_open)
 

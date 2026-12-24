@@ -32,6 +32,7 @@ KINDS = {
     "life": "MEANWHILE, IN MY LIFE",
     "idea": "AN IDEA",
     "help": "HOW TO BREAK IT DOWN",
+    "fresh": "BEFORE YOU DO",
     "about": "ABOUT",
     "his letter": "A LETTER FROM HIM",
     "your letter": "YOUR LETTER TO HIM",

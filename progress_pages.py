@@ -1,6 +1,7 @@
 """The Progress page: everything you're doing, on one page. It opens first."""
 
 import about_you
+import chain
 import goals
 import habits
 import look_back
@@ -27,7 +28,7 @@ class ProgressPages:
         """For each line: its name, how far you are, and what to say if it's empty."""
         month = months.this_month()
         days = look_back.days_between(f"{month}-01", look_back.last_day(month))
-        pieces = [p for big in goals.big_goals() for p in goals.pieces_of(big["id"])]
+        years = [goal["id"] for goal in goals.big_goals()]
         name = months.name(month)
         lanterns = ("Lanterns for the next place", world.to_next())
         if lanterns[1] is None:
@@ -37,14 +38,14 @@ class ProgressPages:
             ("Today's tasks", count_done(goals.for_today()), fine, self.open_today),
             ("Today's habits", self.ticked_habits(), "none yet", self.open_today),
             (
-                "This week's steps",
+                "This week's goals",
                 count_done(week.plan()),
                 "pick a few >",
                 self.opens("week"),
             ),
             (
                 f"{name}'s goals",
-                goals.count(self.goals),
+                chain.count(*(goal["id"] for goal in self.goals)),
                 "no steps yet" if self.goals else "none yet",
                 self.opens("goals"),
             ),
@@ -56,7 +57,7 @@ class ProgressPages:
             ),
             (
                 f"Goals for {months.goal_year()}",
-                goals.count(pieces),
+                chain.count(*years),
                 "in pieces >",
                 self.opens("big"),
             ),

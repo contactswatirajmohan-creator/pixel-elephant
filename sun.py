@@ -16,7 +16,7 @@ import diary
 
 CLOCK = Path("/etc/localtime")  # a shortcut to the file of your time zone
 PLACES = Path("/usr/share/zoneinfo/zone.tab")
-LONDON = (51.5, -0.13)  # how far north, and how far east, if the list isn't there
+LONDON, ELSEWHERE = 51.5, 25  # how far north, if the list doesn't know
 
 # The colour at the top of the sky, and lower down
 DAY = ("#8cc4e0", "#cfe8ee")
@@ -37,7 +37,7 @@ def degrees(written):
 
 @cache
 def find(zone):
-    """Where the biggest city of this time zone is."""
+    """Where the biggest city of this time zone is, or None."""
     try:
         for line in PLACES.read_text(encoding="utf-8").splitlines():
             columns = line.split("\t")
@@ -46,14 +46,22 @@ def find(zone):
                 return degrees(north), degrees(east)
     except (OSError, ValueError):
         pass
-    return LONDON
+    return None
 
 
 def where():
+    """Some places have an older name that isn't in the list, such as Asia/Calcutta.
+
+    Then the clock says how far east it is: the Earth turns 15 degrees every hour.
+    """
     try:
-        return find(str(CLOCK.resolve()).split("zoneinfo/")[-1])
+        found = find(str(CLOCK.resolve()).split("zoneinfo/")[-1])
     except OSError:
-        return LONDON
+        found = None
+    if found:
+        return found
+    hours = diary.now().utcoffset().total_seconds() / 3600
+    return ELSEWHERE if hours else LONDON, hours * 15
 
 
 def height(moment, north, east):
@@ -81,3 +89,14 @@ def sky_now():
     if now > HIGH_ENOUGH:
         return DAY
     return GLOW if now > LOW_ENOUGH else NIGHT
+
+
+def bands(sky, count):
+    """The colours from the top of the sky down to the bottom, in this many steps."""
+    top, low = ([int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in sky)
+    found = []
+    for band in range(count):
+        part = band / max(1, count - 1)
+        mixed = (round(a + (b - a) * part) for a, b in zip(top, low))
+        found.append("#" + "".join(f"{one:02x}" for one in mixed))
+    return found

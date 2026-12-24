@@ -57,6 +57,9 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `scrolling.py`: a box for lists that are longer than the space they have
 - `goals.py`: the rules for goals and steps
 - `week.py`: the rules for planning your week
+- `chain.py`: what belongs to what: life, year, month, week, day
+- `chain_pages.py`: all your goals on one tree, and "What is it for?"
+- `chain_picture.py`: the stairs he stands on, and one line of the tree
 - `map_window.py`: the map window
 - `progress_pages.py`: the first page, with everything summed up
 - `planner_pages.py`: the Day page, with tasks on the left and habits on the right
