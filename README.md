@@ -57,6 +57,8 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `scrolling.py`: a box for lists that are longer than the space they have
 - `goals.py`: the rules for goals and steps
 - `week.py`: the rules for planning your week
+- `light.py`: the colours of the land by day, at sunset and at night
+- `fact_cards.py`: a question and the point for every fact in the park
 - `chain.py`: what belongs to what: life, year, month, week, day
 - `chain_pages.py`: all your goals on one tree, and "What is it for?"
 - `chain_picture.py`: the stairs he stands on, and one line of the tree

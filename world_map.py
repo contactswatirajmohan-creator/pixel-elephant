@@ -6,6 +6,8 @@ import random
 from PySide6.QtCore import QRect, Qt, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 
+import light
+import sun
 from land import (
     ACROSS,
     CREAM,
@@ -24,14 +26,7 @@ from land import (
 from world_places import PLACES
 
 LEFT_EDGE = 2  # a little room before the first place
-SKY = ["#12243a", "#17324a", "#1f465a", "#2c5f68", "#458076", "#7aa585", "#b9c795"]
 NORTHERN_LIGHTS = [QColor(122, 230, 180, 70), QColor(180, 150, 240, 60)]
-FAR_HILL = QColor("#2f5a62")
-MEADOW = QColor("#27464c")
-TUFT = QColor("#35605f")
-PATH = QColor("#8c8a6e")
-PATH_EDGE = QColor("#5d6656")
-STILL_DARK = QColor("#1b3242")
 
 
 class World(Land):
@@ -43,12 +38,14 @@ class World(Land):
     def __init__(self):
         super().__init__()
         self.open = 1
+        self.lit_by = None  # which sky it was drawn under
         self.place = 0
 
     def show_world(self, how_many_open, place):
         self.place = place
-        if how_many_open != self.open or self.background.isNull():
-            self.open = how_many_open
+        now = (how_many_open, sun.sky_now())
+        if now != (self.open, self.lit_by):
+            self.open, self.lit_by = now
             self.background = self.draw_background()
         self.update()
 
@@ -66,28 +63,29 @@ class World(Land):
     def draw_background(self):
         picture = QImage(ACROSS, DOWN, QImage.Format.Format_RGB32)
         painter = QPainter(picture)
-        for number, colour in enumerate(SKY):
+        colours = light.on_world()
+        for number, colour in enumerate(colours["sky"]):
             painter.fillRect(0, number * 11, ACROSS, 12, QColor(colour))
         dice = random.Random(8)  # the same "random" stars every time
-        for _ in range(60):
+        for _ in range(60 if light.is_night() else 0):
             spot = (dice.randrange(ACROSS), dice.randrange(38))
             painter.fillRect(*spot, 1, 1, CREAM)
-        for x in range(0, ACROSS, 2):  # curtains of light
+        for x in range(0, ACROSS if light.is_night() else 0, 2):  # curtains of light
             for number, colour in enumerate(NORTHERN_LIGHTS):
                 top = 8 + number * 9 + round(5 * math.sin(x / 21 + number * 2))
                 painter.fillRect(x, top, 2, 9 + round(4 * math.sin(x / 8)), colour)
         for x in range(ACROSS):
             far = 64 + round(5 * math.sin(x / 23 + 1) + 2 * math.sin(x / 9))
-            painter.fillRect(x, far, 1, DOWN, FAR_HILL)
-        painter.fillRect(0, GROUND - 2, ACROSS, DOWN, MEADOW)
+            painter.fillRect(x, far, 1, DOWN, QColor(colours["far hill"]))
+        painter.fillRect(0, GROUND - 2, ACROSS, DOWN, QColor(colours["meadow"]))
         for _ in range(90):
             tuft = (dice.randrange(ACROSS), dice.randrange(GROUND, DOWN))
-            painter.fillRect(*tuft, 2, 1, TUFT)
+            painter.fillRect(*tuft, 2, 1, QColor(colours["tuft"]))
         for number, draw in enumerate(DRAWINGS):
             left = LEFT_EDGE + number * PLACE
             painter.drawImage(left, 0, picture_of(draw, number < self.open))
-        painter.fillRect(0, GROUND + 1, ACROSS, 9, PATH_EDGE)
-        painter.fillRect(0, GROUND + 2, ACROSS, 7, PATH)
+        painter.fillRect(0, GROUND + 1, ACROSS, 9, QColor(colours["path edge"]))
+        painter.fillRect(0, GROUND + 2, ACROSS, 7, QColor(colours["path"]))
         for number in range(len(DRAWINGS)):
             draw_lantern(painter, LEFT_EDGE + number * PLACE, number < self.open)
         painter.end()
@@ -128,7 +126,8 @@ def picture_of(draw, is_open):
     if not is_open:  # colour in whatever is there, and nothing else
         mode = QPainter.CompositionMode.CompositionMode_SourceAtop
         painter.setCompositionMode(mode)
-        painter.fillRect(0, -DOWN, PLACE, 2 * DOWN, STILL_DARK)
+        dark = QColor(light.on_world()["still dark"])
+        painter.fillRect(0, -DOWN, PLACE, 2 * DOWN, dark)
         if draw is draw_lit_window:
             blocks(painter, "#f6c844", LIT_WINDOW)  # you can see it from everywhere
     painter.end()

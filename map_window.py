@@ -442,6 +442,7 @@ class MapWindow(
         self.land = Land()
         self.land.picked_goal.connect(self.choose)
         self.land.picked_moon.connect(self.click_moon)
+        self.land.picked_thing.connect(self.open_souvenir)
         self.sky = Sky()
         self.sky.picked_star.connect(self.read_note)
         self.sky.hide()
@@ -687,7 +688,7 @@ class MapWindow(
             self.read_prompt(self.prompt)
         elif self.view == "question":
             self.read_question()
-        elif self.view == "letters" and self.letter and not letters.has_new():
+        elif self.view == "letters" and self.letter:
             self.read_letter(self.letter)
         elif self.view == "letters":
             self.open_letters()
@@ -838,6 +839,8 @@ class MapWindow(
                 self.tabs[view].setVisible(is_here and len(pages) > 1)
                 self.tabs[view].setChecked(view == now)
             inside = name if is_here else inside
+        unread = letters.count_new()
+        self.tabs["letters"].setText(f"Letters ({unread})" if unread else "Letters")
         place = NAMES.get(self.view) or TABS.get(self.view, "About")
         if self.view == "shops":
             place = SHOPS[self.shop]["name"]

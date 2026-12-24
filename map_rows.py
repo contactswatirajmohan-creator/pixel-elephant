@@ -16,6 +16,7 @@ from things_art import STAR
 LEFT = 372  # how wide this side is
 FONT = QFont("Menlo", 12)
 SMALL = QFont("Menlo", 10)
+THICK = QFont("Menlo", 12, QFont.Weight.Bold)
 TODAY = 62  # how wide the "today" button on a step is
 REMOVE = 22
 BAR_WIDTH = 170
@@ -139,6 +140,7 @@ class Entry(QWidget):
         self.is_chosen = is_chosen
         self.draw_icon = draw_icon
         self.can_remove = can_remove
+        self.is_new = False  # thicker letters, like a mail you haven't opened
         self.hovering = False
         self.setToolTip(words)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -159,9 +161,10 @@ class Entry(QWidget):
             self.draw_icon(painter)
             painter.restore()
             left = BOX + 12
-        painter.setFont(FONT)
+        font = THICK if self.is_new else FONT
+        painter.setFont(font)
         room = QRect(left, 0, self.width() - left - TODAY - REMOVE, self.height())
-        words = QFontMetrics(FONT, self).elidedText(
+        words = QFontMetrics(font, self).elidedText(
             self.words, Qt.TextElideMode.ElideRight, room.width()
         )
         painter.setPen(INK)
@@ -270,10 +273,13 @@ def door_icon(colour):
     return lambda painter: draw_door(painter, colour, True, 2)
 
 
-def envelope_icon(is_his):
-    """Yellow ones are from him, and pale ones are yours."""
+def envelope_icon(is_his, is_open=False):
+    """Yellow ones are from him, and pale ones are yours. Read ones stand open."""
 
     def draw(painter):
+        if is_open:
+            for step in range(4):  # the flap stands up
+                painter.fillRect(2 + 2 * step, 3 - step, 14 - 4 * step, 2, INK)
         painter.fillRect(0, 2, 18, 13, INK)
         painter.fillRect(2, 4, 14, 9, TICKED if is_his else HOVER)
         for step in range(4):  # the flap, going down to the middle and up again

@@ -30,9 +30,11 @@ class ProgressPages:
         days = look_back.days_between(f"{month}-01", look_back.last_day(month))
         years = [goal["id"] for goal in goals.big_goals()]
         name = months.name(month)
-        lanterns = ("Lanterns for the next place", world.to_next())
-        if lanterns[1] is None:
-            lanterns = ("Lanterns: every place is open", (1, 1))
+        left = world.to_next()
+        lanterns = ("Lanterns: every place is open", left or (1, 1))
+        if left:
+            more = left[1] - left[0]
+            lanterns = (f"Lanterns: {more} more open a new place", left)
         fine = "none, and that's fine"
         return [
             ("Today's tasks", count_done(goals.for_today()), fine, self.open_today),

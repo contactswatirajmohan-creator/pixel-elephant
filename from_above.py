@@ -72,9 +72,11 @@ PLACES = {
     "gym": (331, 115),
     "slide": (367, 115),
     "bicycle": (292, 138),
+    "chest": (363, 141),
 }
 STOPS = {"duck": "pond", "frog": "up right", "bench": "cheetah", "gym": "monkey"}
 STOPS |= {"tortoise": "monkey", "bicycle": "swing", "out": "gate", "park": "gate"}
+STOPS["chest"] = "slide"
 STUMPS = [(268, 138), (318, 140), (376, 138), (398, 132)]
 TREES = [(12, 118), (30, 138), (58, 122), (84, 136), (116, 120), (142, 138), (172, 122)]
 TREES += [(198, 138), (12, 16), (66, 12), (232, 20), (238, 130)]
@@ -299,7 +301,7 @@ class FromAbove(Outdoors):
     def draw_snow(self, painter):
         """Everyone in the park. The ones further up come first."""
         beat = self.beat // 2 if self.is_busy() else self.beat
-        moving = [*FRIENDS, "swing", "bicycle"]
+        moving = [*FRIENDS, "swing", "bicycle", "chest"]
         for name in sorted(moving, key=lambda name: PLACES[name][1]):
             with place(painter, name, *PLACES[name], SIZE):
                 draw_thing_in_park(painter, name, beat, name == self.doing)

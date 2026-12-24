@@ -641,6 +641,14 @@ FRIENDS = {
 
 # Things to do in the park: their names, and what he says while he does them
 THINGS_TO_DO = {
+    "chest": {
+        "name": "The treasure chest",
+        "button": "Treasure",
+        "text": "It's empty. That's not sad. That's room.\n\n"
+        "When a friend tells you something you'd like to remember, click \"Keep it\". "
+        "It goes in here as a card: a question on the front, and the answer on the "
+        "back. Then you can test yourself, or me.",
+    },
     "bench": {
         "name": "The bench",
         "button": "Bench",

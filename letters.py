@@ -202,6 +202,19 @@ def mark_as_seen(day):
             safe_file.write(FILE, notes)
 
 
+def mark_as_unread(day):
+    """You'd like to read it again later. It goes back to how it arrived."""
+    notes = read()
+    for letter in notes["his"]:
+        if letter["day"] == day:
+            letter["seen"] = False
+    safe_file.write(FILE, notes)
+
+
+def count_new():
+    return sum(1 for letter in read()["his"] if not letter.get("seen"))
+
+
 def should_tell():
     """He mentions today's letter once. After that, it waits for you.
 

@@ -8,9 +8,12 @@ from PySide6.QtCore import QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QWidget
 
+import adventure
 import dares
+import diary
 import habits
-from pixels import draw_door, draw_elephant
+import light
+from pixels import draw_door, draw_elephant, draw_thing
 
 ZOOM = 3  # each pixel of the land is drawn 3 times bigger
 ACROSS, DOWN = 276, 100
@@ -30,16 +33,9 @@ SIGHT = 24  # how far the fog stays away from anything you have done
 PUFF = 2  # the fog is drawn in blocks this big
 FOG_DRIFTS = 10  # how many pictures before the fog moves a little
 
-SKY = ["#262345", "#322c55", "#453a68", "#5e4a7a", "#7c5d88", "#9d7391", "#c08f97"]
-FAR_HILL = QColor("#4b4270")
-HILL = QColor("#3a3560")
-GRASS = QColor("#35406a")
-ROAD = QColor("#8a7a94")
-ROAD_EDGE = QColor("#6a5c7c")
 DARK = QColor("#262432")
 YELLOW = QColor("#f6c844")
 CREAM = QColor("#fdf8ec")
-FOG = QColor(196, 190, 220, 205)
 FONT = QFont("Menlo", 11)
 
 # Doors hang in the sky, one for each small brave thing
@@ -50,6 +46,12 @@ DOOR_ROWS = [3, 18]
 
 MOON = QRect(234, 4, 25, 25)  # where to click
 
+# What he brought home from each trip stands along the road, oldest first
+FIRST_THING = 48
+THING_EVERY = 27
+MOST_THINGS = 8
+THING_CLEARS = 14  # a trip clears less fog than a step does
+
 # A chessboard of numbers. It turns smooth fog into chunky pixels.
 SPECKLE = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
@@ -57,6 +59,7 @@ SPECKLE = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 class Land(QWidget):
     picked_goal = Signal(str)
     picked_moon = Signal()
+    picked_thing = Signal(int)  # something he brought home, by its number
     arrived = Signal()  # he has walked to where he was going
     stride = STRIDE
     zoom = ZOOM
@@ -76,6 +79,8 @@ class Land(QWidget):
         self.facing_left = False
         self.beat = 0  # counts pictures, so that everything moves together
         self.confetti = []
+        self.things = []  # from his trips: number, souvenir, trip
+        self.over_thing = None  # the one under the mouse
         self.background = QPixmap()
         self.fog = QPixmap()
         self.fog_was_for = None  # where he was when the fog was last drawn
@@ -89,6 +94,8 @@ class Land(QWidget):
         self.chosen = chosen
         self.clues = clues
         self.doors = list(doors)[-DOORS_ACROSS * len(DOOR_ROWS) :]
+        every = [(n, *one) for n, one in enumerate(adventure.shelf())]
+        self.things = every[-MOST_THINGS:]
         self.stretch = (END - START) // max(1, len(goals))
         self.background = self.draw_background()
         self.fog_was_for = None
@@ -173,13 +180,34 @@ class Land(QWidget):
     def hideEvent(self, event):
         self.timer.stop()
 
+    def leaveEvent(self, event):
+        self.over_thing = None
+        self.update()
+
+    def thing_at(self, event):
+        """Which thing from a trip is under the mouse? None if there isn't one."""
+        x, y = event.position().x() / ZOOM, event.position().y() / ZOOM
+        if type(self) is not Land or not GROUND + 6 <= y < DOWN:
+            return None
+        for place in range(len(self.things)):
+            if abs(x - thing_x(place)) <= THING_EVERY / 2 - 3:
+                return place
+        return None
+
     def is_on_moon(self, event):
         x, y = event.position().x() / ZOOM, event.position().y() / ZOOM
         return MOON.contains(int(x), int(y))
 
     def mouseMoveEvent(self, event):
-        """The only hint that there's something there: the mouse turns into a hand."""
-        if type(self) is Land and self.is_on_moon(event):
+        """Over something from a trip, the strip says what it is.
+
+        For the moon, the only hint is that the mouse turns into a hand.
+        """
+        thing = self.thing_at(event)
+        if thing != self.over_thing:
+            self.over_thing = thing
+            self.update()
+        if thing is not None or (type(self) is Land and self.is_on_moon(event)):
             self.setCursor(Qt.CursorShape.PointingHandCursor)
         else:
             self.unsetCursor()
@@ -188,7 +216,10 @@ class Land(QWidget):
     def mousePressEvent(self, event):
         x = event.position().x() / ZOOM
         number = int(x - START) // self.stretch
-        if self.is_on_moon(event):
+        thing = self.thing_at(event)
+        if thing is not None:
+            self.picked_thing.emit(self.things[thing][0])
+        elif self.is_on_moon(event):
             self.picked_moon.emit()
         elif self.shows_names and x >= START and number < len(self.goals):
             self.picked_goal.emit(self.goals[number]["id"])
@@ -207,9 +238,25 @@ class Land(QWidget):
 
         painter.resetTransform()
         self.draw_fog(painter)
+        if type(self) is Land:
+            self.draw_things(painter)
         for x, y, _, _, colour in self.confetti:
             painter.fillRect(int(x), int(y), 6, 6, colour)
         self.draw_labels(painter)
+
+    def draw_things(self, painter):
+        """From each trip, one thing on a small mat. The fog doesn't dare."""
+        for place, (_, souvenir, _) in enumerate(self.things):
+            rows = souvenir["picture"]
+            wide, tall = 2 * max(len(row) for row in rows), 2 * len(rows)
+            middle, bottom = thing_x(place) * ZOOM, DOWN * ZOOM - 4
+            mat = YELLOW if place == self.over_thing else CREAM
+            painter.fillRect(middle - 24, bottom - 4, 48, 6, DARK)
+            painter.fillRect(middle - 22, bottom - 4, 44, 4, mat)
+            painter.save()
+            painter.translate(middle - wide // 2, bottom - 2 - tall)
+            draw_thing(painter, rows, 2)
+            painter.restore()
 
     def draw_him(self, painter):
         painter.save()
@@ -225,10 +272,11 @@ class Land(QWidget):
         """Everything that doesn't move, drawn once and kept."""
         picture = QImage(ACROSS, DOWN, QImage.Format.Format_RGB32)
         painter = QPainter(picture)
-        for number, colour in enumerate(SKY):
+        colours = light.on_land()
+        for number, colour in enumerate(colours["sky"]):
             painter.fillRect(0, number * 10, ACROSS, 11, QColor(colour))
         dice = random.Random(41)  # the same "random" stars every time
-        for _ in range(70):
+        for _ in range(70 if light.is_night() else 0):
             spot = (dice.randrange(ACROSS), dice.randrange(45))
             painter.fillRect(*spot, 1, 1, dice.choice([CREAM, QColor("#8f86b5")]))
         self.draw_moon(painter)
@@ -237,12 +285,12 @@ class Land(QWidget):
         for x in range(ACROSS):
             far = 55 + round(6 * math.sin(x / 19) + 3 * math.sin(x / 7))
             near = 66 + round(4 * math.sin(x / 27 + 2) + 2 * math.sin(x / 9))
-            painter.fillRect(x, far, 1, DOWN, FAR_HILL)
-            painter.fillRect(x, near, 1, DOWN, HILL)
-        painter.fillRect(0, GROUND - 2, ACROSS, DOWN, GRASS)
+            painter.fillRect(x, far, 1, DOWN, QColor(colours["far hill"]))
+            painter.fillRect(x, near, 1, DOWN, QColor(colours["hill"]))
+        painter.fillRect(0, GROUND - 2, ACROSS, DOWN, QColor(colours["grass"]))
         for _ in range(90):
             tuft = (dice.randrange(ACROSS), dice.randrange(GROUND, DOWN))
-            painter.fillRect(*tuft, 2, 1, QColor("#435183"))
+            painter.fillRect(*tuft, 2, 1, QColor(colours["tuft"]))
 
         draw_square(painter)
         for number in range(len(self.goals)):
@@ -251,19 +299,20 @@ class Land(QWidget):
             PLACES[number % len(PLACES)](painter)
             painter.restore()
 
-        painter.fillRect(0, GROUND + 1, ACROSS, 9, ROAD_EDGE)
-        painter.fillRect(0, GROUND + 2, ACROSS, 7, ROAD)
+        painter.fillRect(0, GROUND + 1, ACROSS, 9, QColor(colours["road edge"]))
+        painter.fillRect(0, GROUND + 2, ACROSS, 7, QColor(colours["road"]))
         self.draw_stones(painter)
         painter.end()
         size = (ACROSS * ZOOM, DOWN * ZOOM)
         return QPixmap.fromImage(picture.scaled(*size))
 
     def draw_moon(self, painter):
-        """It turns a little with every clue. Coincidence, probably."""
+        """It turns a little with every clue. By day it's pale, but it's there."""
+        colours = light.on_land()
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor("#f3ead2"))
+        painter.setBrush(QColor(colours["moon"]))
         painter.drawEllipse(236, 6, 21, 21)
-        painter.setBrush(QColor("#d8cba9"))
+        painter.setBrush(QColor(colours["moon spots"]))
         turn = min(self.clues, 12)
         painter.drawEllipse(235 + turn, 13, 5, 5)
         painter.drawEllipse(243 + turn // 2, 20, 3, 3)
@@ -323,6 +372,7 @@ class Land(QWidget):
 
     def make_fog(self):
         spots = self.clear_spots()
+        fog = QColor(*light.on_land()["fog"])
         drift = self.beat // FOG_DRIFTS * FOG_DRIFTS / 40
         picture = QImage(ACROSS, DOWN, QImage.Format.Format_ARGB32_Premultiplied)
         picture.fill(Qt.GlobalColor.transparent)
@@ -330,13 +380,16 @@ class Land(QWidget):
         for column in range(0, ACROSS, PUFF):
             nearest = min(abs(column - spot) for spot in spots)
             thick = min(1, max(0, (nearest - SIGHT) / 18))
+            for place in range(len(self.things)):
+                away = abs(column - thing_x(place))
+                thick = min(thick, max(0, (away - THING_CLEARS) / 8))
             if thick == 0:
                 continue
             top = 34 + 7 * math.sin(column / 17 + drift) + 4 * math.sin(column / 6)
             for row in range(20, DOWN, PUFF):
                 cloud = thick * min(1, max(0, (row - top) / 36)) * 16
                 if cloud > SPECKLE[row // PUFF % 4][column // PUFF % 4]:
-                    painter.fillRect(column, row, PUFF, PUFF, FOG)
+                    painter.fillRect(column, row, PUFF, PUFF, fog)
         painter.end()
         return QPixmap.fromImage(picture.scaled(ACROSS * ZOOM, DOWN * ZOOM))
 
@@ -344,10 +397,17 @@ class Land(QWidget):
         top = DOWN * ZOOM
         painter.fillRect(0, top, self.width(), LABELS, DARK)
         painter.setFont(FONT)
+        strip = QRect(0, top, self.width(), LABELS)
+        if self.over_thing is not None and self.over_thing < len(self.things):
+            _, souvenir, trip = self.things[self.over_thing]
+            painter.setPen(YELLOW)
+            when = diary.in_short(trip["home"][:10])
+            words = f"{when}, {souvenir['place']}: {souvenir['name']}"
+            painter.drawText(strip, Qt.AlignmentFlag.AlignCenter, words)
+            return
         if not self.shows_names:
             today = date.fromisoformat(habits.today())
             painter.setPen(CREAM)
-            strip = QRect(0, top, self.width(), LABELS)
             words = f"{today:%A} {today.day} {today:%B}"
             painter.drawText(strip, Qt.AlignmentFlag.AlignCenter, words)
             return
@@ -359,6 +419,11 @@ class Land(QWidget):
             name = ("* " if goal.get("done") else "") + goal["name"]
             name = letters.elidedText(name, Qt.TextElideMode.ElideRight, wide - 12)
             painter.drawText(box, Qt.AlignmentFlag.AlignCenter, name)
+
+
+def thing_x(place):
+    """The middle of the mat for this thing."""
+    return FIRST_THING + place * THING_EVERY
 
 
 # --- The places. Each one stands on the ground: up is a minus number. ---

@@ -42,6 +42,7 @@ PLACES = {
     "gym": (280, PATH),
     "slide": (326, PATH),
     "bicycle": (238, 141),
+    "chest": (49, 142),
 }
 STUMPS = [(24, 140), (74, 142), (118, 140), (292, 141)]
 # Where he stands for each of them, and if he has to look to the left
@@ -58,6 +59,7 @@ SPOTS = {
     "gym": (263, False),
     "slide": (337, True),
     "bicycle": (222, False),
+    "chest": (34, False),
 }
 
 
@@ -201,7 +203,7 @@ class Park(Outdoors):
     def draw_in_front(self, painter):
         """Everyone on this side of the path, and what's in the air."""
         beat = self.beat // 2 if self.is_busy() else self.beat
-        for name in ("tortoise", "duck", "frog", "bicycle"):
+        for name in ("tortoise", "duck", "frog", "bicycle", "chest"):
             with place(painter, name, *PLACES[name]):
                 draw_thing_in_park(painter, name, beat, name == self.doing)
         if self.doing in ("cheetah", "bench"):

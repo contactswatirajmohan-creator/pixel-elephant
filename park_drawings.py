@@ -31,6 +31,7 @@ SIZES = {
     "slide": (226, 56, 52),
     "gym": (185, 37, 44),
     "bicycle": (228, 36, 20),
+    "chest": (0, 24, 18),
 }
 
 
@@ -129,6 +130,19 @@ def draw_owl(painter, beat):
         owl = [row.replace("w", "n") if 2 < y < 7 else row for y, row in enumerate(owl)]
     put(painter, owl, -7, GROUND - 15)
     put(painter, park_art.OLD_HAT, -6, GROUND - 19 + bob)
+
+
+def draw_chest(painter, beat):
+    """The treasure is what you know. It glints now and then."""
+    y = GROUND - 16
+    blocks(painter, EDGE, (-11, y + 1, 22, 16), (-10, y, 20, 1))
+    blocks(painter, "#8a6444", (-10, y + 1, 20, 6), (-10, y + 9, 20, 7))
+    blocks(painter, WOOD, (-9, y + 1, 18, 2), (-9, y + 10, 18, 2))
+    blocks(painter, "#f6c844", (-7, y + 1, 2, 15), (5, y + 1, 2, 15))
+    blocks(painter, "#f6c844", (-3, y + 6, 6, 5), (-10, y + 7, 20, 1))
+    blocks(painter, EDGE, (-1, y + 8, 2, 2))
+    if beat % 14 < 2:
+        blocks(painter, "#fdf8ec", (8, y - 3, 1, 5), (6, y - 1, 5, 1))
 
 
 def draw_frog(painter, beat):
@@ -354,4 +368,5 @@ DRAWINGS = {
     "slide": draw_slide,
     "gym": draw_gym,
     "bicycle": draw_bicycle,
+    "chest": draw_chest,
 }

@@ -539,6 +539,17 @@ MAP = {
         "That's gone straight in. Something else fell out. It's fine.",
         "Write that down. I can't, I've got feet.",
     ],
+    "guess first": [
+        "Ooh, a question. I know this one. I don't.",
+        "Guess! I always guess. I've been right twice.",
+    ],
+    "card kept": [
+        "In the chest. It's next to a button and half a biscuit.",
+        "Treasure. The kind that doesn't jingle.",
+    ],
+    "card taken out": [
+        "Out it comes. You can always put it back.",
+    ],
     "everybody talked": [
         "That's everybody. Five facts! My head's a different shape. Feel it.",
     ],

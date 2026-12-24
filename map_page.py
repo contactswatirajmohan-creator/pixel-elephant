@@ -4,16 +4,17 @@ from PySide6.QtCore import QRect, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
-from habit_list import HOVER
+from habit_list import HOVER, TICKED
 from map_rows import BAR_WIDTH, FONT, SMALL, draw_bar, elided
 from month_sets import NO_DAY, STEPS, draw_picture, set_for
-from pixels import INK, LINK, draw_elephant, draw_thing, wrap_for
+from pixels import INK, LINK, PIXEL, draw_elephant, draw_thing, wrap_for
 
 STORY_FONT = QFont("Menlo", 11)
 NOTHING = QColor("#d8c9a0")  # the dot for a day that doesn't count
 PICTURE = 96  # how much room a picture gets
 BAR = 22  # how tall one line of a chart is
 NAMES = 176  # and how much room the names in it get
+POINT = 62  # how tall the box with the point of it is
 TYPING = 18  # milliseconds between letters when a new page appears
 
 CHAPTERS = {
@@ -33,6 +34,7 @@ KINDS = {
     "idea": "AN IDEA",
     "help": "HOW TO BREAK IT DOWN",
     "fresh": "BEFORE YOU DO",
+    "inbox": "LETTERS",
     "about": "ABOUT",
     "his letter": "A LETTER FROM HIM",
     "your letter": "YOUR LETTER TO HIM",
@@ -53,6 +55,8 @@ KINDS = {
     "park": "IN THE PARK",
     "outside": "OUTSIDE",
     "fact": "SOMETHING TO KNOW",
+    "guess": "GUESS FIRST",
+    "flashcard": "FROM THE TREASURE CHEST",
     "your book": "YOU READ THIS",
     "tale": "A STORY FOR A STORY",
     "book question": "WHAT DID YOU THINK?",
@@ -93,7 +97,8 @@ class Page(QWidget):
         page = page or self.page or {}
         has_picture = any(part in page for part in ("picture", "wearing", "sky"))
         room = PICTURE + 12 if has_picture else 0
-        return self.rect().adjusted(14, 48, -14 - room, -6)
+        bottom = POINT + 6 if "point" in page else 6
+        return self.rect().adjusted(14, 48, -14 - room, -bottom)
 
     def draw_picture(self, painter):
         """Something from the shops, or him with it on."""
@@ -174,6 +179,21 @@ class Page(QWidget):
         wrap = wrap_for(text, QFontMetrics(STORY_FONT, self), box.width())
         # The hidden letters keep their place, so words never jump to a new line
         painter.drawText(box, wrap, hide_after(text, self.shown))
+        if "point" in self.page:
+            self.draw_point(painter)
+
+    def draw_point(self, painter):
+        """What it comes down to, in plain words, at the bottom of the page."""
+        wide = self.width() - 16
+        box = QRect(8, self.height() - POINT - 2, wide, POINT - 6)
+        painter.fillRect(box, INK)
+        painter.fillRect(box.adjusted(PIXEL, PIXEL, -PIXEL, -PIXEL), TICKED)
+        painter.setPen(INK)
+        painter.setFont(SMALL)
+        painter.drawText(box.x() + 8, box.y() + 15, "THE POINT")
+        painter.setFont(STORY_FONT)
+        words = box.adjusted(8, 19, -8, -2)
+        painter.drawText(words, Qt.TextFlag.TextWordWrap, self.page["point"])
 
 
 def bars_that_fit(page):

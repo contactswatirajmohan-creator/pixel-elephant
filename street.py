@@ -7,6 +7,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 
 import coins
 import reading
+import light
 import sun
 from land import (
     ACROSS,
@@ -16,8 +17,6 @@ from land import (
     FONT,
     GROUND,
     LABELS,
-    ROAD,
-    ROAD_EDGE,
     TICK,
     YELLOW,
     ZOOM,
@@ -159,11 +158,12 @@ class Street(Land):
             painter.restore()
         draw_lights(painter)
 
-        painter.fillRect(0, 0, ACROSS, DOWN, ROAD_EDGE)
-        painter.fillRect(0, 1, ACROSS, DOWN, ROAD)
+        edge = QColor(light.on_land()["road edge"])
+        painter.fillRect(0, 0, ACROSS, DOWN, edge)
+        painter.fillRect(0, 1, ACROSS, DOWN, QColor(light.on_land()["road"]))
         for row in range(4):  # cobbles
             for x in range(row % 2 * 5, ACROSS, 10):
-                painter.fillRect(x, 5 + row * 5, 4, 1, ROAD_EDGE)
+                painter.fillRect(x, 5 + row * 5, 4, 1, edge)
         self.draw_plants(painter)
         painter.end()
         size = (ACROSS * ZOOM, DOWN * ZOOM)

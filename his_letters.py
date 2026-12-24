@@ -653,6 +653,11 @@ QUESTION_FITS = "Which of these was he telling you about?"
 RIGHT = "That's the one. You read the news."
 WRONG = "Not that one. It was the yellow one."
 
+INBOX = (
+    "You have {count} from me that you haven't opened. Click one on the left.\n\n"
+    "An unread one stays shut until you do. Nothing opens by itself, and nothing goes "
+    "away. If you want to read one again later, there's \"Mark as unread\"."
+)
 SIGNED = "Yours,\nPookie pie"
 
 # Questions for your own letter. You never have to answer them.

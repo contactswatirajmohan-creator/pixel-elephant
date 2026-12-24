@@ -37,6 +37,7 @@ IN_ONE_LINE = {
 }
 
 HOW_COINS_WORK = "How coins are earned"
+LANTERNS = "What lanterns are for"
 
 # Each section of the About page: its name, and what he says
 SECTIONS = [
@@ -125,17 +126,17 @@ SECTIONS = [
         "My day ends at three in the morning, so a late night still counts.",
     ),
     (
-        "My world",
-        "There are eight places out there, and only one of them has the lights on. I "
-        "don't go into the dark without a lantern.\n\n"
-        "Finish everything on today's list: two lanterns.\n"
-        "Do most of today's habits: one lantern.\n\n"
-        "No tasks today? Tick \"No tasks today\". You lose nothing.\n\n"
-        "That's once a day for each. Lanterns are never spent, and never taken away. "
-        "Miss a day, and they'll wait. Habits will get us there on their own, but it's "
-        "the scenic route.\n\n"
-        "When you finish your tasks, there are fireworks. Then I go out for the "
-        "evening, and I send you a postcard from somewhere that's open.",
+        LANTERNS,
+        "There are eight places in my world, and at first only one has the lights on. "
+        "Each lantern you earn lights the way. Enough of them, and a new place opens: "
+        "somebody new, and a story you haven't read.\n\n"
+        "Finish all your tasks for a day: 2 lanterns.\n"
+        "Tick most of your habits (3 of 4): 1 lantern.\n\n"
+        "So the most is 3 a day. You never spend them, and you never lose one. A day "
+        "with no tasks costs nothing.\n\n"
+        "COINS are different. You spend those, in the shops.\n"
+        "THE FOG on Progress is different too. That's this month's goals. Every step "
+        "and every trip clears a bit of it.",
     ),
     (
         "Trips",
@@ -190,13 +191,13 @@ SECTIONS = [
     (
         "The park",
         "It's past the shops, over the bridge. \"See it from above\" shows you all of "
-        "it, and I walk to wherever you click. Click twice to skip the walk. It gets "
-        "light and dark when it does where you are.\n\n"
-        "Click a friend. We talk, and then you can ask for a fact. Each of them has a "
-        "subject, and wears something that goes with it. One new fact each a day. The "
+        "it, and I walk to wherever you click. Click twice to skip the walk.\n\n"
+        "Click a friend, and ask for a fact. First you guess, then you get the fact, "
+        "with the point of it in the yellow box. One new fact each a day. The "
         f"first {coins.TALKS_A_DAY} facts a day pay a coin each.\n\n"
         "Every fact was checked. \"Read more about it\" opens its page on Wikipedia. "
-        "With \"< earlier\" you can go back to what they've told you.\n\n"
+        "\"Keep it\" puts it in the treasure chest, as a card to test yourself "
+        "with.\n\n"
         "There's a bench, a swing, a slide, a jungle gym and a bicycle. They pay "
         "nothing. That's what makes them good.",
     ),
@@ -234,7 +235,8 @@ SECTIONS = [
     (
         "Letters",
         "I write to you every day: secrets, theories, and one real mystery that you "
-        "can look up. On Sundays I tell you the whole story so far.\n\n"
+        "can look up. On Sundays I tell you the whole story so far. A letter stays "
+        "unread until you open it.\n\n"
         "Each letter ends with a real headline from the BBC, and a question to see if "
         "you've read the news. Nobody's counting. I'm counting a bit.\n\n"
         "You can write to me too. Three good things, or whatever's on your mind. It "

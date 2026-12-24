@@ -19,7 +19,7 @@ from shop_things import SHOPS, THANKS, THINGS, looks_of, part_of
 from your_book_pages import BOOK_PAGES
 
 # The only pages where the picture has the names of your goals on it
-GOAL_VIEWS = ("goals", "goal", "step ideas", "edit goal", "link goal")
+GOAL_VIEWS = ("goals", "goal", "step ideas", "edit goal")
 SHORT_NOTE = 160  # letters
 LIST = 129  # how tall the list in a shop is
 ROW = 29  # and one line in it

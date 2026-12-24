@@ -2,8 +2,11 @@
 
 from datetime import date
 
+import about
+import about_you
 import diary
 import goals
+import habits
 import world
 from calendar_pages import tick_icon
 from map_rows import Entry
@@ -19,10 +22,15 @@ class WorldPages:
         if left is None:
             self.add_words("Every place is open. You lit all of it.")
         else:
-            self.add_total("Lanterns for the next place", *left)
+            self.add_total(words_to_next(*left), *left)
+        tasks, mine = goals.for_today(), about_you.read().get("habits") or []
+        done = sum(1 for task in tasks if task.get("done"))
+        ticked = sum(1 for one in mine if one in habits.done_on(habits.today()))
+        need = world.habits_needed(len(mine))
+        self.rows.addWidget(self.heading("How to earn them today"))
         for what, words, worth in (
-            ("tasks", "Finish today's tasks", world.FOR_TASKS),
-            ("habits", "Do most of today's habits", world.FOR_HABITS),
+            ("tasks", f"Finish your tasks: {done} of {len(tasks)}", world.FOR_TASKS),
+            ("habits", f"Tick {need} habits: {ticked} so far", world.FOR_HABITS),
         ):
             is_lit = world.is_lit(what)
             row = Entry(words, f"+{worth}", is_lit, tick_icon(is_lit))
@@ -50,7 +58,12 @@ class WorldPages:
             row = Entry(words, side, is_chosen)
             row.picked.connect(lambda number=number: self.read_place(number))
             rows.append(row)
-        self.add_scroll(rows, 196)
+        self.add_scroll(rows, 142)
+        self.add_buttons(("What are lanterns for?", self.explain_lanterns))
+
+    def explain_lanterns(self):
+        self.section = [title for title, _ in about.SECTIONS].index(about.LANTERNS)
+        self.look_at("about")
 
     def open_world(self):
         """Start with whatever is new: a place, or else a postcard."""
@@ -126,3 +139,10 @@ class WorldPages:
         self.world.show_world(count, self.world_place)
         if self.world.going_to != self.world.spot_of(at):
             self.world.walk_to(at)
+
+
+def words_to_next(have, needed):
+    more = needed - have
+    if more == 1:
+        return "1 more lantern opens a new place"
+    return f"{more} more lanterns open a new place"

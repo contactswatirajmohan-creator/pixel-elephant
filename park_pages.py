@@ -7,6 +7,7 @@ from PySide6.QtGui import QDesktopServices
 
 import coins
 import park
+from fact_cards import CARDS
 from bubble import WIKIPEDIA
 from map_rows import Entry
 from park_friends import FRIENDS, THINGS_TO_DO
@@ -14,6 +15,7 @@ from shop_things import SHOPS
 
 STREET_VIEWS = ("shops", "presents", "why", "outside")
 LIST = 176  # how tall the list in the park is
+ONE_MORE = 36  # how much shorter, when there's one more row of buttons
 WELCOME = (
     "Everybody's here. Nobody planned it. That's what makes it a park.\n\n"
     "Click a friend, and I'll walk over. We talk, and then you get to ask for a fact. "
@@ -154,12 +156,15 @@ class ParkPages:
             self.leave_park()
             return
         self.in_park = name
+        self.is_turned = False  # which side of a flashcard you see
         (self.above if self.from_above else self.ground).go_to(name)
         if name in FRIENDS:
             self.chat = park.chat(name)
             self.park_page = len(self.park_pages()) - 1
-            if park.fact_today(name):
+            if park.fact_today(name) and not park.is_waiting(name):
                 self.park_page -= 1  # the chat is before today's fact
+        elif name == "chest":
+            self.park_page = 0
         self.read_park(self.park_page, slowly=True)
 
     def leave_park(self):
@@ -184,22 +189,41 @@ class ParkPages:
         friend = FRIENDS[who]
         today = park.fact_today(who)
         title = f"{friend['name']} knows about {friend['theme']}"
-        pages = [
-            {"kind": "fact", "title": title, "text": fact["text"], "fact": fact}
-            for fact in park.told_by(who)
-            if fact != today
-        ]
+        old = [fact for fact in park.told_by(who) if fact != today]
+        pages = [fact_page(title, fact) for fact in old]
         name = f"{friend['name']}, {friend['is']}"
         chat = "\n\n".join(self.chat.split("\n"))
         pages.append({"kind": "park", "title": name, "text": chat})
-        if today:
-            page = {"kind": "fact", "title": title, "text": today["text"]}
-            pages.append({**page, "fact": today})
+        if today and park.is_waiting(who):
+            text = f"{CARDS[today['look up']][0]}\n\nHave a guess, on the left. It's "
+            text += "the same coin if you're wrong."
+            pages.append({"kind": "guess", "title": title, "text": text})
+        elif today:
+            pages.append(fact_page(title, today, park.was_right(who)))
+        return pages
+
+    def chest_pages(self):
+        """The cards you've kept. The front is the question, the back is the answer."""
+        pages = []
+        for name in park.saved():
+            question, (answer, _), point = CARDS[name]
+            who = FRIENDS[park.who_knows(name)]
+            page = {"kind": "flashcard", "title": f"{who['name']}'s card", "card": name}
+            text = f"{question}\n\n\nSay it out loud, then turn it over."
+            if self.is_turned:
+                fact = park.find_fact(park.who_knows(name), name)
+                text = f"{answer}.\n\n{fact['text']}"
+                page["point"] = point
+            pages.append({**page, "text": text})
         return pages
 
     def read_park(self, number=0, slowly=False):
         if self.in_park in FRIENDS:
             pages = self.park_pages()
+            self.park_page = max(0, min(number, len(pages) - 1))
+            page = pages[self.park_page]
+        elif self.in_park == "chest" and park.saved():
+            pages = self.chest_pages()
             self.park_page = max(0, min(number, len(pages) - 1))
             page = pages[self.park_page]
         elif self.in_park:
@@ -212,12 +236,21 @@ class ParkPages:
     def place_in_park(self):
         if self.in_park in FRIENDS:
             return self.park_page + 1, len(self.park_pages())
+        if self.in_park == "chest":
+            return self.park_page + 1 if park.saved() else 0, len(park.saved())
         return 0, 0
 
     def ask_for_fact(self):
-        """Every friend has one new fact a day, and it pays for the first time."""
+        """Every friend has one new fact a day. You get to guess first."""
+        park.tell_fact(self.in_park)
+        self.read_park(len(self.park_pages()) - 1, slowly=True)
+        self.show_side()
+        self.say("guess first")
+
+    def make_guess(self, answer):
+        """Right or wrong, it pays the same. It's the asking that counts."""
         who = self.in_park
-        park.tell_fact(who)
+        park.guess(who, answer)
         coins.pay_for_talk(who)
         self.show_the_right_picture()
         self.read_park(len(self.park_pages()) - 1, slowly=True)
@@ -227,7 +260,56 @@ class ParkPages:
         if is_all:
             (self.above if self.from_above else self.ground).celebrate()
 
+    def keep_card(self, name):
+        is_kept = park.keep(name)
+        if self.in_park == "chest":
+            self.is_turned = False
+        self.read_park(self.park_page)
+        self.show_side()
+        self.say("card kept" if is_kept else "card taken out")
+
+    def turn_over(self):
+        self.is_turned = not self.is_turned
+        self.read_park(self.park_page)
+        self.show_side()
+
+    def show_chest(self):
+        """The cards on the left, with their questions. No answers. That's cheating."""
+        cards = park.saved()
+        count = "1 fact" if len(cards) == 1 else f"{len(cards)} facts"
+        rows = [self.heading(f"Your treasure chest: {count}")]
+        for number, name in enumerate(cards):
+            theme = FRIENDS[park.who_knows(name)]["theme"].removeprefix("the ")
+            row = Entry(CARDS[name][0], theme, number == self.park_page)
+            row.picked.connect(lambda number=number: self.open_card(number))
+            rows.append(row)
+        self.add_scroll(rows, LIST)
+        if cards:
+            name = cards[min(self.park_page, len(cards) - 1)]
+            words = "Front again" if self.is_turned else "Turn over"
+            self.add_buttons(
+                (words, self.turn_over),
+                ("Read more", lambda: self.look_up(name)),
+                ("Take it out", lambda: self.keep_card(name)),
+                yellow=True,
+            )
+        friends = ("< Friends", self.leave_chest)
+        self.add_buttons(friends, ("Walk home", self.leave_park))
+
+    def open_card(self, number):
+        self.is_turned = False
+        self.read_park(number)
+        self.show_side()
+
+    def leave_chest(self):
+        self.in_park = None
+        self.read_park()
+        self.show_side()
+
     def show_park(self):
+        if self.in_park == "chest":
+            self.show_chest()
+            return
         talked = park.talked_today()
         rows = [self.heading("Friends. One new fact each, every day")]
         for who, friend in FRIENDS.items():
@@ -236,22 +318,38 @@ class ParkPages:
             row = Entry(name, side, who == self.in_park)
             row.picked.connect(lambda who=who: self.go_to_friend(who))
             rows.append(row)
-        self.add_scroll(rows, LIST)
+        is_asked = self.in_park in FRIENDS and park.is_waiting(self.in_park)
+        self.add_scroll(rows, LIST - ONE_MORE if is_asked else LIST)
         things = [
             (thing["button"], lambda what=what: self.go_to_friend(what))
             for what, thing in THINGS_TO_DO.items()
+            if what != "chest"
         ]
         self.add_buttons(*things)
         if self.in_park in FRIENDS:
             self.add_friend_buttons()
-        self.add_buttons(("Walk home", self.leave_park), ("Shops >", self.to_shops))
+        chest = f"Treasure chest ({len(park.saved())})"
+        self.add_buttons(
+            ("Walk home", self.leave_park),
+            ("Shops >", self.to_shops),
+            (chest, lambda: self.go_to_friend("chest")),
+        )
 
     def add_friend_buttons(self):
         pages = self.park_pages()
         page = pages[min(self.park_page, len(pages) - 1)]
         if "fact" in page:
             name = page["fact"]["look up"]
-            self.add_buttons(("Read more about it", lambda: self.look_up(name)))
+            is_kept = name in park.saved()
+            self.add_buttons(
+                ("Kept" if is_kept else "Keep it", lambda: self.keep_card(name)),
+                ("Read more about it", lambda: self.look_up(name)),
+                yellow=not is_kept,
+            )
+        elif park.is_waiting(self.in_park):
+            name = park.fact_today(self.in_park)["look up"]
+            for answer in park.mixed_answers(name):
+                self.add_buttons((answer, lambda a=answer: self.make_guess(a)))
         elif not park.fact_today(self.in_park):
             is_paid = len(park.talked_today()) < coins.TALKS_A_DAY
             words = "Tell me a fact (1 coin)" if is_paid else "Tell me a fact"
@@ -278,3 +376,14 @@ class ParkPages:
         self.read_park()
         if self.from_above:
             self.show_from_above()
+
+
+def fact_page(title, fact, was_right=None):
+    """The fact, and the point of it. If you had to guess, it starts with that."""
+    _, (answer, _), point = CARDS[fact["look up"]]
+    text = fact["text"]
+    if was_right is not None:
+        verdict = "You guessed it" if was_right else "Not this time"
+        text = f"{verdict}: {answer}.\n\n{text}"
+    page = {"kind": "fact", "title": title, "text": text}
+    return {**page, "point": point, "fact": fact}

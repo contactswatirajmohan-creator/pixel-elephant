@@ -106,6 +106,11 @@ class HousePages:
         else:
             self.visit_thing(thing)
 
+    def open_souvenir(self, number):
+        """You clicked something from a trip, on the road of the Progress page."""
+        self.look_at("home")
+        self.visit_thing(("souvenirs", "souvenir", number), slowly=True)
+
     def send_to_bed(self):
         self.house.is_bedtime = True
         self.visit_thing(BED)

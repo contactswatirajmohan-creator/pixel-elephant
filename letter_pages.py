@@ -71,12 +71,13 @@ class LetterPages:
             is_his = who == "his"
             name = item["title"] if is_his else "Your letter to him"
             is_new = is_his and not item.get("seen")
-            side = "new" if is_new else diary.in_short(day)
+            side = "unread" if is_new else diary.in_short(day)
             chosen = (who, day) == self.letter
-            row = Entry(name, side, chosen, envelope_icon(is_his))
+            row = Entry(name, side, chosen, envelope_icon(is_his, not is_new))
+            row.is_new = is_new
             row.picked.connect(lambda key=(who, day): self.read_letter(key))
             rows.append(row)
-        self.add_scroll(rows, 256)
+        self.add_scroll(rows, 218)
 
         yours = letters.as_text(letters.yours_on(habits.today()))
         buttons = [("Carry on writing" if yours else "Write to him", self.write_today)]
@@ -87,6 +88,8 @@ class LetterPages:
         if who == "yours" and day != habits.today():
             buttons.append(("Change this one", lambda: self.write_to_him(day)))
         self.add_buttons(*buttons, yellow=True)
+        if letter:
+            self.add_buttons(("Mark as unread", self.keep_unread))
 
     def his_letter(self):
         """The letter of his that you're reading, if it's one of his."""
@@ -96,12 +99,25 @@ class LetterPages:
         return None
 
     def open_letters(self):
-        """Start with a new one from him, or else his last one."""
+        """Like a mail inbox: a new one stays shut until you open it yourself."""
         letters.arrive()
         his = [item for who, _, item in letters.timeline() if who == "his"]
         new = [item for item in his if not item.get("seen")]
-        if his:
-            self.read_letter(("his", (new or his)[0]["day"]))
+        if new:
+            self.letter = None
+            self.refresh()
+            count = "1 letter" if len(new) == 1 else f"{len(new)} letters"
+            text = his_letters.INBOX.format(count=count)
+            page = {"kind": "inbox", "title": "You've got post", "text": text}
+            self.show_page(page, slowly=False)
+        elif his:
+            self.read_letter(("his", his[0]["day"]))
+
+    def keep_unread(self):
+        """Mark it as unread, and shut it, so that it waits for you again."""
+        letters.mark_as_unread(self.letter[1])
+        self.open_letters()
+        self.changed.emit()
 
     def read_letter(self, key, part=0):
         found = [item for who, day, item in letters.timeline() if (who, day) == key]

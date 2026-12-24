@@ -4,6 +4,7 @@ A lantern is never spent and never taken away. Habits are the slow way: one lant
 for a day when you did most of them. Finishing today's tasks is the fast way.
 """
 
+import math
 import random
 
 import diary
@@ -101,6 +102,11 @@ def after_task(tag):
     light(f"tasks {habits.today()}", FOR_TASKS)
     send_card([step["name"] for step in steps])
     return True
+
+
+def habits_needed(count):
+    """How many of this many habits make it a strong day."""
+    return math.ceil(count * STRONG)
 
 
 def is_lit(what):
