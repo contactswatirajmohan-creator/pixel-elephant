@@ -37,3 +37,8 @@ def write(answers):
 
 def have_met():
     return FILE.exists()
+
+
+def pet_name(otherwise="Elephant"):
+    """The name you gave him, or these words if he doesn't have one yet."""
+    return (read().get("my name") or "").strip() or otherwise

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/pictures/banner.gif" width="828" alt="Pookie pie, a grey pixel elephant in a bumblebee scarf, walks through a town from morning to night">
+  <img src="docs/pictures/banner.gif" width="828" alt="A grey pixel elephant in a bumblebee scarf, walks through a town from morning to night">
 </p>
 
 <p align="center">
@@ -14,17 +14,29 @@
   <img alt="No account" src="https://img.shields.io/badge/account-none-b9a2dc?style=flat-square&labelColor=3e3c4e">
 </p>
 
-## Meet Pookie pie
+## Meet the elephant
 
 Most habit trackers are a list that makes you feel bad. This one is somebody you'd like to see again.
 
-Pookie pie lives on your Mac desktop, behind your windows. He strolls, naps, wears a bumblebee scarf, and has opinions. You tell him what you want from life. He helps you break it into something small enough to do today. When you do it, he earns lanterns and coins, goes on adventures, and comes home with a story.
+He's a pixel pet who lives on your Mac desktop, behind your windows. He strolls, naps, wears a bumblebee scarf, and has opinions. You tell him what you want from life. He helps you break it into something small enough to do today. When you do it, he earns lanterns and coins, goes on adventures, and comes home with a story.
+
+**You name him.** It's one of the first things he asks. Mine is called Pookie pie, so that's the name you'll see in the pictures.
 
 He never gets sick, never counts streaks, and never tells you off. Miss a day, and he's still pleased to see you.
 
 <p align="center">
   <img src="docs/pictures/moods.gif" width="828" alt="Six moods: he strolls, sits with you, does paperwork, naps, gets picked up and dresses up">
 </p>
+
+## Why I built him
+
+I need a lot of stimulation to get things done in a day, so I wanted a habit tracker made for me.
+
+It got out of hand, in a good way. It's now a whole desktop assistant that helps me do what I'm keenest to do every day, which is learn. My elephant brings me the news, and his friends in the park tell me facts.
+
+But the main point was to build something I'd want to come back to. So I filled it with my favourite things: adventures, mysteries, giving gifts, writing letters to each other. If it would pull me in, it went in.
+
+*Swati*
 
 ## From a life goal to today
 
@@ -99,10 +111,14 @@ Drag him to move him, double click for your habits, and right click for everythi
 
 ## How it was made
 
-Swati came up with him, decided what he should be, used him, and sent him back until he felt right. [Claude Code](https://claude.com/claude-code) wrote the code. It started on 22 December 2026 as a [grey square](square.py) that couldn't do anything, and [the commits](../../commits/main) show each step since.
+I came up with him, decided what he should be, used him, and sent him back until he felt right. [Claude Code](https://claude.com/claude-code) wrote the code. It started on 22 December 2026 as a [grey square](square.py) that couldn't do anything, and [the commits](../../commits/main) show each step since.
 
 It's the first project in a series: build something with Claude Code every week, and have fun doing it.
 
 **Next:** more things in the shops. **One day:** friends with animals of their own, who can visit.
+
+## Make him yours
+
+He's open source, under the [MIT licence](LICENSE). Use him, change him, share him, or turn him into a cheetah. The easiest places to start are [`lines.py`](lines.py), which holds most of what he says, and [`elephant_art.py`](elephant_art.py), which holds what he looks like.
 
 <sub>The pictures show invented goals. Headlines come from BBC News, are fetched by your own Mac and link to the BBC. This project isn't connected with the BBC. Facts link to Wikipedia, and his books to Project Gutenberg.</sub>

@@ -13,6 +13,7 @@ import dares
 import diary
 import habits
 import light
+import sun
 from pixels import draw_door, draw_elephant, draw_thing
 
 ZOOM = 3  # each pixel of the land is drawn 3 times bigger
@@ -364,7 +365,7 @@ class Land(QWidget):
 
     def draw_fog(self, painter):
         """Fog takes the most work, so it is kept until he moves or it drifts."""
-        now = (self.he_is_at, self.beat // FOG_DRIFTS)
+        now = (self.he_is_at, self.beat // FOG_DRIFTS, sun.sky_now())
         if now != self.fog_was_for:
             self.fog = self.make_fog()
             self.fog_was_for = now

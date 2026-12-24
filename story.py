@@ -1,4 +1,4 @@
-"""Pookie pie and the Missing Tuesday. SPOILERS: every page is in here.
+"""The Missing Tuesday. SPOILERS: every page is in here.
 
 The rules are at the top and the pages are below. You find a page by finishing
 a step, ticking habits or reaching a goal. A page you have found stays found.

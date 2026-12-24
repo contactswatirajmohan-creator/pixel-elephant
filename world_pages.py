@@ -27,10 +27,11 @@ class WorldPages:
         done = sum(1 for task in tasks if task.get("done"))
         ticked = sum(1 for one in mine if one in habits.done_on(habits.today()))
         need = world.habits_needed(len(mine))
+        to_tick = f"Tick {need} habits: {ticked} so far" if mine else "Add a few habits"
         self.rows.addWidget(self.heading("How to earn them today"))
         for what, words, worth in (
             ("tasks", f"Finish your tasks: {done} of {len(tasks)}", world.FOR_TASKS),
-            ("habits", f"Tick {need} habits: {ticked} so far", world.FOR_HABITS),
+            ("habits", to_tick, world.FOR_HABITS),
         ):
             is_lit = world.is_lit(what)
             row = Entry(words, f"+{worth}", is_lit, tick_icon(is_lit))

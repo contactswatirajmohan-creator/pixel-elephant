@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 import about
+import about_you
 import breakdown
 import chain
 import coins
@@ -83,9 +84,11 @@ BAR = 32  # how tall the row of buttons at the top is
 FOOT = 20  # and the line at the bottom
 TITLE_FONT = QFont("Menlo")
 TITLE_FONT.setPixelSize(13)  # the size that STYLE uses for labels
+LONGEST_NAME = 10  # letters of his name that fit on his button
 WAIT = 600  # milliseconds after your last letter, before half-typed words are kept
 
 # The five big buttons, and the pages in each. The pages show up beside them.
+HIM = "him"  # this button has his name on it, whatever you called him
 GROUPS = {
     "Progress": {"progress": "Progress"},
     "Day": {"day": "Day"},
@@ -96,7 +99,7 @@ GROUPS = {
         "goals": "Month",
         "week": "Week",
     },
-    "Pookie pie": {
+    HIM: {
         "letters": "Letters",
         "luck": "Luck",
         "world": "World",
@@ -225,6 +228,11 @@ def was_open_at():
     """The page you had open, if he was restarted while you were using the map."""
     view = safe_file.read(FILE).get("open at")
     return view if view in TABS else None
+
+
+def shorter(name):
+    """A long name has to fit on a button."""
+    return name if len(name) <= LONGEST_NAME else f"{name[: LONGEST_NAME - 1]}…"
 
 
 def knows_about_buttons():
@@ -385,7 +393,7 @@ class MapWindow(
         self.draft_timer.setSingleShot(True)
         self.draft_timer.timeout.connect(self.keep_drafts)
 
-        self.setWindowTitle("Pookie pie's map")
+        self.setWindowTitle(f"{about_you.pet_name('Your elephant')}'s map")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
@@ -832,13 +840,16 @@ class MapWindow(
             page = self.after_dating
         now = INSIDE.get(page, page)
         inside = ""
+        his_name = shorter(about_you.pet_name())
+        self.groups[HIM].setText(his_name.replace("&", "&&"))  # one & underlines
         for name, pages in GROUPS.items():
             is_here = now in pages
             self.groups[name].setChecked(is_here)
             for view in pages:
                 self.tabs[view].setVisible(is_here and len(pages) > 1)
                 self.tabs[view].setChecked(view == now)
-            inside = name if is_here else inside
+            if is_here:
+                inside = his_name if name == HIM else name
         unread = letters.count_new()
         self.tabs["letters"].setText(f"Letters ({unread})" if unread else "Letters")
         place = NAMES.get(self.view) or TABS.get(self.view, "About")

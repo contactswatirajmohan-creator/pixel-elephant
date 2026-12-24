@@ -4,6 +4,7 @@ from PySide6.QtCore import QRect, Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QFontMetrics, QPainter
 from PySide6.QtWidgets import QLineEdit, QTextEdit, QWidget
 
+import about_you
 import diary
 import habits
 import his_letters
@@ -145,7 +146,8 @@ class LetterPages:
         letters_size = QFontMetrics(STORY_FONT, self.page)
         if who == "yours":
             return cut_into_pages(letters.as_text(item), letters_size, box)
-        news = f"{letters.news_part(item)}\n\n{his_letters.SIGNED}"
+        signed = his_letters.SIGNED.format(me=about_you.pet_name("Your elephant"))
+        news = f"{letters.news_part(item)}\n\n{signed}"
         return [
             *cut_into_pages(item["text"], letters_size, box),
             *cut_into_pages(news, letters_size, box),
@@ -162,7 +164,7 @@ class LetterPages:
 
     def show_write(self):
         yours = letters.yours_on(self.writing_day)
-        self.add_words("Dear Pookie pie, three good things about today:")
+        self.add_words(f"Dear {about_you.pet_name()}, three good things about today:")
         self.wins = []
         for number in range(letters.WINS):
             field = QLineEdit(yours["wins"][number] if yours["wins"][number:] else "")

@@ -658,7 +658,7 @@ INBOX = (
     "An unread one stays shut until you do. Nothing opens by itself, and nothing goes "
     "away. If you want to read one again later, there's \"Mark as unread\"."
 )
-SIGNED = "Yours,\nPookie pie"
+SIGNED = "Yours,\n{me}"
 
 # Questions for your own letter. You never have to answer them.
 PROMPTS = [
