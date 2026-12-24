@@ -185,7 +185,7 @@ class Land(QWidget):
         self.over_thing = None
         self.update()
 
-    def thing_at(self, event):
+    def trip_thing_at(self, event):
         """Which thing from a trip is under the mouse? None if there isn't one."""
         x, y = event.position().x() / ZOOM, event.position().y() / ZOOM
         if type(self) is not Land or not GROUND + 6 <= y < DOWN:
@@ -204,7 +204,7 @@ class Land(QWidget):
 
         For the moon, the only hint is that the mouse turns into a hand.
         """
-        thing = self.thing_at(event)
+        thing = self.trip_thing_at(event)
         if thing != self.over_thing:
             self.over_thing = thing
             self.update()
@@ -217,7 +217,7 @@ class Land(QWidget):
     def mousePressEvent(self, event):
         x = event.position().x() / ZOOM
         number = int(x - START) // self.stretch
-        thing = self.thing_at(event)
+        thing = self.trip_thing_at(event)
         if thing is not None:
             self.picked_thing.emit(self.things[thing][0])
         elif self.is_on_moon(event):
