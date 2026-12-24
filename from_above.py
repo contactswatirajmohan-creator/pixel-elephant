@@ -11,7 +11,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 
 import coins
 import park
-from house_map import sky_now
+import sun
 from land import CREAM, TICK, WALK, YELLOW, blocks
 from outdoors import COME_DOWN, TALL, WIDE, ZOOM, Outdoors
 from park_drawings import (
@@ -283,10 +283,10 @@ class FromAbove(Outdoors):
 
     def tint(self, painter):
         """Evening is a little pink, and night is blue, with the lights on."""
-        high = sky_now()[0]
-        if high == "#b0809c":
+        sky = sun.sky_now()
+        if sky == sun.GLOW:
             painter.fillRect(0, 0, WIDE, TALL, QColor(210, 110, 90, 45))
-        if high != "#262345":
+        if sky != sun.NIGHT:
             return
         painter.fillRect(0, 0, WIDE, TALL, QColor(30, 28, 80, 120))
         lights = [(38, 62), *((x, 66) for x in SHOP_AT.values())]

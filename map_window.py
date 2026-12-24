@@ -29,6 +29,7 @@ import luck
 import months
 import safe_file
 import story
+import sun
 import week
 import your_books
 from about import IN_ONE_LINE
@@ -453,6 +454,10 @@ class MapWindow(
         self.days.hide()
         self.house = House()
         self.house.picked_thing.connect(self.go_to_thing)
+        self.sky_shown = sun.sky_now()
+        self.sun_timer = QTimer(self)  # so that it gets dark while you're looking
+        self.sun_timer.timeout.connect(self.follow_the_sun)
+        self.sun_timer.start(60_000)
         self.house.hide()
 
         self.side = QWidget()
@@ -573,6 +578,16 @@ class MapWindow(
         going_to = notes.get("going to")
         if going_to and going_to != notes.get("he is at"):
             QTimer.singleShot(700, self, lambda: self.go_to(going_to))
+
+    def follow_the_sun(self):
+        """Once a minute: has the sky changed? Then draw everything outside again."""
+        if self.sky_shown == sun.sky_now():
+            return
+        self.sky_shown = sun.sky_now()
+        for picture in (self.street, self.ground, self.above, self.house):
+            if not picture.isHidden():  # the others are drawn when you open them
+                picture.background = picture.draw_background()
+                picture.update()
 
     def refresh(self):
         goals.welcome()

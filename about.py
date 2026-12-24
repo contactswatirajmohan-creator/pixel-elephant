@@ -188,12 +188,13 @@ SECTIONS = [
     (
         "The park",
         "It's past the shops, over the bridge. \"See it from above\" shows you all of "
-        "it, and I walk to wherever you click. Click twice to skip the walk.\n\n"
+        "it, and I walk to wherever you click. Click twice to skip the walk. It gets "
+        "light and dark when it does where you are.\n\n"
         "Click a friend. We talk, and then you can ask for a fact. Each of them has a "
         "subject, and wears something that goes with it. One new fact each a day. The "
         f"first {coins.TALKS_A_DAY} facts a day pay a coin each.\n\n"
-        "Every fact is real, and was checked. \"Read more about it\" opens its page on "
-        "Wikipedia. With \"< earlier\" you can go back to what they've told you.\n\n"
+        "Every fact was checked. \"Read more about it\" opens its page on Wikipedia. "
+        "With \"< earlier\" you can go back to what they've told you.\n\n"
         "There's a bench, a swing, a slide, a jungle gym and a bicycle. They pay "
         "nothing. That's what makes them good.",
     ),

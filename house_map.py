@@ -4,8 +4,8 @@ from PySide6.QtCore import QPoint, QRect, Qt, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 
 import coins
-import diary
 import house
+import sun
 from bedtime import draw_in_bed
 from elephant_art import QUILT
 from house import CORNERS, HIS_OWN
@@ -43,16 +43,6 @@ NOTE = ("bed", "note", "")  # what you want from life, on the wall by his bed
 NOTE_SPOT = QRect(31, 34, 12, 11)
 IN_BED = (7, 38)  # where his picture goes: from the left, and from the top
 YOUR_SHELVES = ("books", "yours", None)  # what you click when there's no book there
-
-
-def sky_now():
-    """What's outside his window: the colour at the top, and lower down."""
-    hour = diary.now().hour
-    if 8 <= hour < 16:
-        return "#8cc4e0", "#cfe8ee"
-    if 6 <= hour < 8 or 16 <= hour < 18:
-        return "#b0809c", "#f0b98d"
-    return "#262345", "#453a68"
 
 
 def spot_for(corner, number):
@@ -282,11 +272,11 @@ class House(Land):
 
 
 def draw_bedroom(painter):
-    high, low = sky_now()
+    high, low = sun.sky_now()
     blocks(painter, "#fdf8ec", (4, 12, 22, 24))
     blocks(painter, high, (6, 14, 18, 11))
     blocks(painter, low, (6, 25, 18, 9))
-    if high == "#262345":
+    if (high, low) == sun.NIGHT:
         blocks(painter, "#fff3b8", (18, 16, 3, 3), (9, 18, 1, 1), (13, 22, 1, 1))
     blocks(painter, "#fdf8ec", (14, 14, 2, 20), (6, 23, 18, 2))
     blocks(painter, "#c8505a", (2, 10, 26, 3), (2, 13, 4, 21), (24, 13, 4, 21))

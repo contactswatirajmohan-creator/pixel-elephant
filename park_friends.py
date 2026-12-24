@@ -525,9 +525,9 @@ FRIENDS = {
             {
                 "text": "In July 1518, a woman in Strasbourg started to dance in the "
                 "street, and couldn't stop. Soon there were dozens, perhaps hundreds. "
-                "The city thought that they had to dance it out, so it hired "
-                "musicians. That made it worse. Nobody's sure why it happened. "
-                "Perhaps it was stress.",
+                "The city thought that they had to dance it out, and it's said that "
+                "it hired musicians. That made it worse. Nobody's sure why it "
+                "happened. Perhaps it was stress.",
                 "look up": "Dancing plague of 1518",
             },
             {

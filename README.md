@@ -101,6 +101,7 @@ Drag it to move it. Right click for a menu. Click a fact to look it up on Wikipe
 - `tales.py`: the stories he tells you in return (spoilers!)
 - `house.py`: what's in his house
 - `house_map.py`: draws the inside of it
+- `sun.py`: when it gets light and dark where you are, worked out from the clock
 - `house_pages.py`: the page for each thing in it
 - `book_art.py`: pictures of the books
 - `map_rows.py`: the rows on its left side, and the progress bars

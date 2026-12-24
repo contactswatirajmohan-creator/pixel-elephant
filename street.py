@@ -7,6 +7,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 
 import coins
 import reading
+import sun
 from land import (
     ACROSS,
     CREAM,
@@ -31,7 +32,14 @@ from shop_things import SHOPS, THINGS, small_picture
 HOME = 61  # how much of the street is his house
 SHOP = 54  # how wide a shop is, with the gap after it
 WALL = 48  # and without the gap
-SKY = ["#2b2a4f", "#3a3464", "#524478", "#72568a", "#98698f", "#c08890", "#e0ab92"]
+# The sky, from the top down, and the roofs far away
+SKIES = {
+    sun.DAY: "#8cc4e0 #98cbe3 #a5d2e6 #b2d9e9 #bfe0ec #cde6ee #dcedf0".split(),
+    sun.GLOW: "#8a6f9e #a07ba0 #b98a9f #d09a9a #e2ab95 #efbd96 #f6cf9f".split(),
+    sun.NIGHT: "#2b2a4f #3a3464 #524478 #72568a #98698f #c08890 #e0ab92".split(),
+}
+ROOFS = {sun.DAY: "#9fb0cc", sun.GLOW: "#8f6f92", sun.NIGHT: "#5b4a78"}
+LAMPLIGHT, DAYLIGHT = "#f6d98a", "#c4e2ea"  # what you see in a window
 BULBS = ["#f6c844", "#e8b0b8", "#9fd3c7", "#fdf8ec"]
 PLANT_SPOTS = [0, 13, 38, 50]  # beside his front door
 CORNER = 280  # past the last shop is the way to the park
@@ -127,24 +135,27 @@ class Street(Land):
     def draw_background(self):
         picture = QImage(ACROSS, DOWN, QImage.Format.Format_RGB32)
         painter = QPainter(picture)
-        for number, colour in enumerate(SKY):
+        sky = sun.sky_now()
+        for number, colour in enumerate(SKIES[sky]):
             painter.fillRect(0, number * 11, ACROSS, 12, QColor(colour))
         dice = random.Random(12)  # the same "random" stars every time
         for _ in range(40):
             spot = (dice.randrange(ACROSS), dice.randrange(34))
-            painter.fillRect(*spot, 1, 1, CREAM)
+            if sky == sun.NIGHT:
+                painter.fillRect(*spot, 1, 1, CREAM)
         for x in range(0, ACROSS, 9):  # roofs, far away
             tall = dice.randrange(28, 46)
-            painter.fillRect(x, GROUND - tall, 9, tall, QColor("#5b4a78"))
-            if dice.random() < 0.6:
+            painter.fillRect(x, GROUND - tall, 9, tall, QColor(ROOFS[sky]))
+            if dice.random() < 0.6 and sky != sun.DAY:
                 painter.fillRect(x + 3, GROUND - tall + 4, 2, 2, YELLOW)
 
         painter.translate(0, GROUND)
-        draw_home(painter)
+        in_windows = DAYLIGHT if sky == sun.DAY else LAMPLIGHT
+        draw_home(painter, in_windows)
         for number, shop in enumerate(SHOPS):
             painter.save()
             painter.translate(HOME + number * SHOP, 0)
-            draw_shop(painter, shop)
+            draw_shop(painter, shop, in_windows)
             painter.restore()
         draw_lights(painter)
 
@@ -201,7 +212,7 @@ class Street(Land):
 # --- The buildings. Each one stands on the ground: up is a minus number. ---
 
 
-def draw_home(painter):
+def draw_home(painter, in_windows):
     """His house. The door is the shape of him."""
     blocks(painter, "#8d93ad", (3, -46, 58, 46))
     blocks(painter, "#737993", (55, -46, 6, 46))
@@ -214,11 +225,11 @@ def draw_home(painter):
     blocks(painter, "#f6c844", (34, -14, 2, 2))
     for x in (7, 45):
         blocks(painter, "#3e3c4e", (x, -38, 11, 13))
-        blocks(painter, "#f6d98a", (x + 1, -37, 9, 11))
+        blocks(painter, in_windows, (x + 1, -37, 9, 11))
         blocks(painter, "#3e3c4e", (x + 5, -37, 1, 11), (x + 1, -32, 9, 1))
 
 
-def draw_shop(painter, shop):
+def draw_shop(painter, shop, in_windows):
     wall, shade, dark, light = LOOKS[shop]
     blocks(painter, wall, (0, -50, WALL, 50))
     blocks(painter, shade, (WALL - 4, -50, 4, 50))
@@ -245,7 +256,7 @@ def draw_shop(painter, shop):
         painter.restore()
     blocks(painter, "#3e3c4e", (32, -28, 13, 28))
     blocks(painter, dark, (33, -27, 11, 27))
-    blocks(painter, "#f6d98a", (35, -24, 7, 9))
+    blocks(painter, in_windows, (35, -24, 7, 9))
     blocks(painter, "#f6c844", (41, -12, 2, 2))
     for stripe in range(8):  # the awning
         colour = dark if stripe % 2 else light

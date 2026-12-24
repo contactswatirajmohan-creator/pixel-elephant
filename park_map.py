@@ -6,7 +6,7 @@ from PySide6.QtCore import QRect
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 
 import park
-from house_map import sky_now
+import sun
 from land import GROUND, WALK, blocks
 from outdoors import GO_UP, TALL, WIDE, ZOOM, Outdoors
 from park_drawings import (
@@ -72,7 +72,7 @@ class Park(Outdoors):
 
     def __init__(self):
         super().__init__(GO_UP)
-        self.high = None
+        self.is_night = False
         self.arrived.connect(self.start_doing)
 
     def show_park(self):
@@ -117,11 +117,11 @@ class Park(Outdoors):
     def draw_background(self):
         picture = QImage(WIDE, TALL, QImage.Format.Format_RGB32)
         painter = QPainter(picture)
-        self.high, low = sky_now()
-        is_night = self.high == "#262345"
+        high, low = sun.sky_now()
+        self.is_night = is_night = (high, low) == sun.NIGHT
         painter.fillRect(0, 0, WIDE, TALL, QColor(low))
         for band in range(10):  # the sky changes colour in steps
-            blocks(painter, mix(self.high, low, band / 10), (0, band * 10, WIDE, 10))
+            blocks(painter, mix(high, low, band / 10), (0, band * 10, WIDE, 10))
         colours = ("#7fae6b", "#6c9a5a", "#9cc3a0", "#b9d6b4")
         if is_night:
             colours = ("#4b7566", "#3f6659", "#3a4a70", "#33406a")
@@ -173,7 +173,7 @@ class Park(Outdoors):
             x, y = PLACES[name]
             with place(painter, name, x, y):
                 draw_thing_in_park(painter, name, beat, name == self.doing)
-        if self.high == "#262345":
+        if self.is_night:
             for fly in range(11):  # fireflies
                 x = (fly * 43 + round(5 * math.sin(beat / 6 + fly))) % WIDE
                 y = 80 + fly * 17 % 40 + round(2 * math.sin(beat / 4 + fly * 2))
@@ -205,7 +205,7 @@ class Park(Outdoors):
             with place(painter, name, *PLACES[name]):
                 draw_thing_in_park(painter, name, beat, name == self.doing)
         if self.doing in ("cheetah", "bench"):
-            draw_hearts(painter, 166, 78, self.beat)
+            draw_hearts(painter, 152, 78, self.beat)
 
     def draw_labels(self, painter):
         for who in FRIENDS:
