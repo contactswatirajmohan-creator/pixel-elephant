@@ -1,0 +1,97 @@
+# What every file does
+
+[< Back to the front page](../README.md)
+
+Most files do one job. The ones marked "spoilers" give away the story.
+
+- `elephant.py`: how it behaves
+- `elephant_art.py`: the pictures, one letter per pixel
+- `lines.py`: everything it says, easy to edit
+- `bubble.py`: the speech bubble
+- `diary.py`: what it remembers, and the time away
+- `meeting.py`: the window where you introduce yourselves
+- `about_you.py`: keeps your answers
+- `habits.py`: the rules for ticking off habits
+- `habit_list.py`: how the habit list looks
+- `scrolling.py`: a box for lists that are longer than the space they have
+- `goals.py`: the rules for goals and steps
+- `week.py`: the rules for planning your week
+- `light.py`: the colours of the land by day, at sunset and at night
+- `fact_cards.py`: a question and the point for every fact in the park
+- `chain.py`: what belongs to what: life, year, month, week, day
+- `chain_pages.py`: all your goals on one tree, and "What is it for?"
+- `chain_picture.py`: the stairs he stands on, and one line of the tree
+- `map_window.py`: the map window
+- `progress_pages.py`: the first page, with everything summed up
+- `planner_pages.py`: the Day page, with tasks on the left and habits on the right
+- `days_picture.py`: the road with seven days that he walks along
+- `goal_pages.py`: its goal pages: big goals, this month, and putting things away
+- `calendar_pages.py`: the calendar, what belongs to what, and the page for habits
+- `look_back.py`: adds up a week or a month
+- `look_pages.py`: the pages for looking back
+- `month_sets.py`: every month has its own pictures, and this picks the right ones
+- `month_art.py`: the colours that they share, and how they're cut out
+- `set_computers.py` and the other `set_` files: the pictures, real names and true facts
+- `clock_words.py`: finds the time in a task's own words
+- `day_pages.py`: the page for one single day
+- `timeline.py`: notes the time you did things, and how long you sat together
+- `world.py`: the rules for lanterns, places and postcards (change `NEEDS` to change how many)
+- `world_places.py`: the eight places and their stories (spoilers, and add your own!)
+- `world_pages.py`: the page for his world
+- `world_map.py`: draws his world
+- `fireworks.py`: draws the fireworks
+- `months.py`: small sums with months
+- `coins.py`: the rules for coins, buying and gifts
+- `shop_things.py`: what the shops sell, and his gifts (spoilers, and add your own!)
+- `shop_pages.py`: the pages for the shops and presents
+- `street.py`: draws the street with the shops
+- `shop_art.py`: pictures of treats, plants, hats and gifts
+- `book_things.py`: the books, and what he thinks of them (add your own!)
+- `reading.py`: how far he has got, and what you thought
+- `jewel_art.py`: pictures of the jewels
+- `book_pages.py`: the pages for the books that you gave him
+- `your_books.py`: the books that you've read, and your notes on them
+- `your_book_pages.py`: your shelf, and the page where you write your notes
+- `bedtime.py`: the quilt, the nightcap, and when he gets up
+- `life_pages.py`: what you want from life, on the note on his wall
+- `park.py`: the rules for the park: one new fact a day from each friend
+- `park_friends.py`: who they are, what they talk about, and all their facts
+- `park_art.py`, `park_drawings.py`: what they look like, and the things to play on
+- `park_map.py`: the park from the front
+- `from_above.py`: his house, the shops and the park from above, and how he finds his way
+- `outdoors.py`: what those two pictures share
+- `park_pages.py`: the pages for the park, and for the street outside his door
+- `secret_sky.py`: something behind the Moon
+- `tales.py`: the stories he tells you in return (spoilers!)
+- `house.py`: what's in his house
+- `house_map.py`: draws the inside of it
+- `sun.py`: when it gets light and dark where you are, worked out from the clock
+- `house_pages.py`: the page for each thing in it
+- `book_art.py`: pictures of the books
+- `map_rows.py`: the rows on its left side, and the progress bars
+- `map_page.py`: the page on its right side
+- `breakdown.py`: ideas for breaking a big goal down, easy to edit
+- `about.py`: the About page, easy to edit
+- `copies.py`: keeps a daily copy of what you wrote, for 14 days
+- `land.py`: draws the land, the places and the fog
+- `story.py`: the rules and the pages of the story (spoilers!)
+- `adventure.py`: the rules for adventures (change `GOOD_DAYS` to change what a really good week is)
+- `souvenirs.py`: what he brings home, and the stories
+- `things_art.py`: pictures of his bag, his sign and his souvenirs
+- `letters.py`: the rules for letters, his and yours
+- `his_letters.py`: what he writes, and his writing prompts (spoilers!)
+- `letter_pages.py`: the letter pages of the map
+- `luck.py`: the rules for brave things, doors and the luck log
+- `dares.py`: the brave things, and what's behind each door
+- `life.py`: his own life, one episode at a time (spoilers!)
+- `news.py`: fetches ten headlines a day, and checks them
+- `news_window.py`: the page of headlines
+- `company.py`: the rules for "Sit with me"
+- `safe_file.py`: saves files without losing the old one
+- `pixels.py`: draws the elephant and the paper
+- `login.py`: opens it when you log in
+- `make_app.py`: makes the Dock icon
+- `doorbell.py`: how the Dock icon calls an elephant that is already out
+- `deck.py`: shuffles the lines so they don't repeat too soon
+- `square.py`: the first experiment
+- `mac_desktop.py`: keeps it on the desktop, behind other windows

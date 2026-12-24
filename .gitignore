@@ -2,7 +2,7 @@
 .venv/
 __pycache__/
 
-# Swati's own data: goals, habits and history never leave the Mac
+# Your own data: goals, habits and history never leave the Mac
 data/
 *save*.json
 
